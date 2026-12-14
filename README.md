@@ -1,4 +1,4 @@
-# VibeNotes
+<img width="963" height="464" alt="vibenotes-chromatic-brand" src="https://github.com/user-attachments/assets/bf9561fd-d631-42ca-8d81-7b33f7722a55" /># VibeNotes
 
 **Knowledge as Code. Creation by Agents.**
 
@@ -7,6 +7,8 @@ An agent-native, programmable knowledge authoring and publishing platform with p
 VibeNotes 是一个面向 Agent 原生设计的可编程知识创作与出版平台，旨在让 Agent 自主创作专业、精美、可交互的知识作品。
 
 人类定义需求、指导创作并审阅成果；Agent 负责研究、写作、设计、编程、验证与交付；VibeNotes 提供标准化创作环境、专业设计体系、可编程表达能力与出版基础设施。
+![Up<svg xmlns="http://www.w3.org/2000/svg" width="963" height="464" viewBox="0 0 963 464"><title>VibeNotes - selected brand presentation</title><rect width="963" height="464" rx="17" fill="#131217"/><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" x="269" y="39" width="424" height="300"><title>VibeNotes - Living Chromatic Material</title><desc>Original continuous symbol and three pearlescent color fields, matched to the selected reference frame.</desc><defs><mask id="symbol" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="170"><path d="M47 43 L88 119 Q97 137 110 116 L146 50 Q159 25 179 38 Q196 48 196 70 V124" fill="none" stroke="white" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/></mask><linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9886e6"/><stop offset=".5" stop-color="#cac3e9"/><stop offset="1" stop-color="#89c9c2"/></linearGradient><radialGradient id="a"><stop stop-color="#f9eeff"/><stop offset=".32" stop-color="#c4adff"/><stop offset="1" stop-color="#9a7eff" stop-opacity="0"/></radialGradient><radialGradient id="b"><stop stop-color="#d9fff4"/><stop offset=".35" stop-color="#62d9cb"/><stop offset="1" stop-color="#52cdbd" stop-opacity="0"/></radialGradient><radialGradient id="c"><stop stop-color="#fff4d9"/><stop offset=".4" stop-color="#e5bbdf"/><stop offset="1" stop-color="#c8a5ec" stop-opacity="0"/></radialGradient></defs><g mask="url(#symbol)"><rect width="240" height="170" fill="url(#base)"/><ellipse cx="217.8387525524697" cy="87.40678280746364" rx="118" ry="80" fill="url(#a)"/><ellipse cx="50.55900280205638" cy="122.92647479738905" rx="100" ry="90" fill="url(#b)"/><ellipse cx="92.45143872932944" cy="17.615453240182944" rx="85" ry="65" fill="url(#c)"/></g></svg><text x="481.5" y="381" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="550" letter-spacing="-2.0" fill="#f4f3f6" text-anchor="middle">vibenotes</text><text x="481.5" y="431" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="4.0" fill="#8d8999" text-anchor="middle">LIVING CHROMATIC MATERIAL</text></svg>
+loading vibenotes-chromatic-brand.svg…]()
 
 ## Vision · 产品愿景
 
