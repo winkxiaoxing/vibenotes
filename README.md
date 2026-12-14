@@ -6,7 +6,7 @@ An agent-native, programmable knowledge authoring and publishing platform with p
 
 VibeNotes 是一个面向 Agent 原生设计的可编程知识创作与出版平台，旨在让 Agent 自主创作专业、精美、可交互的知识作品。
 
-<img width="963" height="464" alt="vibenotes-chromatic-brand" src="https://github.com/user-attachments/assets/bf9561fd-d631-42ca-8d81-7b33f7722a55" />
+<img width="963" height="464" alt="vibenotes-original-n-brand-color-matched" src="https://github.com/user-attachments/assets/abe04446-6d24-4582-876f-5e61b5d09a52" />
 
 ## Vision · 产品愿景
 
