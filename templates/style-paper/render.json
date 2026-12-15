@@ -1,0 +1,12 @@
+{
+  "style": "paper",
+  "revision": 3,
+  "designVersion": "2.0.0",
+  "themeId": "style-paper",
+  "layoutId": "journal",
+  "mode": "standard",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  }
+}

@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AgentSystem 交互式研发工作台</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101a29;
+        color: #e6edf7;
+        font:
+          14px/1.6 system-ui,
+          sans-serif;
+      }
+      header {
+        padding: 24px 24px 16px;
+        border-bottom: 1px solid #304056;
+        background: #142238;
+      }
+      h1 {
+        font-size: 24px;
+        letter-spacing: 0.4px;
+        margin: 0;
+      }
+      header p,
+      .muted {
+        color: #9cacbf;
+        font-size: 12px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 24px;
+        background: #142238;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button,
+      select {
+        border: 1px solid #425471;
+        background: #1e304b;
+        color: #e6edf7;
+        padding: 7px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button.active,
+      button:hover {
+        background: #31537c;
+      }
+      main {
+        padding: 20px 24px;
+        max-width: 1400px;
+        margin: auto;
+      }
+      section[hidden] {
+        display: none;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(115px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: #17263a;
+        border: 1px solid #2c4059;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 14px;
+        min-width: 0;
+      }
+      .metric b {
+        font-size: 27px;
+        display: block;
+        color: #95d7fa;
+      }
+      .metric small {
+        color: #9cacbf;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 14px;
+      }
+      .card h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      .card h3 {
+        font-size: 14px;
+        margin: 8px 0;
+      }
+      .banner {
+        padding: 10px 13px;
+        background: #263952;
+        border-left: 3px solid #6cb3de;
+        margin-bottom: 14px;
+        color: #cad9e8;
+      }
+      .bar {
+        height: 12px;
+        background: #293d56;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        background: #57b5df;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        text-align: left;
+      }
+      td,
+      th {
+        padding: 8px;
+        border-bottom: 1px solid #304056;
+      }
+      th {
+        color: #9eafc8;
+      }
+      label {
+        display: block;
+        color: #bac8d9;
+        margin: 8px 0;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: #7ccbf6;
+      }
+      .stage {
+        touch-action: pan-y;
+        height: 320px;
+        position: relative;
+        background: #0c1422;
+        border: 1px solid #304056;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      .nodes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .nodes button {
+        text-align: left;
+      }
+      .timeline li {
+        margin: 12px 0;
+        border-left: 2px solid #4e8eb5;
+        padding-left: 12px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 4px;
+        background: #384f6d;
+      }
+      .pass {
+        color: #7cdbb7;
+      }
+      .fail {
+        color: #f5a39d;
+      }
+      .pending {
+        color: #f4cb8d;
+      }
+      input[type="search"] {
+        padding: 7px;
+        color: #fff;
+        background: #0e1c2e;
+        border: 1px solid #425471;
+        border-radius: 5px;
+        width: 200px;
+      }
+      .graph {
+        width: 100%;
+        height: auto;
+      }
+      .node {
+        cursor: pointer;
+      }
+      .node:hover rect {
+        stroke: #fff;
+      }
+      footer {
+        padding: 16px 24px;
+        color: #8c9db3;
+        font-size: 12px;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        main {
+          padding: 12px;
+        }
+        header,
+        nav {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        .stage {
+          height: 280px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>
+        AgentSystem
+        <span style="font-size: 12px; color: #7bc7ee">RESEARCH LAB</span>
+      </h1>
+      <p>智能机器人 · 研发交互式作品 / 仅供离线演示</p>
+    </header>
+    <nav id="nav" data-vn-page-nav>
+      <button data-tab="overview" class="active">概览</button
+      ><button data-tab="robot">三维机器人</button
+      ><button data-tab="architecture">系统架构</button
+      ><button data-tab="performance">性能分析</button
+      ><button data-tab="tests">测试验证</button
+      ><button data-tab="timeline">研发演进</button>
+    </nav>
+    <main>
+      <div class="banner">
+        演示资料：所有状态、轨迹、测试数据及接口均为合成或设计示意，未连接真实
+        AgentSystem 或设备。
+      </div>
+      <section
+        id="overview"
+        data-vn-page="overview"
+        data-vn-title="概览与任务执行"
+      >
+        <div class="metrics">
+          <div class="card metric"><small>系统模块</small><b>6</b>设计分层</div>
+          <div class="card metric">
+            <small>模拟研发事项</small><b>8</b>待复核
+          </div>
+          <div class="card metric">
+            <small>模拟用例</small><b>8</b>4 通过 / 2 失败
+          </div>
+          <div class="card metric">
+            <small>合成延迟差</small><b>−26%</b>非实测
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h2>研发任务与下一步</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>模块</th>
+                  <th>事项</th>
+                  <th>模拟状态</th>
+                </tr>
+              </thead>
+              <tbody id="tasks"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>任务执行过程演示</h2>
+            <div id="stepLabel" style="font-size: 23px; color: #a5ddff">
+              01 感知输入
+            </div>
+            <div class="bar">
+              <span id="stepBar" style="width: 16.7%"></span>
+            </div>
+            <p id="stepDetail" class="muted">
+              获取语音和视觉输入并进行标准化。
+            </p>
+            <div class="controls">
+              <button id="play">播放</button><button id="next">下一步</button
+              ><button id="reset">重置</button>
+            </div>
+            <h3>研发约束</h3>
+            <ul>
+              <li>设备控制需经过独立约束校验。</li>
+              <li>取消与异常状态不得被覆盖。</li>
+              <li>真实结论须关联代码和原始日志。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section
+        id="robot"
+        data-vn-page="robot"
+        data-vn-title="三维机器人与关节控制"
+        hidden
+      >
+        <div class="grid">
+          <div class="card">
+            <h2>机器人关节与空间姿态</h2>
+            <div class="stage" id="stage">
+              <canvas id="robotCanvas"></canvas>
+            </div>
+            <p class="muted" id="engine">
+              离线三维投影 · 拖动肘部或末端改变姿态，拖动背景旋转视角
+            </p>
+            <div class="controls">
+              <button id="front">正视</button><button id="iso">等轴视角</button
+              ><button id="motion">播放轨迹</button
+              ><button id="resetRobot">重置模型</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>离线运动模型</h2>
+            <label
+              >底座旋转 <span id="j0v"></span
+              ><input
+                id="j0"
+                type="range"
+                min="-180"
+                max="180"
+                value="25" /></label
+            ><label
+              >肩关节 <span id="j1v"></span
+              ><input
+                id="j1"
+                type="range"
+                min="-70"
+                max="100"
+                value="35" /></label
+            ><label
+              >肘关节 <span id="j2v"></span
+              ><input id="j2" type="range" min="-120" max="120" value="-65"
+            /></label>
+            <p>末端位置（示意 m）</p>
+            <div id="xyz" style="font: 18px monospace; color: #95d7fa"></div>
+            <p class="muted">
+              简化三关节模型：L1=0.9、L2=0.7；非实际机器人尺寸，不连接设备。用滑块或方向键微调角度。末端坐标从左到右为
+              X、Y、Z。
+            </p>
+          </div>
+        </div>
+      </section>
+      <section
+        id="architecture"
+        data-vn-page="architecture"
+        data-vn-title="系统架构与模块详情"
+        hidden
+      >
+        <div class="grid">
+          <div class="card">
+            <h2>多模态系统架构 · 点击模块</h2>
+            <svg
+              class="graph"
+              viewBox="0 0 640 350"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g fill="none" stroke="#6889ab" stroke-width="2">
+                <path
+                  d="M320 68 V88 H155 V116 M320 88 H485 V116 M155 164 V193 H320 V214 M485 164 V193 H320 M320 262 V282 H155 V300 M320 282 H485 V300"
+                />
+              </g>
+              <g class="node" data-module="Input">
+                <rect
+                  x="210"
+                  y="14"
+                  width="220"
+                  height="54"
+                  rx="8"
+                  fill="#264461"
+                  stroke="#7bc7ee"
+                />
+                <text x="320" y="47" text-anchor="middle" fill="#fff">
+                  人机交互入口
+                </text>
+              </g>
+              <g class="node" data-module="Vision">
+                <rect
+                  x="55"
+                  y="116"
+                  width="200"
+                  height="48"
+                  rx="8"
+                  fill="#233d58"
+                  stroke="#7297bc"
+                />
+                <text x="155" y="146" text-anchor="middle" fill="#fff">
+                  视觉 / ASR
+                </text>
+              </g>
+              <g class="node" data-module="Prompt">
+                <rect
+                  x="385"
+                  y="116"
+                  width="200"
+                  height="48"
+                  rx="8"
+                  fill="#233d58"
+                  stroke="#7297bc"
+                />
+                <text x="485" y="146" text-anchor="middle" fill="#fff">
+                  Prompt Engine
+                </text>
+              </g>
+              <g class="node" data-module="Core">
+                <rect
+                  x="210"
+                  y="214"
+                  width="220"
+                  height="48"
+                  rx="8"
+                  fill="#31577a"
+                  stroke="#9bd8ff"
+                />
+                <text x="320" y="244" text-anchor="middle" fill="#fff">
+                  Agent Core
+                </text>
+              </g>
+              <g class="node" data-module="Motion">
+                <rect
+                  x="55"
+                  y="300"
+                  width="200"
+                  height="40"
+                  rx="8"
+                  fill="#233d58"
+                  stroke="#7297bc"
+                />
+                <text x="155" y="326" text-anchor="middle" fill="#fff">
+                  Robot Control
+                </text>
+              </g>
+              <g class="node" data-module="Speech">
+                <rect
+                  x="385"
+                  y="300"
+                  width="200"
+                  height="40"
+                  rx="8"
+                  fill="#233d58"
+                  stroke="#7297bc"
+                />
+                <text x="485" y="326" text-anchor="middle" fill="#fff">
+                  Speech Engine
+                </text>
+              </g>
+            </svg>
+          </div>
+          <div class="card">
+            <h2>模块详情</h2>
+            <h3 id="moduleName">Agent Core</h3>
+            <p id="moduleDesc">上下文、任务规划、工具调度和状态聚合。</p>
+            <table>
+              <tr>
+                <th>输入</th>
+                <td id="moduleIn">标准化事件、规则</td>
+              </tr>
+              <tr>
+                <th>输出</th>
+                <td id="moduleOut">授权任务、回执</td>
+              </tr>
+              <tr>
+                <th>验证</th>
+                <td id="moduleTest">检查状态转换及超时</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section
+        id="performance"
+        data-vn-page="performance"
+        data-vn-title="性能数据分析"
+        hidden
+      >
+        <div class="metrics">
+          <div class="card metric">
+            <small>基线平均延迟</small><b id="baseAvg">885</b>ms · 合成
+          </div>
+          <div class="card metric">
+            <small>方案平均延迟</small><b id="newAvg">655</b>ms · 合成
+          </div>
+          <div class="card metric">
+            <small>试次</small><b id="sampleCount">6</b>同条件模拟
+          </div>
+          <div class="card metric">
+            <small>均值变化</small><b id="delta">26.0%</b>非真实收益
+          </div>
+        </div>
+        <div class="card">
+          <h2>首声延迟对照</h2>
+          <label
+            >样本范围
+            <select id="range">
+              <option value="6">全部 6 次</option>
+              <option value="3">前 3 次</option>
+              <option value="-3">后 3 次</option>
+            </select></label
+          ><svg
+            id="perfChart"
+            viewBox="0 0 800 280"
+            class="graph"
+            role="img"
+            aria-label="合成延迟趋势"
+          ></svg>
+          <p class="muted">
+            蓝：基线；绿：方案；悬停节点查看试次数据。坐标轴单位 ms。
+          </p>
+        </div>
+        <div class="card">
+          <h2>原始样本</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>试次</th>
+                <th>基线 ms</th>
+                <th>方案 ms</th>
+                <th>差值 ms</th>
+              </tr>
+            </thead>
+            <tbody id="perfRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section
+        id="tests"
+        data-vn-page="tests"
+        data-vn-title="测试验证矩阵"
+        hidden
+      >
+        <div class="card">
+          <h2>语音与任务链路验证矩阵</h2>
+          <div class="controls">
+            <input
+              id="search"
+              type="search"
+              placeholder="搜索测试名称"
+            /><select id="filter">
+              <option value="">全部状态</option>
+              <option>通过</option>
+              <option>失败</option>
+              <option>待执行</option></select
+            ><span id="testCount" class="muted"></span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>测试用例</th>
+                <th>模拟状态</th>
+                <th>所需证据</th>
+              </tr>
+            </thead>
+            <tbody id="testRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section
+        id="timeline"
+        data-vn-page="timeline"
+        data-vn-title="研发演进"
+        hidden
+      >
+        <div class="card">
+          <h2>研发演进 · 点击展开</h2>
+          <div id="events"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      VibeNotes · 可交互研发资产示例 · 本页面不读写工作空间、不调用机器人。
+    </footer>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (s) => document.querySelector(s);
+        const tasks = [
+          ["TTS", "流式音频缓冲", "待验证"],
+          ["TTS", "请求取消与迟到片段", "进行中"],
+          ["Agent Core", "工具调度边界", "进行中"],
+          ["Prompt Engine", "上下文规则", "待处理"],
+          ["Vision", "标准化事件", "待处理"],
+          ["Robot Control", "轨迹约束", "待验证"],
+          ["Integration", "端到端测试", "待执行"],
+          ["Documentation", "代码与说明核对", "待验证"],
+        ];
+        const tests = [
+          ["T01", "短句连续播放", "通过", "音频序号"],
+          ["T02", "长文本缓冲", "通过", "队列峰值"],
+          ["T03", "播放中打断", "失败", "停止时间"],
+          ["T04", "取消后新请求", "通过", "请求 ID"],
+          ["T05", "断网恢复", "待执行", "网络日志"],
+          ["T06", "终态竞争", "失败", "状态轨迹"],
+          ["T07", "首声延迟", "通过", "时间戳"],
+          ["T08", "连续十轮", "待执行", "完整日志"],
+        ];
+        function rows(target, data) {
+          let t = $(target);
+          t.replaceChildren();
+          for (const r of data) {
+            let tr = document.createElement("tr");
+            for (const v of r) {
+              let td = document.createElement("td");
+              td.textContent = v;
+              td.className =
+                v === "通过"
+                  ? "pass"
+                  : v === "失败"
+                    ? "fail"
+                    : v === "待执行"
+                      ? "pending"
+                      : "";
+              tr.append(td);
+            }
+            t.append(tr);
+          }
+        }
+        rows("#tasks", tasks);
+        function filter() {
+          let q = $("#search").value.toLowerCase(),
+            f = $("#filter").value,
+            r = tests.filter(
+              (x) =>
+                (!f || x[2] === f) && x.join(" ").toLowerCase().includes(q),
+            );
+          rows("#testRows", r);
+          $("#testCount").textContent = r.length + " / " + tests.length + " 项";
+        }
+        $("#filter").onchange = filter;
+        $("#search").oninput = filter;
+        filter();
+        const steps = [
+          ["感知输入", "获取语音和视觉输入并标准化。"],
+          ["上下文构建", "读取任务目标、约束及必要历史。"],
+          ["任务规划", "选择候选工具及执行顺序。"],
+          ["权限校验", "检查参数、授权和安全约束。"],
+          ["受限执行", "记录设备回执或异常。"],
+          ["状态反馈", "生成结果摘要与语音反馈。"],
+        ];
+        let step = 0,
+          timer;
+        function updateStep() {
+          $("#stepLabel").textContent =
+            String(step + 1).padStart(2, "0") + " " + steps[step][0];
+          $("#stepDetail").textContent = steps[step][1];
+          $("#stepBar").style.width = ((step + 1) / 6) * 100 + "%";
+        }
+        $("#next").onclick = () => {
+          step = (step + 1) % 6;
+          updateStep();
+        };
+        $("#reset").onclick = () => {
+          clearInterval(timer);
+          timer = null;
+          $("#play").textContent = "播放";
+          step = 0;
+          updateStep();
+        };
+        $("#play").onclick = () => {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+            $("#play").textContent = "播放";
+          } else {
+            timer = setInterval(() => {
+              step = (step + 1) % 6;
+              updateStep();
+            }, 1000);
+            $("#play").textContent = "暂停";
+          }
+        };
+        const info = {
+          Input: [
+            "人机交互入口",
+            "采集任务输入",
+            "用户请求",
+            "统一事件",
+            "输入格式",
+          ],
+          Vision: [
+            "视觉 / ASR",
+            "感知标准化",
+            "图像、音频",
+            "观察事件",
+            "帧与时间戳",
+          ],
+          Prompt: [
+            "Prompt Engine",
+            "构建可控上下文",
+            "历史、规则",
+            "上下文",
+            "约束完整性",
+          ],
+          Core: [
+            "Agent Core",
+            "上下文、任务规划、工具调度和状态聚合。",
+            "标准化事件、规则",
+            "授权任务、回执",
+            "检查状态转换及超时",
+          ],
+          Motion: [
+            "Robot Control",
+            "离线规划与受限执行",
+            "目标位姿",
+            "状态回执",
+            "速度、碰撞约束",
+          ],
+          Speech: [
+            "Speech Engine",
+            "流式合成与取消",
+            "文本、请求 ID",
+            "音频分片",
+            "取消与终态",
+          ],
+        };
+        document.querySelectorAll("[data-module]").forEach(
+          (e) =>
+            (e.onclick = () => {
+              let a = info[e.dataset.module];
+              [
+                "moduleName",
+                "moduleDesc",
+                "moduleIn",
+                "moduleOut",
+                "moduleTest",
+              ].forEach((k, i) => ($("#" + k).textContent = a[i]));
+            }),
+        );
+        const base = [860, 920, 810, 970, 900, 850],
+          next = [620, 680, 610, 730, 650, 640];
+        function perf() {
+          let k = +$("#range").value,
+            idx = [0, 1, 2, 3, 4, 5];
+          if (k === 3) idx = idx.slice(0, 3);
+          if (k === -3) idx = idx.slice(3);
+          let a = idx.map((i) => base[i]),
+            b = idx.map((i) => next[i]),
+            avg = (x) => x.reduce((a, b) => a + b, 0) / x.length;
+          $("#baseAvg").textContent = avg(a).toFixed(0);
+          $("#newAvg").textContent = avg(b).toFixed(0);
+          $("#sampleCount").textContent = idx.length;
+          $("#delta").textContent =
+            (((avg(a) - avg(b)) / avg(a)) * 100).toFixed(1) + "%";
+          rows(
+            "#perfRows",
+            idx.map((i) => [i + 1, base[i], next[i], base[i] - next[i]]),
+          );
+          let x = (i) => 75 + (i * 650) / Math.max(1, idx.length - 1),
+            y = (v) => 240 - ((v - 400) * 200) / 650;
+          let svg =
+            '<g fill="#9cacbf" font-size="12">' +
+            [400, 600, 800, 1000]
+              .map(
+                (v) =>
+                  `<line x1="60" x2="760" y1="${y(v)}" y2="${y(v)}" stroke="#304056"/><text x="15" y="${y(v) + 4}">${v}</text>`,
+              )
+              .join("") +
+            idx
+              .map(
+                (v, i) =>
+                  `<text x="${x(i)}" y="263" text-anchor="middle">${v + 1}</text>`,
+              )
+              .join("") +
+            "</g>";
+          for (let [d, c] of [
+            [a, "#7fb6ff"],
+            [b, "#76dbb3"],
+          ])
+            svg +=
+              `<polyline points="${d.map((v, i) => x(i) + "," + y(v)).join(" ")}" stroke="${c}" stroke-width="3" fill="none"/>` +
+              d
+                .map(
+                  (v, i) =>
+                    `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${c}"><title>试次 ${idx[i] + 1}: ${v} ms</title></circle>`,
+                )
+                .join("");
+          $("#perfChart").innerHTML = svg;
+        }
+        $("#range").onchange = perf;
+        perf();
+        for (const [h, d] of [
+          ["阶段 01 · 系统分层", "定义感知、决策、执行及反馈边界。"],
+          ["阶段 02 · 流式语音", "设计缓冲、序号和终态仲裁。"],
+          ["阶段 03 · 取消与恢复", "验证迟到片段和竞争路径。"],
+          ["阶段 04 · 轨迹约束", "建立离线运动验证及设备约束。"],
+          ["阶段 05 · 集成验证", "真实执行前核对日志与代码。"],
+        ]) {
+          let el = document.createElement("details"),
+            sum = document.createElement("summary"),
+            p = document.createElement("p");
+          sum.textContent = h;
+          p.textContent = d;
+          el.append(sum, p);
+          el.style.padding = "12px";
+          el.style.borderBottom = "1px solid #304056";
+          $("#events").append(el);
+        }
+        const canvas = $("#robotCanvas"),
+          ctx = canvas.getContext("2d");
+        let yaw = 0.7,
+          pitch = 0.45,
+          zoom = 1,
+          drag = null,
+          animate = false,
+          raf = 0,
+          screen = [];
+        let rad = (v) => (v * Math.PI) / 180;
+        function forward(a, b, c) {
+          let r1 = 0.9 * Math.cos(b),
+            r2 = r1 + 0.7 * Math.cos(b + c),
+            p0 = [0, 0.2, 0],
+            p1 = [0, 0.7, 0],
+            p2 = [Math.cos(a) * r1, 0.7 + 0.9 * Math.sin(b), Math.sin(a) * r1],
+            p3 = [
+              Math.cos(a) * r2,
+              0.7 + 0.9 * Math.sin(b) + 0.7 * Math.sin(b + c),
+              Math.sin(a) * r2,
+            ];
+          return [p0, p1, p2, p3];
+        }
+        function points() {
+          const pts = forward(
+            ...["j0", "j1", "j2"].map((k) => rad(+$("#" + k).value)),
+          );
+          const p3 = pts[3];
+          ["j0", "j1", "j2"].forEach(
+            (k) => ($("#" + k + "v").textContent = $("#" + k).value + "°"),
+          );
+          $("#xyz").textContent = p3.map((v) => v.toFixed(2)).join(" / ");
+          return pts;
+        }
+        function projection() {
+          const w = canvas.clientWidth,
+            h = canvas.clientHeight,
+            scale = Math.min(w, h) * 0.29 * zoom;
+          return function proj(p) {
+            let [x, y, z] = p,
+              X = x * Math.cos(yaw) - z * Math.sin(yaw),
+              Z = x * Math.sin(yaw) + z * Math.cos(yaw),
+              Y = y * Math.cos(pitch) - Z * Math.sin(pitch);
+            return [w / 2 + X * scale, h * 0.77 - Y * scale];
+          };
+        }
+        function draw() {
+          let pts = points();
+          let w = canvas.clientWidth,
+            h = canvas.clientHeight;
+          if (!w || !h) return;
+          let d = Math.min(devicePixelRatio, 2);
+          canvas.width = w * d;
+          canvas.height = h * d;
+          ctx.scale(d, d);
+          ctx.fillStyle = "#0c1422";
+          ctx.fillRect(0, 0, w, h);
+          const proj = projection();
+          function line(a, b, color, width = 1) {
+            let p = proj(a),
+              q = proj(b);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(...p);
+            ctx.lineTo(...q);
+            ctx.stroke();
+          }
+          for (let i = -4; i <= 4; i++) {
+            line([i * 0.4, 0, -1.6], [i * 0.4, 0, 1.6], "#24354c");
+            line([-1.6, 0, i * 0.4], [1.6, 0, i * 0.4], "#24354c");
+          }
+          line([0, 0, 0], [1.6, 0, 0], "#d97676", 2);
+          line([0, 0, 0], [0, 0, 1.6], "#65b4dc", 2);
+          for (let i = 0; i < 3; i++) {
+            line(
+              pts[i],
+              pts[i + 1],
+              i === 0 ? "#788aa1" : "#6fb5e6",
+              i === 0 ? 25 : 18,
+            );
+            line(pts[i], pts[i + 1], "#b5e4ff", 4);
+          }
+          screen = pts.map(proj);
+          for (let p of pts) {
+            let q = proj(p);
+            ctx.fillStyle =
+              drag?.part === pts.indexOf(p) ? "#f7bd67" : "#d6e6f4";
+            ctx.beginPath();
+            ctx.arc(...q, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#506581";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          let e = proj(pts[3]);
+          ctx.fillStyle = "#91e7bf";
+          ctx.fillText("TCP", e[0] + 12, e[1] - 10);
+          ctx.fillStyle = "#9cacbf";
+          ctx.fillText("X / Z ground plane · Y up", 12, 20);
+        }
+        function schedule() {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(draw);
+        }
+        ["j0", "j1", "j2"].forEach((k) => ($("#" + k).oninput = schedule));
+        let stage = $("#stage"); // Fit the selected hinge in screen space, in exactly the same degree
+        // increments as its range input. The camera and segment lengths stay fixed.
+        function projectJoint(project, part, degree) {
+          const a = rad(+$("#j0").value),
+            b = rad(part === 2 ? degree : +$("#j1").value),
+            c = rad(part === 3 ? degree : +$("#j2").value);
+          return project(forward(a, b, c)[part]);
+        }
+        function pointer(e) {
+          const r = canvas.getBoundingClientRect();
+          return [e.clientX - r.left, e.clientY - r.top];
+        }
+        stage.onpointerdown = (e) => {
+          if (drag || e.button !== 0) return;
+          const [x, y] = pointer(e);
+          const part = [3, 2].find(
+            (i) =>
+              screen[i] && Math.hypot(x - screen[i][0], y - screen[i][1]) < 20,
+          );
+          if (part && mt) $("#motion").click();
+          drag = { id: e.pointerId, x, y, part };
+          stage.setPointerCapture(e.pointerId);
+          schedule();
+        };
+        stage.onpointermove = (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const [x, y] = pointer(e),
+            { part } = drag;
+          if (part) {
+            const joint = $(part === 2 ? "#j1" : "#j2"),
+              project = projection();
+            let score = Infinity,
+              best = +joint.value;
+            for (let angle = +joint.min; angle <= +joint.max; angle++) {
+              const [u, v] = projectJoint(project, part, angle);
+              const d =
+                (x - u) ** 2 +
+                (y - v) ** 2 +
+                0.003 * (angle - joint.value) ** 2;
+              if (d < score) {
+                score = d;
+                best = angle;
+              }
+            }
+            joint.value = best;
+          } else {
+            yaw += (x - drag.x) * 0.012;
+            pitch = Math.max(-1.1, Math.min(1.1, pitch + (y - drag.y) * 0.01));
+          }
+          drag.x = x;
+          drag.y = y;
+          schedule();
+        };
+        stage.onpointerup =
+          stage.onpointercancel =
+          stage.onlostpointercapture =
+            (e) => {
+              if (drag?.id === e.pointerId) {
+                drag = null;
+                schedule();
+              }
+            };
+        stage.addEventListener(
+          "wheel",
+          (e) => {
+            e.preventDefault();
+            zoom = Math.max(0.6, Math.min(2, zoom - e.deltaY * 0.001));
+            schedule();
+          },
+          { passive: false },
+        );
+        $("#front").onclick = () => {
+          yaw = 0;
+          pitch = 0.05;
+          zoom = 1;
+          schedule();
+        };
+        $("#iso").onclick = () => {
+          yaw = 0.7;
+          pitch = 0.45;
+          zoom = 1;
+          schedule();
+        };
+        let mt = null;
+        $("#motion").onclick = () => {
+          if (mt) {
+            clearInterval(mt);
+            mt = null;
+            $("#motion").textContent = "播放轨迹";
+          } else {
+            let t = 0;
+            mt = setInterval(() => {
+              t += 0.08;
+              $("#j0").value = 45 * Math.sin(t);
+              $("#j1").value = 35 + 35 * Math.sin(t * 0.8);
+              $("#j2").value = -55 + 40 * Math.cos(t);
+              schedule();
+            }, 40);
+            $("#motion").textContent = "暂停轨迹";
+          }
+        };
+        $("#resetRobot").onclick = () => {
+          if (mt) $("#motion").click();
+          for (const key of ["j0", "j1", "j2"])
+            $("#" + key).value = $("#" + key).defaultValue;
+          $("#iso").click();
+        };
+        new ResizeObserver(schedule).observe(stage);
+        document.querySelectorAll("#nav button").forEach(
+          (b) =>
+            (b.onclick = () => {
+              document
+                .querySelectorAll("#nav button")
+                .forEach((x) => x.classList.toggle("active", x === b));
+              document
+                .querySelectorAll("main>section")
+                .forEach((x) => (x.hidden = x.id !== b.dataset.tab));
+              if (b.dataset.tab === "robot") schedule();
+            }),
+        );
+        window.addEventListener("pagehide", () => {
+          clearInterval(mt);
+          clearInterval(timer);
+          cancelAnimationFrame(raf);
+        });
+        draw();
+      })();
+    </script>
+  </body>
+</html>

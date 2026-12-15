@@ -1,0 +1,35 @@
+{
+  "id": "style-prism",
+  "name": "棱镜",
+  "english": "Prism",
+  "type": "pptx",
+  "description": "科研演示 · 方法、对比与验证路径",
+  "version": "2.0.0",
+  "category": "ppt",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 10,
+  "capabilities": [
+    "Cover",
+    "Statement",
+    "Metrics",
+    "Comparison",
+    "Architecture",
+    "Process",
+    "Timeline",
+    "Evidence",
+    "Showcase",
+    "Summary"
+  ],
+  "order": 15,
+  "motionExamples": [
+    {
+      "componentId": "motion-spring",
+      "title": "已知参数的模型复现练习"
+    }
+  ],
+  "audience": "评审与项目相关方",
+  "targets": [
+    "pptx"
+  ]
+}

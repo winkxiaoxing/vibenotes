@@ -1,0 +1,211 @@
+{
+  "text-headings": {
+    "title": "正文与注释",
+    "description": "标题、正文、行内格式、引用、列表与代码。",
+    "variants": [
+      "text-inline",
+      "text-list",
+      "text-quote",
+      "text-link",
+      "text-code",
+      "text-rule",
+      "shared-callout",
+      "pdf-notes",
+      "ppt-notes"
+    ]
+  },
+  "text-table": {
+    "title": "专业表格与对照",
+    "description": "用可替换的行、列与对照项组织证据。",
+    "variants": [
+      "text-table-long",
+      "shared-comparison",
+      "shared-evidence",
+      "shared-matrix",
+      "ppt-comparison"
+    ]
+  },
+  "chart-line": {
+    "title": "数据图表",
+    "description": "共用数据字段，按趋势、比较、分布和相关关系选择图形。",
+    "variants": [
+      "chart-bar",
+      "chart-pie",
+      "chart-area",
+      "chart-scatter",
+      "chart-box",
+      "chart-hist",
+      "chart-heat",
+      "chart-radar",
+      "chart-stack",
+      "chart-error"
+    ]
+  },
+  "diagram-flow": {
+    "title": "流程与技术图示",
+    "description": "用可替换节点和连线描述流程、架构、时序与依赖。",
+    "variants": [
+      "diagram-arch",
+      "diagram-sequence",
+      "diagram-state",
+      "diagram-class",
+      "diagram-dependency",
+      "diagram-mind",
+      "diagram-gantt",
+      "style-atlas",
+      "style-lineage",
+      "ppt-architecture",
+      "ppt-process"
+    ]
+  },
+  "text-math": {
+    "title": "数学公式与推导",
+    "description": "用同一套数学语法表达符号、公式和多步推导。",
+    "variants": [
+      "text-math-inline",
+      "text-math-derive"
+    ]
+  },
+  "text-image": {
+    "title": "技术插图与图注",
+    "description": "填充图片、图注、来源和图文摘要。",
+    "variants": [
+      "text-captions",
+      "shared-infographic",
+      "shared-illustration",
+      "ppt-showcase"
+    ]
+  },
+  "pdf-page": {
+    "title": "页面与专业版式",
+    "description": "设置纸张、栏数、字体、装饰及出版和汇报版式。",
+    "variants": [
+      "pdf-columns",
+      "pdf-font",
+      "pdf-cover",
+      "ppt-cover",
+      "ppt-statement",
+      "ppt-evidence",
+      "ppt-summary",
+      "ppt-master"
+    ]
+  },
+  "pdf-toc": {
+    "title": "目录与阅读导航",
+    "description": "组织目录、参考文献、附录与交互章节。",
+    "variants": [
+      "pdf-references",
+      "html-publication",
+      "html-responsive",
+      "html-page"
+    ]
+  },
+  "html-controls": {
+    "title": "参数控件与数据筛选",
+    "description": "将控件与数据绑定，支持表格筛选和实时计算。",
+    "variants": [
+      "html-filter",
+      "html-table",
+      "html-simulation"
+    ]
+  },
+  "shared-metrics": {
+    "title": "指标与时间路线",
+    "description": "并列呈现指标、单位、时间节点和阶段进度。",
+    "variants": [
+      "shared-timeline",
+      "ppt-metrics",
+      "ppt-timeline"
+    ]
+  },
+  "motion-storyboard": {
+    "title": "手绘状态与分镜",
+    "description": "可填充的手绘步骤、分支、状态与事件回放。",
+    "variants": [
+      "motion-storyboard-branch",
+      "motion-handflow",
+      "motion-blueprint",
+      "motion-backprop",
+      "html-animation",
+      "html-replay"
+    ],
+    "tone": "sand"
+  },
+  "motion-assembly": {
+    "title": "蓝图分层与拆解",
+    "description": "可替换部件、形状、尺寸和标签的空间展开样式。",
+    "variants": [
+      "motion-assembly-layers",
+      "motion-exploded",
+      "motion-layers",
+      "html-model"
+    ],
+    "tone": "blue"
+  },
+  "motion-conveyor": {
+    "title": "微缩工站与队列",
+    "description": "替换工站名称与处理时间，观察流转和约束。",
+    "variants": [
+      "motion-conveyor-queue",
+      "motion-factory",
+      "lab-scheduling"
+    ],
+    "tone": "green"
+  },
+  "motion-geartrain": {
+    "title": "机械传动与耦合",
+    "description": "填充传动部件与比例，展示联动关系与读数。",
+    "variants": [
+      "motion-geartrain-coupled",
+      "motion-crank"
+    ],
+    "tone": "gold"
+  },
+  "motion-transport": {
+    "title": "粒子路径与传输",
+    "description": "沿可替换的节点和路径展示物料、信号、能量或事件。",
+    "variants": [
+      "motion-transport-streams",
+      "motion-rayfield",
+      "motion-sampling"
+    ],
+    "tone": "violet"
+  },
+  "motion-wavebench": {
+    "title": "科学波场与叠加",
+    "description": "填充分量、幅值与频率，观察信号和场的组合。",
+    "variants": [
+      "motion-wavebench-traces",
+      "motion-spring",
+      "motion-fourier",
+      "motion-filter",
+      "motion-phase"
+    ],
+    "tone": "teal"
+  },
+  "motion-graph": {
+    "title": "关系网络与聚焦",
+    "description": "用可替换节点、关系、权重和标签表达知识与计算。",
+    "variants": [
+      "motion-graph-focus",
+      "motion-stereo",
+      "motion-registration",
+      "motion-homography",
+      "motion-attention",
+      "motion-mask",
+      "motion-optimizer",
+      "lab-threshold",
+      "lab-optimizers",
+      "lab-normalization"
+    ],
+    "tone": "rose"
+  },
+  "motion-orbit": {
+    "title": "空间结构与环绕",
+    "description": "填充部件与空间层次，用环绕视角表达整体和局部。",
+    "variants": [
+      "motion-orbit-camera"
+    ],
+    "tone": "indigo"
+  }
+}

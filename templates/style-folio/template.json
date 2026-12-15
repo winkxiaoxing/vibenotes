@@ -1,0 +1,32 @@
+{
+  "id": "style-folio",
+  "name": "折页",
+  "english": "Folio",
+  "type": "html",
+  "description": "编辑出版 · 交互技术手册和说明",
+  "version": "2.0.0",
+  "category": "html",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 5,
+  "capabilities": [
+    "技术出版",
+    "架构",
+    "时序",
+    "图表",
+    "数据证据",
+    "动态演示",
+    "附录"
+  ],
+  "order": 19,
+  "motionExamples": [
+    {
+      "componentId": "motion-handflow",
+      "title": "一次文档复核的步骤"
+    }
+  ],
+  "audience": "维护人员和使用者",
+  "targets": [
+    "html"
+  ]
+}

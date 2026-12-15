@@ -1,0 +1,35 @@
+{
+  "id": "style-clarity",
+  "name": "澄明",
+  "english": "Clarity",
+  "type": "pptx",
+  "description": "极简产品 · 发布说明与功能介绍",
+  "version": "2.0.0",
+  "category": "ppt",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 10,
+  "capabilities": [
+    "Cover",
+    "Statement",
+    "Metrics",
+    "Comparison",
+    "Architecture",
+    "Process",
+    "Timeline",
+    "Evidence",
+    "Showcase",
+    "Summary"
+  ],
+  "order": 14,
+  "motionExamples": [
+    {
+      "componentId": "motion-layers",
+      "title": "一次任务的产品责任层"
+    }
+  ],
+  "audience": "评审与项目相关方",
+  "targets": [
+    "pptx"
+  ]
+}

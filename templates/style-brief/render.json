@@ -1,0 +1,12 @@
+{
+  "style": "balance",
+  "revision": 3,
+  "designVersion": "2.0.0",
+  "themeId": "style-brief",
+  "layoutId": "report",
+  "mode": "standard",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  }
+}

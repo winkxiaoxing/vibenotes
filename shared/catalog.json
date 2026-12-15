@@ -1,0 +1,2302 @@
+{
+  "families": [
+    {
+      "id": "text-headings",
+      "expressionType": "text",
+      "name": "正文与注释",
+      "description": "标题、正文、行内格式、引用、列表与代码。",
+      "group": "base",
+      "category": "文本主体与基础排版",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "text-inline",
+          "name": "行内语义",
+          "description": "粗体、斜体、行内代码与普通文字。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "text-list",
+          "name": "有序 / 无序列表",
+          "description": "步骤、要点及嵌套层级；正式版保留列表语义。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "text-quote",
+          "name": "引用与提示",
+          "description": "引用、限制提示与强调。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "text-link",
+          "name": "链接与交叉引用",
+          "description": "链接标签与目标；内部交叉引用由正式引擎解析。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "text-code",
+          "name": "代码与高亮",
+          "description": "代码围栏、语言与固定宽度排版。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "text-rule",
+          "name": "分隔线与留白",
+          "description": "章节分隔与显式分页；PPTX 使用顶层 ---。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "shared-callout",
+          "name": "结论与限制",
+          "description": "区分结论、假设和限制。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "pdf-notes",
+          "name": "脚注与旁注",
+          "description": "真实引用页的可选择文字脚注，配合正文侧栏旁注与注释编号。",
+          "formats": [
+            "pdf"
+          ]
+        },
+        {
+          "id": "ppt-notes",
+          "name": "演讲备注",
+          "description": "演讲备注写入真实 PPTX notes，保留正文和备注的独立语义。",
+          "formats": [
+            "pptx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "text-image",
+      "expressionType": "figure",
+      "name": "技术插图与图注",
+      "description": "填充图片、图注、来源和图文摘要。",
+      "group": "base",
+      "category": "文本主体与基础排版",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "text-captions",
+          "name": "图注、采集口径与来源",
+          "description": "图后附图号、变量解释、单位、采样条件和数据来源。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "shared-infographic",
+          "name": "信息图 / 技术摘要",
+          "description": "使用可读标签、关系与统一色彩组织信息。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "shared-illustration",
+          "name": "带引线的传感器剖面",
+          "description": "用颜色标注剖面材料，再把部件编号和文字说明配对。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "ppt-showcase",
+          "name": "Showcase · 成果展示",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "text-math",
+      "expressionType": "math",
+      "name": "数学公式与推导",
+      "description": "用同一套数学语法表达符号、公式和多步推导。",
+      "group": "base",
+      "category": "文本主体与基础排版",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "text-math-inline",
+          "name": "行内数学",
+          "description": "行内公式；正式版 KaTeX。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "text-math-derive",
+          "name": "复杂公式与推导",
+          "description": "多步推导、根式、求和与分数。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "text-table",
+      "expressionType": "table",
+      "name": "专业表格与对照",
+      "description": "用可替换的行、列与对照项组织证据。",
+      "group": "base",
+      "category": "文本主体与基础排版",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "text-table-long",
+          "name": "长表与重复表头",
+          "description": "正式 PDF/PPTX 需验证跨页与重复表头。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "shared-comparison",
+          "name": "方案对比",
+          "description": "对齐同一评价维度；PPTX 可采用并列版式。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "shared-evidence",
+          "name": "证据对照表",
+          "description": "把判断、依据与状态对应。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "shared-matrix",
+          "name": "分析矩阵",
+          "description": "评价矩阵、风险矩阵、能力矩阵。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "ppt-comparison",
+          "name": "Comparison · 方案对比",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-metrics",
+      "expressionType": "chart",
+      "name": "指标与时间路线",
+      "description": "并列呈现指标、单位、时间节点和阶段进度。",
+      "group": "shared",
+      "category": "专业结构与信息表达",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "shared-timeline",
+          "name": "时间轴 / 路线图",
+          "description": "阶段、里程碑与完成条件。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "ppt-metrics",
+          "name": "Metrics · 关键指标",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        },
+        {
+          "id": "ppt-timeline",
+          "name": "Timeline · 研发路线",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chart-line",
+      "expressionType": "chart",
+      "name": "数据图表",
+      "description": "共用数据字段，按趋势、比较、分布和相关关系选择图形。",
+      "group": "shared",
+      "category": "专业数据图表",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "chart-bar",
+          "name": "分组柱状图",
+          "description": "同口径多系列对比。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-pie",
+          "name": "占比环形图",
+          "description": "非负数据的组成占比。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-area",
+          "name": "面积图",
+          "description": "随时间变化的量级。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-scatter",
+          "name": "散点图",
+          "description": "相关性与离群观测；不直接推断因果。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-box",
+          "name": "箱线图",
+          "description": "五数概括与分布比较。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-hist",
+          "name": "直方图",
+          "description": "区间分布与频数。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-heat",
+          "name": "热力图",
+          "description": "二维参数网格及颜色标尺。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-radar",
+          "name": "雷达图",
+          "description": "同一量纲的多维比较。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-stack",
+          "name": "堆叠柱状图",
+          "description": "分类内部构成与总量。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "chart-error",
+          "name": "误差区间图",
+          "description": "均值与上下界，区间定义必须说明。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diagram-flow",
+      "expressionType": "figure",
+      "name": "流程与技术图示",
+      "description": "用可替换节点和连线描述流程、架构、时序与依赖。",
+      "group": "shared",
+      "category": "技术图示",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "diagram-arch",
+          "name": "系统架构图",
+          "description": "层级、模块与责任边界。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "diagram-sequence",
+          "name": "时序图",
+          "description": "消息调用与返回顺序。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "diagram-state",
+          "name": "状态机",
+          "description": "状态和允许的转换。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "diagram-class",
+          "name": "类图",
+          "description": "类、关系及依赖。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "diagram-dependency",
+          "name": "依赖关系图",
+          "description": "依赖方向与共享资源。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "diagram-mind",
+          "name": "思维导图",
+          "description": "围绕中心主题组织多级分支，使用真实 Mermaid mindmap。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "diagram-gantt",
+          "name": "甘特路线",
+          "description": "真实时间轴上的任务条、起止日期、依赖与里程碑。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "style-atlas",
+          "name": "图谱 · 图示风格",
+          "description": "工程蓝 · 系统架构与模块依赖",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "style-lineage",
+          "name": "墨序 · 图示风格",
+          "description": "黑白极简 · 流程、状态与控制关系",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "ppt-architecture",
+          "name": "Architecture · 系统架构",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        },
+        {
+          "id": "ppt-process",
+          "name": "Process · 技术流程",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pdf-toc",
+      "expressionType": "publication",
+      "name": "目录与阅读导航",
+      "description": "组织目录、参考文献、附录与交互章节。",
+      "group": "pdf",
+      "category": "PDF 专有出版能力",
+      "primaryFormats": [
+        "pdf"
+      ],
+      "formats": [
+        "pdf",
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "pdf-references",
+          "name": "参考文献与附录",
+          "description": "正式版应支持编号、引用目标、参考资料与附录。",
+          "formats": [
+            "pdf"
+          ]
+        },
+        {
+          "id": "html-publication",
+          "name": "交互技术出版",
+          "description": "章节导航、折叠说明和深度阅读。",
+          "formats": [
+            "html"
+          ]
+        },
+        {
+          "id": "html-responsive",
+          "name": "响应式布局",
+          "description": "根据视口调整列布局，控制阅读宽度。",
+          "formats": [
+            "html"
+          ]
+        },
+        {
+          "id": "html-page",
+          "name": "章节与阅读进度",
+          "description": "真实章节切换；连续阅读采用进度而非伪页码。",
+          "formats": [
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pdf-page",
+      "expressionType": "publication",
+      "name": "页面与专业版式",
+      "description": "设置纸张、栏数、字体、装饰及出版和汇报版式。",
+      "group": "pdf",
+      "category": "PDF 专有出版能力",
+      "primaryFormats": [
+        "pdf"
+      ],
+      "formats": [
+        "pdf",
+        "pptx"
+      ],
+      "variants": [
+        {
+          "id": "pdf-columns",
+          "name": "单栏 / 双栏与通栏",
+          "description": "双栏学术排版；通栏图表用独立页面示例。",
+          "formats": [
+            "pdf"
+          ]
+        },
+        {
+          "id": "pdf-font",
+          "name": "中英文字体与字重",
+          "description": "字体嵌入和跨平台字重由真实 PDF 验收。",
+          "formats": [
+            "pdf"
+          ]
+        },
+        {
+          "id": "pdf-cover",
+          "name": "封面与扉页",
+          "description": "专业封面、出版信息与标题构图。",
+          "formats": [
+            "pdf"
+          ]
+        },
+        {
+          "id": "ppt-cover",
+          "name": "Cover · 封面",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        },
+        {
+          "id": "ppt-statement",
+          "name": "Statement · 核心观点",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        },
+        {
+          "id": "ppt-evidence",
+          "name": "Evidence · 实验结果",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        },
+        {
+          "id": "ppt-summary",
+          "name": "Summary · 行动总结",
+          "description": "幻灯片版式选择；使用最小 layout 注释，正式映射原生对象。",
+          "formats": [
+            "pptx"
+          ]
+        },
+        {
+          "id": "ppt-master",
+          "name": "母版 / 编号与品牌",
+          "description": "母版、编号和安全区，不承诺完整 Office 编辑器。",
+          "formats": [
+            "pptx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "html-controls",
+      "expressionType": "control",
+      "name": "参数控件与数据筛选",
+      "description": "将控件与数据绑定，支持表格筛选和实时计算。",
+      "group": "html",
+      "category": "HTML 专有动态表达",
+      "primaryFormats": [
+        "html"
+      ],
+      "formats": [
+        "html"
+      ],
+      "variants": [
+        {
+          "id": "html-filter",
+          "name": "交互数据筛选",
+          "description": "筛选数据、联动图表与结果表。",
+          "formats": [
+            "html"
+          ]
+        },
+        {
+          "id": "html-table",
+          "name": "可筛选数据表",
+          "description": "条件筛选与动态计数。",
+          "formats": [
+            "html"
+          ]
+        },
+        {
+          "id": "html-simulation",
+          "name": "参数化仿真",
+          "description": "参数改变时重新计算理想模型响应。",
+          "formats": [
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-storyboard",
+      "expressionType": "advanced",
+      "name": "手绘状态与分镜",
+      "description": "可填充的手绘步骤、分支、状态与事件回放。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "sand",
+      "variants": [
+        {
+          "id": "motion-storyboard-branch",
+          "name": "课程证据的评审回路",
+          "description": "分别看通过与补充证据两条分支。选中复核卡片可暂停回放。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "课程证据的评审回路",
+          "exampleStyle": "纸张与彩墨"
+        },
+        {
+          "id": "motion-handflow",
+          "name": "手绘过程讲解",
+          "description": "用清晰的状态切换讲解流程与反馈。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-blueprint",
+          "name": "蓝图数据流",
+          "description": "沿节点和连线跟踪输入、处理、校验与输出。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-backprop",
+          "name": "反向传播与梯度",
+          "description": "沿计算图查看梯度，一次比较浅层与深层更新量。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "html-animation",
+          "name": "动态流程演示",
+          "description": "播放、暂停、逐步切换与状态高亮。",
+          "formats": [
+            "html"
+          ]
+        },
+        {
+          "id": "html-replay",
+          "name": "实验回放时间轴",
+          "description": "同步时间、事件与数值，合成示例。",
+          "formats": [
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-assembly",
+      "expressionType": "advanced",
+      "name": "蓝图分层与拆解",
+      "description": "可替换部件、形状、尺寸和标签的空间展开样式。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "blue",
+      "variants": [
+        {
+          "id": "motion-assembly-layers",
+          "name": "可换滤芯的堆叠结构",
+          "description": "拉开展开距离，再旋转到侧面。各引线与零件颜色一致。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "可换滤芯的堆叠结构",
+          "exampleStyle": "工程蓝图"
+        },
+        {
+          "id": "motion-exploded",
+          "name": "等距机械拆解",
+          "description": "沿轴拆解外壳、转子与端盖，展示装配关系。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-layers",
+          "name": "等距系统分层",
+          "description": "按层展开界面、编排与持久化之间的关系。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "html-model",
+          "name": "三维模型查看",
+          "description": "可旋转的简化三维坐标模型；正式可采用 Three.js。",
+          "formats": [
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-conveyor",
+      "expressionType": "advanced",
+      "name": "微缩工站与队列",
+      "description": "替换工站名称与处理时间，观察流转和约束。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "green",
+      "variants": [
+        {
+          "id": "motion-conveyor-queue",
+          "name": "档案扫描工站",
+          "description": "比较扫描和质检两站的服务时间。提高输入速度时看看是否能同步提高吞吐。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "档案扫描工站",
+          "exampleStyle": "微缩工场"
+        },
+        {
+          "id": "motion-factory",
+          "name": "微缩工厂流水线",
+          "description": "从实际排队事件观察工序瓶颈与生产节拍。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "lab-scheduling",
+          "name": "推理批处理时序",
+          "description": "让相同的请求分别通过静态批和连续批，逐步看清槽位利用率、排队与退出。",
+          "formats": [
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-geartrain",
+      "expressionType": "advanced",
+      "name": "机械传动与耦合",
+      "description": "填充传动部件与比例，展示联动关系与读数。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "gold",
+      "variants": [
+        {
+          "id": "motion-geartrain-coupled",
+          "name": "反向与同向输出",
+          "description": "挑一只齿轮暂停读数，核对相邻转轴方向以及首末转速。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "反向与同向输出",
+          "exampleStyle": "金属传动台"
+        },
+        {
+          "id": "motion-crank",
+          "name": "曲柄连杆运动学",
+          "description": "观察旋转如何转为往复运动，改变连杆长度。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-transport",
+      "expressionType": "advanced",
+      "name": "粒子路径与传输",
+      "description": "沿可替换的节点和路径展示物料、信号、能量或事件。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "violet",
+      "variants": [
+        {
+          "id": "motion-transport-streams",
+          "name": "校园回用水的分流",
+          "description": "把速度拉低，比较两条支路。沿回路观察多余流量返回调蓄池。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "校园回用水的分流",
+          "exampleStyle": "荧光流场"
+        },
+        {
+          "id": "motion-rayfield",
+          "name": "光线与体渲染",
+          "description": "沿光线逐点积累颜色与不透明度，观察遮挡如何形成。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-sampling",
+          "name": "体渲染分层采样",
+          "description": "对照粗采样和概率加密的射线，检查有限预算花在了哪里。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-wavebench",
+      "expressionType": "advanced",
+      "name": "科学波场与叠加",
+      "description": "填充分量、幅值与频率，观察信号和场的组合。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "teal",
+      "variants": [
+        {
+          "id": "motion-wavebench-traces",
+          "name": "周期位移的四种分量",
+          "description": "选择一个分量突出曲线，检查它与合成波的相位关系。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "周期位移的四种分量",
+          "exampleStyle": "示波器"
+        },
+        {
+          "id": "motion-spring",
+          "name": "阻尼振子实验",
+          "description": "改变阻尼，实时查看位移、速度与机械能变化。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-fourier",
+          "name": "傅里叶谐波重建",
+          "description": "让旋转向量叠加成方波，可控制保留的奇次谐波。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-filter",
+          "name": "高斯滤波工作台",
+          "description": "加宽卷积核，观察阶跃边沿和细纹经过同一个核后的变化。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-phase",
+          "name": "双缝干涉实验",
+          "description": "改变波长，检验双缝在屏幕上形成的光强分布。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-graph",
+      "expressionType": "advanced",
+      "name": "关系网络与聚焦",
+      "description": "用可替换节点、关系、权重和标签表达知识与计算。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "rose",
+      "variants": [
+        {
+          "id": "motion-graph-focus",
+          "name": "图书馆的检索路径",
+          "description": "依次聚焦目录、馆藏和借阅，检查哪些资源能直接互达。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "图书馆的检索路径",
+          "exampleStyle": "双色关系图"
+        },
+        {
+          "id": "motion-stereo",
+          "name": "双目视差与深度",
+          "description": "联动俯视光路与左右投影，量化基线和距离的关系。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-registration",
+          "name": "点云刚体配准",
+          "description": "对照两组点云与对应点，查看旋转、平移和误差如何收敛。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-homography",
+          "name": "平面投影与透视",
+          "description": "改变平板倾角，追踪网格和四个对应点怎样投影到像面。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-attention",
+          "name": "注意力矩阵",
+          "description": "跟踪查询、归一化权重和加权值，观察温度如何改变信息分配。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-mask",
+          "name": "因果注意力遮罩",
+          "description": "逐步放开可见前缀，区分被屏蔽的位置和归一化后的权重。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "motion-optimizer",
+          "name": "动量优化地形",
+          "description": "在同一损失等高线上对照梯度下降和动量轨迹。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ]
+        },
+        {
+          "id": "lab-threshold",
+          "name": "分类阈值实验",
+          "description": "在同一批预测上移动判定阈值，对读混淆矩阵、四项指标和 PR 曲线。",
+          "formats": [
+            "html"
+          ]
+        },
+        {
+          "id": "lab-optimizers",
+          "name": "三种优化器并行对照",
+          "description": "从同一起点并排观察 SGD、Momentum 和 Adam 的轨迹、步数与损失。",
+          "formats": [
+            "html"
+          ]
+        },
+        {
+          "id": "lab-normalization",
+          "name": "归一化分组解剖",
+          "description": "切换 BatchNorm、LayerNorm、RMSNorm，在输入和输出张量上高亮统计组。",
+          "formats": [
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-orbit",
+      "expressionType": "advanced",
+      "name": "空间结构与环绕",
+      "description": "填充部件与空间层次，用环绕视角表达整体和局部。",
+      "group": "advanced",
+      "category": "可填充的视觉样式",
+      "primaryFormats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ],
+      "tone": "indigo",
+      "variants": [
+        {
+          "id": "motion-orbit-camera",
+          "name": "桌面测量设备的四层结构",
+          "description": "拖到斜上方，关注圆柱与方形部件的相对大小。缩小层间距离体验贴合状态。",
+          "formats": [
+            "pdf",
+            "pptx",
+            "html"
+          ],
+          "exampleTitle": "桌面测量设备的四层结构",
+          "exampleStyle": "彩色空间模型"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "text-headings",
+      "name": "标题与段落",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-inline",
+      "name": "行内语义",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-list",
+      "name": "有序 / 无序列表",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-quote",
+      "name": "引用与提示",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-link",
+      "name": "链接与交叉引用",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-code",
+      "name": "代码与高亮",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-rule",
+      "name": "分隔线与留白",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-image",
+      "name": "图片与图注",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-math-inline",
+      "name": "行内数学",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-math",
+      "name": "块级数学公式",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-math-derive",
+      "name": "复杂公式与推导",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-table",
+      "name": "基础专业表格",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-table-long",
+      "name": "长表与重复表头",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "text-captions",
+      "name": "图注、采集口径与来源",
+      "group": "base",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-metrics",
+      "name": "关键指标",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-comparison",
+      "name": "方案对比",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-evidence",
+      "name": "证据对照表",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-matrix",
+      "name": "分析矩阵",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-timeline",
+      "name": "时间轴 / 路线图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-callout",
+      "name": "结论与限制",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-infographic",
+      "name": "信息图 / 技术摘要",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "shared-illustration",
+      "name": "带引线的传感器剖面",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-line",
+      "name": "趋势折线图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-bar",
+      "name": "分组柱状图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-pie",
+      "name": "占比环形图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-area",
+      "name": "面积图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-scatter",
+      "name": "散点图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-box",
+      "name": "箱线图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-hist",
+      "name": "直方图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-heat",
+      "name": "热力图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-radar",
+      "name": "雷达图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-stack",
+      "name": "堆叠柱状图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "chart-error",
+      "name": "误差区间图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-flow",
+      "name": "流程图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-arch",
+      "name": "系统架构图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-sequence",
+      "name": "时序图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-state",
+      "name": "状态机",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-class",
+      "name": "类图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-dependency",
+      "name": "依赖关系图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-mind",
+      "name": "思维导图",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "diagram-gantt",
+      "name": "甘特路线",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "pdf-cover",
+      "name": "封面与扉页",
+      "group": "pdf",
+      "formats": [
+        "pdf"
+      ]
+    },
+    {
+      "id": "pdf-columns",
+      "name": "单栏 / 双栏与通栏",
+      "group": "pdf",
+      "formats": [
+        "pdf"
+      ]
+    },
+    {
+      "id": "pdf-toc",
+      "name": "目录与章节编号",
+      "group": "pdf",
+      "formats": [
+        "pdf"
+      ]
+    },
+    {
+      "id": "pdf-page",
+      "name": "分页与页装饰",
+      "group": "pdf",
+      "formats": [
+        "pdf"
+      ]
+    },
+    {
+      "id": "pdf-references",
+      "name": "参考文献与附录",
+      "group": "pdf",
+      "formats": [
+        "pdf"
+      ]
+    },
+    {
+      "id": "pdf-notes",
+      "name": "脚注与旁注",
+      "group": "pdf",
+      "formats": [
+        "pdf"
+      ]
+    },
+    {
+      "id": "pdf-font",
+      "name": "中英文字体与字重",
+      "group": "pdf",
+      "formats": [
+        "pdf"
+      ]
+    },
+    {
+      "id": "ppt-cover",
+      "name": "Cover · 封面",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-statement",
+      "name": "Statement · 核心观点",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-metrics",
+      "name": "Metrics · 关键指标",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-comparison",
+      "name": "Comparison · 方案对比",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-architecture",
+      "name": "Architecture · 系统架构",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-process",
+      "name": "Process · 技术流程",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-timeline",
+      "name": "Timeline · 研发路线",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-evidence",
+      "name": "Evidence · 实验结果",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-showcase",
+      "name": "Showcase · 成果展示",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-summary",
+      "name": "Summary · 行动总结",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-notes",
+      "name": "演讲备注",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "ppt-master",
+      "name": "母版 / 编号与品牌",
+      "group": "pptx",
+      "formats": [
+        "pptx"
+      ]
+    },
+    {
+      "id": "html-controls",
+      "name": "交互控件",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-filter",
+      "name": "交互数据筛选",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-model",
+      "name": "三维模型查看",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-simulation",
+      "name": "参数化仿真",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-animation",
+      "name": "动态流程演示",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-replay",
+      "name": "实验回放时间轴",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-publication",
+      "name": "交互技术出版",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-table",
+      "name": "可筛选数据表",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-responsive",
+      "name": "响应式布局",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "html-page",
+      "name": "章节与阅读进度",
+      "group": "html",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "style-atlas",
+      "name": "图谱 · 图示风格",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "style-lineage",
+      "name": "墨序 · 图示风格",
+      "group": "shared",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-handflow",
+      "name": "手绘过程讲解",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-exploded",
+      "name": "等距机械拆解",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-factory",
+      "name": "微缩工厂流水线",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-crank",
+      "name": "曲柄连杆运动学",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-blueprint",
+      "name": "蓝图数据流",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-layers",
+      "name": "等距系统分层",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-spring",
+      "name": "阻尼振子实验",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-rayfield",
+      "name": "光线与体渲染",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-stereo",
+      "name": "双目视差与深度",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-registration",
+      "name": "点云刚体配准",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-optimizer",
+      "name": "动量优化地形",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-attention",
+      "name": "注意力矩阵",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-fourier",
+      "name": "傅里叶谐波重建",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-sampling",
+      "name": "体渲染分层采样",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-homography",
+      "name": "平面投影与透视",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-mask",
+      "name": "因果注意力遮罩",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-backprop",
+      "name": "反向传播与梯度",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-filter",
+      "name": "高斯滤波工作台",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-phase",
+      "name": "双缝干涉实验",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-storyboard",
+      "name": "手绘状态与分镜",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-storyboard-branch",
+      "name": "课程证据的评审回路",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-assembly",
+      "name": "蓝图分层与拆解",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-assembly-layers",
+      "name": "可换滤芯的堆叠结构",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-conveyor",
+      "name": "微缩工站与队列",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-conveyor-queue",
+      "name": "档案扫描工站",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-geartrain",
+      "name": "机械传动与耦合",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-geartrain-coupled",
+      "name": "反向与同向输出",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-transport",
+      "name": "粒子路径与传输",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-transport-streams",
+      "name": "校园回用水的分流",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-wavebench",
+      "name": "科学波场与叠加",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-wavebench-traces",
+      "name": "周期位移的四种分量",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-graph",
+      "name": "关系网络与聚焦",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-graph-focus",
+      "name": "图书馆的检索路径",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-orbit",
+      "name": "空间结构与环绕",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "motion-orbit-camera",
+      "name": "桌面测量设备的四层结构",
+      "group": "advanced",
+      "formats": [
+        "pdf",
+        "pptx",
+        "html"
+      ]
+    },
+    {
+      "id": "lab-threshold",
+      "name": "分类阈值实验",
+      "group": "advanced",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "lab-optimizers",
+      "name": "三种优化器并行对照",
+      "group": "advanced",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "lab-normalization",
+      "name": "归一化分组解剖",
+      "group": "advanced",
+      "formats": [
+        "html"
+      ]
+    },
+    {
+      "id": "lab-scheduling",
+      "name": "推理批处理时序",
+      "group": "advanced",
+      "formats": [
+        "html"
+      ]
+    }
+  ],
+  "counts": {
+    "base": 14,
+    "shared": 29,
+    "pdf": 7,
+    "pptx": 12,
+    "html": 10,
+    "advanced": 39
+  }
+}

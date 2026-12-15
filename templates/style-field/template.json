@@ -1,0 +1,34 @@
+{
+  "id": "style-field",
+  "name": "晨笺",
+  "english": "Fieldnotes",
+  "type": "pdf",
+  "description": "温暖纸面 · 精炼研发记录与每日工作",
+  "version": "2.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 6,
+  "capabilities": [
+    "文本主体",
+    "表格",
+    "图表",
+    "Mermaid",
+    "公式",
+    "页装饰",
+    "分页",
+    "图注",
+    "引用与附录"
+  ],
+  "order": 9,
+  "motionExamples": [
+    {
+      "componentId": "motion-handflow",
+      "title": "证据交接步骤"
+    }
+  ],
+  "audience": "负责协作与交接的团队成员",
+  "targets": [
+    "pdf"
+  ]
+}

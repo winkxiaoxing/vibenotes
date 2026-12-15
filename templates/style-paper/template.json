@@ -1,0 +1,34 @@
+{
+  "id": "style-paper",
+  "name": "素笺",
+  "english": "Paper",
+  "type": "pdf",
+  "description": "黑白学术 · 双栏实验论文与方法研究",
+  "version": "2.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 5,
+  "capabilities": [
+    "文本主体",
+    "表格",
+    "图表",
+    "Mermaid",
+    "公式",
+    "页装饰",
+    "分页",
+    "图注",
+    "引用与附录"
+  ],
+  "order": 11,
+  "motionExamples": [
+    {
+      "componentId": "motion-spring",
+      "title": "二阶系统的直观例证"
+    }
+  ],
+  "audience": "研究人员及复现者",
+  "targets": [
+    "pdf"
+  ]
+}

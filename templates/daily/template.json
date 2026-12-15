@@ -1,0 +1,18 @@
+{
+  "id": "daily",
+  "name": "工作日报",
+  "english": "",
+  "type": "pdf",
+  "description": "每日研发进展、技术成果与后续计划",
+  "version": "2.0.0",
+  "category": "legacy",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 1,
+  "capabilities": [],
+  "order": 0,
+  "audience": "负责协作与交接的团队成员",
+  "targets": [
+    "pdf"
+  ]
+}

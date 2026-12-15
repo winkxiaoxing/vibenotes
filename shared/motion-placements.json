@@ -1,0 +1,130 @@
+{
+  "style-field": [
+    {
+      "scene": "handflow",
+      "title": "证据交接步骤",
+      "section": "交接说明",
+      "time": 2.8,
+      "options": { "labels": ["固定口径", "复核样本", "提交证据", "审查归档"] }
+    }
+  ],
+  "style-monograph": [
+    {
+      "scene": "layers",
+      "title": "系统责任层",
+      "section": "4.1 技术插图",
+      "time": 1.6,
+      "options": {
+        "labels": ["证据持久化", "任务编排", "文档界面"],
+        "explode": 0.74
+      }
+    }
+  ],
+  "style-paper": [
+    {
+      "scene": "spring",
+      "title": "二阶系统的直观例证",
+      "section": "4.1 二阶模型的表达边界",
+      "time": 4.4,
+      "options": { "damping": 0.8 }
+    }
+  ],
+  "style-brief": [
+    {
+      "scene": "factory",
+      "title": "采集、复核与归档的队列假设",
+      "section": "执行计划",
+      "time": 8.2,
+      "options": {
+        "labels": ["采集", "复核", "归档"],
+        "durations": [1.4, 2.4, 1.1],
+        "interval": 1.1
+      }
+    }
+  ],
+  "style-meridian": [
+    {
+      "scene": "blueprint",
+      "title": "从输入到交付的证据链",
+      "section": "让一次任务留下可复核的证据",
+      "time": 2.7,
+      "options": { "labels": ["READ", "PLAN", "EXECUTE", "REVIEW"] }
+    }
+  ],
+  "style-clarity": [
+    {
+      "scene": "layers",
+      "title": "一次任务的产品责任层",
+      "section": "一次任务的技术结构",
+      "time": 1.6,
+      "options": { "labels": ["证据与版本", "任务执行", "审阅界面"] }
+    }
+  ],
+  "style-prism": [
+    {
+      "scene": "spring",
+      "title": "已知参数的模型复现练习",
+      "section": "实验材料与复现记录",
+      "time": 4.4,
+      "options": { "damping": 0.8 }
+    }
+  ],
+  "style-signal": [
+    {
+      "scene": "blueprint",
+      "title": "数据核对链",
+      "section": "methods",
+      "options": { "labels": ["取样", "计算", "复核", "引用"] }
+    },
+    {
+      "scene": "filter",
+      "title": "平滑会留下什么",
+      "section": "model"
+    }
+  ],
+  "style-observatory": [
+    {
+      "scene": "factory",
+      "title": "观察工序瓶颈如何形成",
+      "section": "explore",
+      "options": {
+        "labels": ["读入", "执行", "复核"],
+        "durations": [1.2, 2.1, 1.4],
+        "interval": 1.3
+      }
+    },
+    {
+      "scene": "exploded",
+      "title": "装配结构与观察角度",
+      "section": "model",
+      "options": { "labels": ["基座", "转子", "中壳", "端盖"], "explode": 0.7 }
+    }
+  ],
+  "style-kinetic": [
+    {
+      "scene": "spring",
+      "title": "阻尼、位移与机械能",
+      "section": "analysis",
+      "options": { "damping": 0.8 }
+    },
+    {
+      "scene": "crank",
+      "title": "从旋转到往复",
+      "section": "explore",
+      "options": { "length": 3.2 }
+    },
+    {
+      "scene": "phase",
+      "title": "在屏幕上核对条纹间距",
+      "section": "methods"
+    }
+  ],
+  "style-folio": [
+    {
+      "scene": "handflow",
+      "title": "一次文档复核的步骤",
+      "section": "model",
+      "options": { "labels": ["定位证据", "复核数据", "标注修改", "提交反馈"] }
+    }
+  ]
+}

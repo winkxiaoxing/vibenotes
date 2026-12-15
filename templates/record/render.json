@@ -1,0 +1,10 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "academic",
+  "layoutId": "report",
+  "mode": "standard",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  }
+}

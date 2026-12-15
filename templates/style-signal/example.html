@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>见微 · 数据研究报告</title><style>
+ :root{--bg:#f4f6f8;--ink:#182f42;--accent:#146f87;--panel:#ffffff;--muted:#52697c;--rule:#d7e1e8;--soft:#e6f1f4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:30px 32px 28px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(30px,5vw,52px);line-height:1.17;letter-spacing:-.045em;max-width:850px;font-weight:750}h2{font-size:clamp(22px,3.4vw,31px);letter-spacing:-.03em;line-height:1.3;margin:8px 0 14px}h3{font-size:17px;margin:5px 0 10px}p{margin:9px 0;color:var(--ink)}small,.note,.m-source{color:var(--muted);font-size:12px}a{color:var(--accent)}.kicker{color:var(--accent);font-size:11px;font-weight:750;letter-spacing:2px;text-transform:uppercase}.hero{padding:24px 0 27px;border-top:4px solid var(--accent);border-bottom:1px solid var(--rule);margin-bottom:20px}.hero h1{margin:17px 0 12px}.hero p{max-width:780px;font-size:16px;color:var(--muted)}.hero small{display:inline-block;border:1px solid var(--rule);border-radius:3px;padding:4px 8px;margin-top:10px}section[data-vn-page]{padding:18px 0 24px;margin:0 0 24px;border-bottom:1px solid var(--rule)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:15px}.panel{background:var(--panel);border:1px solid var(--rule);padding:18px;border-radius:8px;min-width:0;overflow-wrap:anywhere}.panel.wide{grid-column:1/-1}.metric{display:flex;flex-direction:column;gap:5px;padding:17px;border-top:2px solid var(--accent);background:var(--panel);border-radius:4px}.metric strong{font-size:clamp(26px,4vw,39px);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-1.4px;color:var(--accent)}.metric span{font-size:12px;font-weight:650}.m-metrics,.m-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px;margin:12px 0}.m-metrics>div,.m-timeline>div{padding:14px;background:var(--soft);border-top:2px solid var(--accent);display:flex;flex-direction:column;gap:7px}.m-metrics strong{font-size:29px;color:var(--accent);line-height:1.1}.m-metrics span{font-size:12px;font-weight:650}.m-timeline b{font-size:25px;color:var(--accent)}.m-timeline strong{font-size:15px}.m-timeline p{font-size:12px}.m-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.m-compare section{padding:13px;background:var(--soft);border-top:2px solid var(--accent)}.m-compare section>div{display:grid;grid-template-columns:58px 1fr;gap:8px;font-size:12px;padding:8px 0;border-top:1px solid var(--rule)}.m-chart{margin:12px 0}.m-chart figcaption{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px;color:var(--ink)}.m-chart svg,.m-diagram svg,.m-illustration svg{display:block;width:100%;height:auto;max-height:330px}.m-legend{display:flex;justify-content:flex-end;gap:14px;padding:7px 0 0;font-size:11px;font-weight:650}.m-legend span{display:flex;align-items:center;gap:5px}.m-legend i{display:inline-block;width:14px;height:4px;border-radius:2px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{color:var(--muted);font-size:11px}.m-source{border-top:1px solid var(--rule);padding-top:6px}.m-formula{text-align:center;overflow:auto;padding:14px 6px;border-block:1px solid var(--rule);font-size:19px}.m-code{overflow:auto;background:var(--soft);color:var(--ink);padding:12px;border-radius:5px}.m-code small{display:block;color:var(--accent);letter-spacing:1px;margin-bottom:6px}.m-error{border:1px solid #b45c3a;color:#b45c3a;padding:12px}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45;margin:13px 0}th,td{padding:10px 9px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-weight:700;color:var(--accent);background:var(--soft)}td:first-child{font-weight:600}blockquote{margin:13px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft)}input,select,button{font:inherit;color:var(--ink);accent-color:var(--accent)}select,button{padding:7px 11px;background:var(--panel);border:1px solid var(--rule);border-radius:4px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:650}label{display:block;font-weight:600;font-size:13px;margin-bottom:8px}input[type=range]{width:100%}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.controls label{margin:0}.controls select{min-width:105px}.viz{width:100%;max-height:330px;display:block;background:var(--panel);border:1px solid var(--rule);border-radius:5px}.state{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.state span{padding:10px 13px;flex:1;min-width:74px;text-align:center;border:1px solid var(--rule);border-radius:4px;font-size:12px;font-weight:650}.state .on{color:var(--accent);background:var(--soft);border:2px solid var(--accent)}details{border-top:1px solid var(--rule);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--accent)}.chapter{font:12px/1.4 system-ui;letter-spacing:2px;color:var(--accent);font-weight:650}.toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 20px}.toc a{font-size:12px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);padding:5px 9px;background:var(--panel);border-radius:3px}.toc a:hover{color:var(--accent)}.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:18px}.foot{border-top:1px solid var(--rule);padding-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted)}
+ 
+ @media(max-width:620px){main{padding:17px 16px}.split{grid-template-columns:1fr}.panel{padding:13px}.hero h1{font-size:30px}.foot{display:block}.m-chart svg{max-height:none}} 
+.study-reading{margin:14px 0 18px;padding:10px 14px;border-inline-start:2px solid var(--accent);color:var(--muted);line-height:1.65;font-size:13px}
+</style><style data-vn-production="1.2">.hero{border-top-width:3px}.panel{border-radius:5px}.metric{border-radius:0}h1,h2{font-weight:750}.metric strong{font-variant-numeric:tabular-nums}.m-chart{padding:8px 0 0}.m-source{margin-top:12px}
+.production-chart{font-family:'Noto Sans CJK SC',sans-serif}.mermaid{margin:10px 0;background:transparent!important;white-space:normal!important}.mermaid svg{width:100%;height:auto;max-height:360px}.katex-display{overflow-x:auto;overflow-y:hidden}.panel:has(.production-chart){position:relative}button,input,select{min-height:34px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}@media(max-width:600px){main{padding:18px}.hero h1{font-size:32px}.m-compare{grid-template-columns:1fr}.production-chart{height:240px!important}}.panel img,figure img{max-width:100%;height:auto;object-fit:contain}main{max-width:1060px;padding-top:24px}.hero{padding-top:18px;padding-bottom:18px;margin-bottom:16px}.hero h1{font-size:clamp(28px,4.1vw,40px);line-height:1.22;margin:12px 0 9px;letter-spacing:-.035em}.hero p{font-size:14px;line-height:1.6}.hero small{font-size:10px;padding:3px 6px;margin-top:7px}h2{font-size:clamp(21px,3vw,27px);margin:7px 0 11px}h3{font-size:16px}.toc{margin:7px 0 15px;gap:5px}.toc a{font-size:11px;padding:4px 7px}section[data-vn-page]{padding:14px 0 18px;margin-bottom:18px}.foot{padding-top:10px}.m-metrics>div,.m-timeline>div{padding:11px;gap:5px}.m-metrics strong{font-size:26px}.m-timeline b{font-size:23px}.chapter{font-size:11px}
+
+/* Compact document figures retain room for the method, data and reading notes. */
+body{font-size:14px;line-height:1.6}.panel{padding:14px}.metric{padding:13px;gap:4px}.metric strong{font-size:32px;line-height:1.15}.grid,.split{gap:12px}.m-chart{margin:8px 0}.m-chart figcaption{font-size:12px;line-height:1.4;gap:8px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{font-size:11px}.m-source{margin-top:7px;padding-top:5px;line-height:1.5}.production-chart{height:220px!important}.m-chart svg,.m-diagram svg,.m-illustration svg,.mermaid svg{max-height:250px}.viz{max-height:260px}.m-formula{font-size:20px;padding:14px 8px}.panel label{margin:10px 0;font-size:13px}.controls{gap:8px;margin:9px 0}.state{margin:11px 0}.state span{padding:8px 10px}th,td{padding-top:8px;padding-bottom:8px}details{padding:9px 0}.vn-motion-study{padding-top:16px!important;margin-top:20px!important}.vn-motion-study figcaption{margin-bottom:10px!important}.vn-motion-study .vn-motion svg{max-height:330px}.vn-motion-study .vn-motion-controls{margin:10px 0}.vn-motion-study .vn-motion-note{font-size:11px;line-height:1.5}.study-reading{margin:10px 0 14px;padding:8px 11px;line-height:1.6}
+@media(max-width:620px){.production-chart{height:220px!important}.viz{max-height:240px}.vn-motion-study .vn-motion svg{max-height:300px}}
+</style><!-- study-css:start -->
+<style>/* Scoped so a study can be published inside an existing HTML page. */
+.vn-study{--lab-ink:#203049;--lab-muted:#52647c;--lab-rule:#cbd7e3;--lab-accent:#1d5b89;--lab-teal:#137369;--lab-warm:#a94e37;--lab-soft:#f0f5fa;--lab-surface:#fff;color:var(--lab-ink);background:var(--lab-surface);border:1px solid var(--lab-rule);border-top:3px solid var(--lab-accent);border-radius:5px;padding:clamp(12px,2vw,22px);font:14px/1.55 "Noto Sans CJK SC",system-ui,sans-serif;min-width:0;font-variant-numeric:tabular-nums}
+.vn-study *{box-sizing:border-box}
+.vn-study :is(h3,h4,p,figure){margin:0;color:inherit}
+.vn-study h3{font-size:clamp(17px,2.4vw,23px);line-height:1.3;letter-spacing:-.02em}
+.vn-study h4{font-size:14px;font-weight:700}
+.vn-study .lab-intro{color:var(--lab-muted);margin-top:4px}
+.vn-study .lab-control{display:flex;gap:7px 12px;align-items:center;flex-wrap:wrap;margin:14px 0;padding:8px 0;border-block:1px solid var(--lab-rule)}
+.vn-study .lab-control label{font-weight:650}
+.vn-study :is(select,button){font:inherit;color:inherit;background:var(--lab-surface);border:1px solid var(--lab-rule);border-radius:4px;padding:4px 7px}
+.vn-study input[type=range]{width:min(160px,55%);accent-color:var(--lab-accent);margin:0}
+.vn-study output{font-weight:700;color:var(--lab-accent);min-width:4ch}
+.vn-study .lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.vn-study .lab-cell{min-width:0;border-top:1px solid var(--lab-rule);padding-top:7px}
+.vn-study .lab-cell figcaption{color:var(--lab-muted);font-size:12px;margin-top:3px}
+.vn-study .lab-readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 10px;margin-bottom:13px}
+.vn-study .lab-readouts div{min-width:0;background:var(--lab-soft);border-left:2px solid var(--lab-accent);padding:6px 8px}
+.vn-study .lab-readouts b{display:block;color:var(--lab-accent);font-size:19px;line-height:1.2}
+.vn-study .lab-readouts span,.vn-study .lab-meta{font-size:12px;color:var(--lab-muted)}
+.vn-study .lab-meta{margin:12px 0 0;border-top:1px solid var(--lab-rule);padding-top:8px}
+.vn-study svg{display:block;width:100%;height:auto;max-height:173px;margin-top:4px;overflow:visible}
+.vn-study svg text{font:11px system-ui,sans-serif;fill:var(--lab-muted)}
+.vn-study .lab-matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+.vn-study .lab-matrix div{background:#e5f2ed;color:#146557;border:1px solid #d3e5df;padding:7px 9px}
+.vn-study .lab-matrix .lab-error{background:#f8ece7;color:#9b3d2b;border-color:#f0d9d1}
+.vn-study .lab-matrix b{font-size:21px;margin-left:8px}
+.vn-study .lab-tensors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px;margin-top:7px}
+.vn-study .lab-tensor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.vn-study .lab-tensor span{aspect-ratio:1.48;display:grid;place-items:center;border:1px solid transparent;border-radius:2px;font-size:clamp(8px,1.25vw,11px);white-space:nowrap}
+.vn-study .lab-tensor .is-selected{border-color:var(--lab-ink);font-weight:700}
+.vn-study .lab-tensor-label{font-size:11px;color:var(--lab-muted);margin:1px 0 4px}
+.vn-study .lab-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-top:7px;text-align:center}
+.vn-study .lab-table th,.vn-study .lab-table td{padding:4px 3px;text-align:center;border:1px solid var(--lab-rule)}
+.vn-study .lab-table th{background:var(--lab-soft);font-weight:670}
+.vn-study .lab-table :is(td,th).lab-current{border-inline:2px solid var(--lab-accent);box-shadow:inset 0 0 0 1px var(--lab-accent)}
+.vn-study .lab-table td.lab-job{background:var(--job-tint);color:var(--job-ink);font-weight:650}
+.vn-study .lab-status{margin-top:8px;color:var(--lab-muted);font-size:12px}
+@media(max-width:620px){.vn-study .lab-readouts{gap:5px}.vn-study .lab-readouts div{padding:5px}.vn-study .lab-readouts b{font-size:16px}.vn-study .lab-grid{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){.vn-study[data-dark]{--lab-ink:#e9eff8;--lab-muted:#b0c2d9;--lab-rule:#39516a;--lab-surface:#142437;--lab-soft:#1d324a;--lab-accent:#9ccaff;--lab-teal:#62d8bf;--lab-warm:#ffab94}}
+@media(min-width:721px){.vn-study .lab-grid[data-model-grid]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.vn-study .lab-schedule+.lab-schedule{margin-top:12px}
+.vn-study .lab-table-region{max-width:100%;overflow-x:auto}
+</style>
+<!-- study-css:end -->
+</head><body><main><header class="hero"><div class="kicker">SIGNAL / DATA EDITION</div><h1>见微 · 数据研究报告</h1><p>让数据、方法和不确定性在同一阅读框架中相互印证。</p><small>DESIGN SAMPLE / 合成示例 · 非真实研发数据</small></header><nav class="toc" data-vn-page-nav=""><a href="#overview">01 数据摘要与口径</a><a href="#analysis">02 趋势与分布</a><a href="#explore">03 交互筛选</a><a href="#model">04 关联与参数矩阵</a><a href="#methods">05 证据与方法</a></nav><section id="overview" data-vn-page="overview" data-vn-title="数据摘要与口径"><div class="chapter">CHAPTER / 01</div><h2>数据摘要与口径</h2><div class="grid"><div class="metric"><span>配对样本</span><strong>120</strong><small>示例样本</small></div><div class="metric"><span>首声延迟</span><strong>210 ms</strong><small>模拟中位数</small></div><div class="metric"><span>相对改善</span><strong>34.4%</strong><small>320 → 210 ms</small></div></div><div class="panel" style="margin-top:15px"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>负载与响应延迟</strong><span>单位 ms</span></figcaption><div aria-label="负载与响应延迟" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-1"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"line","title":"负载与响应延迟","unit":"ms","source":"合成示例 · 非实测","labels":["10","20","30","40","50"],"series":[{"name":"基线","values":[180,240,320,390,480]},{"name":"改进","values":[120,165,210,260,310]}]}</span><div class="m-source">合成示例 · 非真实研发数据</div></figure></div><p class="note">并发 30：320 → 210 ms，减少 110 ms、相对降幅 34.4%。这是同档汇总值的比较，逐任务配对差须另存原始样本。</p></section><section id="analysis" data-vn-page="analysis" data-vn-title="趋势与分布"><div class="chapter">CHAPTER / 02</div><h2>趋势与分布</h2>
+<p class="study-reading">两组中位线为 320 与 210 ms；箱体给出四分位区间，须与最小值和最大值一起读。区间图另用示例上下界，不表示置信区间。</p>
+<div class="grid"><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>图 3  样本延迟分布</strong><span>单位 ms</span></figcaption><div aria-label="图 3  样本延迟分布" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-2"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"boxplot","title":"图 3  样本延迟分布","unit":"ms","source":"合成示例 · 非实测","labels":["基线","优化"],"values":[[230,285,320,350,420],[150,185,210,235,300]]}</span><div class="m-source">合成示例 · 非实测</div></figure></div><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>响应区间</strong><span>单位 样本</span></figcaption><div aria-label="响应区间" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-3"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"histogram","title":"响应区间","unit":"样本","source":"合成示例 · 非实测","labels":["100–150","150–200","200–250","250–300","300–350"],"values":[8,24,42,19,7]}</span><div class="m-source">合成示例 · 非实测</div></figure></div></div></section><section id="explore" data-vn-page="explore" data-vn-title="交互筛选"><div class="chapter">CHAPTER / 03</div><h2>交互筛选</h2>
+<p class="study-reading">把负载切到 30，只开一条曲线试试，再打开另一条。条件一样时，320 ms 和 210 ms 才是一对可比记录。</p>
+<div class="panel"><div class="controls"><label for="loadSelect">并发负载</label><select id="loadSelect"><option value="all">全部负载</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select><label><input id="baseline" type="checkbox" checked> 基线</label><label><input id="improved" type="checkbox" checked> 优化</label></div><svg id="filterChart" class="viz" viewBox="0 0 560 245" aria-label="动态对比图" /><p class="note" id="filterSummary" aria-live="polite"></p><table><thead><tr><th>负载</th><th>方案</th><th>延迟 (ms)</th></tr></thead><tbody id="filterRows"></tbody></table><p class="note">合成数据 / 非实测。</p></div><!-- study-sheet:start -->
+<div class="vn-study" data-expression="lab-threshold"><h3>分类阈值实验</h3><p class="lab-intro">在同一批预测上移动判定阈值，对读混淆矩阵、四项指标和 PR 曲线。</p><div class="lab-control"><label for="lab-threshold-score">判定阈值</label><input id="lab-threshold-score" class="lab-step" type="range" min="0" max="1" step="0.01" value="0.78"><output for="lab-threshold-score"></output>
+      <label for="lab-threshold-pop">样本构成</label><select id="lab-threshold-pop"><option value="balanced">6 正 / 6 负</option><option value="sparse">3 正 / 13 负</option></select></div>
+      <div class="lab-readouts"><div><span>准确率</span><b>–</b></div><div><span>精确率</span><b>–</b></div><div><span>召回率</span><b>–</b></div><div><span>F1</span><b>–</b></div></div>
+      <div class="lab-grid"><figure class="lab-cell"><h4>四格计数</h4><div class="lab-matrix">
+      <div>真阳性 <b data-count="tp">–</b></div><div class="lab-error">假阴性 <b data-count="fn">–</b></div><div class="lab-error">假阳性 <b data-count="fp">–</b></div><div>真阴性 <b data-count="tn">–</b></div></div><figcaption>上排是真实正类，下排是真实负类</figcaption></figure>
+      <figure class="lab-cell"><h4>阈值扫描 · 精确率与召回率</h4><svg class="lab-pr" viewBox="0 0 310 146" role="img"></svg><figcaption class="lab-status"></figcaption></figure></div>
+<p class="lab-meta">教学用分数。AP 按召回率增量加权，分数相同的样本在同一个阈值进入。无预测正类时，当前精确率按 0 显示。</p>
+<script>
+{
+  function mountThreshold(root, config) {
+  const slider = root.querySelector("input"),
+    population = root.querySelector("select"),
+    plot = root.querySelector(".lab-pr"),
+    score = root.querySelector("output"),
+    matrix = root.querySelector(".lab-matrix"),
+    readouts = root.querySelector(".lab-readouts");
+
+  function metrics(samples, threshold) {
+    let tp = 0,
+      fp = 0,
+      fn = 0,
+      tn = 0;
+    for (const [score, positive] of samples) {
+      if (score >= threshold) positive ? tp++ : fp++;
+      else positive ? fn++ : tn++;
+    }
+    return {
+      tp,
+      fp,
+      fn,
+      tn,
+      values: [
+        (tp + tn) / samples.length,
+        tp / (tp + fp || 1),
+        tp / (tp + fn || 1),
+        (2 * tp) / (2 * tp + fp + fn || 1),
+      ],
+    };
+  }
+  function draw() {
+    const samples = config.samples[population.value],
+      threshold = Number(slider.value),
+      base = samples.filter(([, positive]) => positive).length / samples.length,
+      result = metrics(samples, threshold),
+      [accuracy, precision, recall, f1] = result.values,
+      thresholds = [...new Set(samples.map(([score]) => score))].sort(
+        (a, b) => b - a,
+      ),
+      xy = (x, y) => [35 + 259 * x, 123 - 107 * y],
+      points = [
+        [0, 1],
+        ...thresholds.map((level) => {
+          const {
+            values: [, p, r],
+          } = metrics(samples, level);
+          return [r, p];
+        }),
+      ],
+      area = points
+        .slice(1)
+        .reduce((sum, [r, p], i) => sum + (r - points[i][0]) * p, 0),
+      [x, y] = xy(recall, precision);
+    score.value = threshold.toFixed(2);
+    [...readouts.querySelectorAll("b")].forEach(
+      (el, i) =>
+        (el.textContent = [accuracy, precision, recall, f1][i].toFixed(2)),
+    );
+    for (const key of ["tp", "fn", "fp", "tn"])
+      matrix.querySelector('[data-count="' + key + '"]').textContent =
+        result[key];
+    const steps = points
+      .slice(1)
+      .map(([r, p], i) => [xy(points[i][0], p), xy(r, p)])
+      .flat();
+    plot.innerHTML = `<title>精确率召回率曲线。当前召回率 ${recall.toFixed(2)}，精确率 ${precision.toFixed(2)}</title>
+      <path d="M35 16V123H294 M35 69.5H294" fill="none" stroke="var(--lab-rule)"/>
+      <path d="M35 ${xy(0, base)[1]}H294" fill="none" stroke="var(--lab-warm)" stroke-dasharray="4 4"/>
+      <polyline points="${[xy(0, 1), ...steps].map((p) => p.join(",")).join(" ")}" fill="none" stroke="var(--lab-teal)" stroke-width="2.4"/>
+      <circle cx="${x}" cy="${y}" r="4.5" fill="var(--lab-accent)" stroke="white" stroke-width="1.3"/>
+      <text x="10" y="22">1.0</text><text x="10" y="127">0.0</text><text x="35" y="141">0</text><text x="249" y="141">召回率</text>`;
+    root.querySelector(".lab-status").textContent =
+      `正类占比 ${base.toFixed(2)} · AP ${area.toFixed(2)} · 虚线为正类占比`;
+  }
+  slider.addEventListener("input", draw);
+  population.addEventListener("change", draw);
+  draw();
+}
+  const config = {
+  "samples": {
+    "balanced": [
+      [
+        0.96,
+        1
+      ],
+      [
+        0.91,
+        1
+      ],
+      [
+        0.87,
+        0
+      ],
+      [
+        0.82,
+        1
+      ],
+      [
+        0.79,
+        0
+      ],
+      [
+        0.74,
+        1
+      ],
+      [
+        0.62,
+        1
+      ],
+      [
+        0.58,
+        0
+      ],
+      [
+        0.49,
+        0
+      ],
+      [
+        0.41,
+        1
+      ],
+      [
+        0.34,
+        0
+      ],
+      [
+        0.29,
+        0
+      ]
+    ],
+    "sparse": [
+      [
+        0.96,
+        1
+      ],
+      [
+        0.91,
+        1
+      ],
+      [
+        0.87,
+        0
+      ],
+      [
+        0.82,
+        0
+      ],
+      [
+        0.79,
+        0
+      ],
+      [
+        0.74,
+        1
+      ],
+      [
+        0.69,
+        0
+      ],
+      [
+        0.62,
+        0
+      ],
+      [
+        0.58,
+        0
+      ],
+      [
+        0.53,
+        0
+      ],
+      [
+        0.49,
+        0
+      ],
+      [
+        0.41,
+        0
+      ],
+      [
+        0.34,
+        0
+      ],
+      [
+        0.29,
+        0
+      ],
+      [
+        0.23,
+        0
+      ],
+      [
+        0.19,
+        0
+      ]
+    ]
+  }
+};
+  mountThreshold(document.currentScript.closest(".vn-study"), config);
+}
+</script></div>
+<!-- study-sheet:end -->
+</section><section id="model" data-vn-page="model" data-vn-title="关联与参数矩阵"><div class="chapter">CHAPTER / 04</div><h2>关联与参数矩阵</h2>
+<p class="study-reading">散点展示合成负载与延迟的对应。右图为另一组批次参数示例；同列可比配置，不能把两张图拼成同一次实验。</p>
+<div class="grid"><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>图 4  负载与响应关系</strong><span>单位 ms</span></figcaption><div aria-label="图 4  负载与响应关系" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-4"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"scatter","title":"图 4  负载与响应关系","unit":"ms","source":"合成示例 · 非实测","points":[[10,125],[12,137],[15,145],[18,165],[21,172],[24,190],[27,205],[30,218],[34,233],[38,249],[41,268],[45,281],[50,310]],"xLabel":"负载"}</span><div class="m-source">合成示例 · 非实测 · 负载</div></figure></div><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>图 5  负载 × 批次配置</strong><span>单位 ms</span></figcaption><div aria-label="图 5  负载 × 批次配置" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-5"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"heatmap","title":"图 5  负载 × 批次配置","unit":"ms","source":"合成示例 · 非实测","labels":["10","20","30","40","50"],"values":[[92,86,77,64,52],[88,82,75,69,57],[81,78,72,66,61]],"rows":["B=4","B=8","B=16"]}</span><div class="m-source">合成示例 · 非实测</div></figure></div></div>
+<figure class="vn-motion-study" data-motion-component="motion-filter"><figcaption><h3>平滑会留下什么</h3><p>把核调宽，比较细纹和突变边缘。这里用解析信号说明平滑的代价，前面的延迟样本保持原值。</p></figcaption><div id="study-filter"></div></figure>
+</section><section id="methods" data-vn-page="methods" data-vn-title="证据与方法"><div class="chapter">CHAPTER / 05</div><h2>证据与方法</h2><div class="panel"><h3>阅读与复核</h3><details open><summary>数据定义</summary><p>全部数值为合成示例。真实测试须保留版本、环境、原始数据和任务标识。</p></details><details><summary>方法与计算</summary><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub></mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub></mfrac><mo>×</mo><mn>100</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">R=\frac{T_{old}-T_{new}}{T_{old}}\times100\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">100%</span></span></span></span></span></span><p>采用配对样本，不能把不同环境的数据直接比较。</p></details><details><summary>支持能力与限制</summary><p>本作品使用真实浏览器交互、本地 ECharts、KaTeX 与 Mermaid，支持离线章节阅读。合成数据只用于设计演示，实际结论须有来源与验证证据。</p></details></div>
+<figure class="vn-motion-study" data-motion-component="motion-blueprint"><figcaption><h3>数据核对链</h3><p>用节点顺序检查从样本获取到报告引用的口径。按「播放」看一条合成记录如何经过核对。</p></figcaption><div id="study-blueprint"></div></figure>
+</section><footer class="foot"><span>VIBENOTES / SIGNAL / DATA EDITION</span><span>设计参考 · 离线运行 · 05 章节</span></footer></main><script>(()=>{const f=document.getElementById('loadSelect'),b=document.getElementById('baseline'),a=document.getElementById('improved');if(!f)return;let ds=[[10,180,120],[20,240,165],[30,320,210],[40,390,260],[50,480,310]];function draw(){let rows=ds.filter(x=>f.value==='all'||+f.value===x[0]),n=rows.length,c=[],p=[];for(let i=0;i<rows.length;i++){let r=rows[i],x=65+(i+.5)*460/n,w=Math.min(40,380/n/2);if(b.checked){c.push([r[0],'基线',r[1]]);p.push('<rect x="'+(x-w)+'" y="'+(190-r[1]*.29)+'" width="'+(w-3)+'" height="'+r[1]*.29+'" rx="2" fill="#bd784d"/><text x="'+(x-w/2)+'" y="'+(184-r[1]*.29)+'" fill="#bd784d" text-anchor="middle" font-size="12">'+r[1]+'</text>')}if(a.checked){c.push([r[0],'优化',r[2]]);p.push('<rect x="'+x+'" y="'+(190-r[2]*.29)+'" width="'+(w-3)+'" height="'+r[2]*.29+'" rx="2" fill="var(--accent)"/><text x="'+(x+w/2)+'" y="'+(184-r[2]*.29)+'" fill="var(--accent)" font-size="12" text-anchor="middle">'+r[2]+'</text>')}p.push('<text x="'+x+'" y="211" fill="var(--ink)" font-size="12" text-anchor="middle">'+r[0]+'</text>')}document.getElementById('filterChart').innerHTML='<g stroke="var(--rule)" fill="none">'+[0,100,200,300,400,500].map(v=>'<path d="M65 '+(190-v*.29)+'H525"/>').join('')+'</g><g fill="var(--muted)" font-size="10">'+[0,100,200,300,400,500].map(v=>'<text x="56" y="'+(194-v*.29)+'" text-anchor="end">'+v+'</text>').join('')+'</g>'+p.join('')+'<text x="65" y="19" font-size="11" fill="var(--muted)">延迟 / ms</text>';document.getElementById('filterRows').innerHTML=c.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="3">没有符合条件的数据</td></tr>';document.getElementById('filterSummary').textContent='当前 '+c.length+' 条记录 · '+(c.length?'平均 '+(c.reduce((s,r)=>s+r[2],0)/c.length).toFixed(1)+' ms':'请选择数据系列')}f.onchange=b.onchange=a.onchange=draw;draw()})();</script><script src="vibenotes:echarts"></script><script src="vibenotes:katex"></script><script>(()=>{const data=[{"id":"vn-chart-1","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["10","20","30","40","50"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"value","name":"ms","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"name":"基线","type":"line","data":[180,240,320,390,480],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}},{"name":"改进","type":"line","data":[120,165,210,260,310],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}}]}},{"id":"vn-chart-2","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["基线","优化"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"value","name":"ms","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"type":"boxplot","data":[[230,285,320,350,420],[150,185,210,235,300]],"itemStyle":{"color":"#dfedf0","borderColor":"#167d84"}}]}},{"id":"vn-chart-3","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["100–150","150–200","200–250","250–300","300–350"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"value","name":"样本","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"name":"响应区间","type":"bar","data":[8,24,42,19,7],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}}]}},{"id":"vn-chart-4","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"value","axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":"负载","nameLocation":"middle","nameGap":27},"yAxis":{"type":"value","name":"ms","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"type":"scatter","data":[[10,125],[12,137],[15,145],[18,165],[21,172],[24,190],[27,205],[30,218],[34,233],[38,249],[41,268],[45,281],[50,310]],"symbolSize":9}]}},{"id":"vn-chart-5","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["10","20","30","40","50"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"category","data":["B=4","B=8","B=16"],"axisLabel":{"color":"#536b81"}},"visualMap":{"min":52,"max":92,"show":false,"inRange":{"color":["#eaf2f4","#187f88"]}},"series":[{"type":"heatmap","data":[[0,0,92],[1,0,86],[2,0,77],[3,0,64],[4,0,52],[0,1,88],[1,1,82],[2,1,75],[3,1,69],[4,1,57],[0,2,81],[1,2,78],[2,2,72],[3,2,66],[4,2,61]],"label":{"show":true,"color":"#243b51"}}]}}];const previous=Promise.resolve(window.__VIBENOTES_READY__);window.__VIBENOTES_READY__=previous.then(async()=>{const charts=[];for(const item of data){const element=document.getElementById(item.id),chart=echarts.init(element,null,{renderer:'svg'});chart.setOption({...item.option,animation:false,tooltip:{trigger:'item'}});charts.push(chart);const observer=new ResizeObserver(()=>{if(element.clientWidth>0)chart.resize()});observer.observe(element)}window.addEventListener('resize',()=>charts.forEach(chart=>chart.resize()));})})();</script><script src="vibenotes:motion"></script>
+<script>window.__VIBENOTES_READY__=Promise.resolve(window.__VIBENOTES_READY__).then(()=>{VibeNotesMotion.mount("#study-blueprint","blueprint",{"labels":["取样","计算","复核","引用"],"theme":"document","autoplay":false});VibeNotesMotion.mount("#study-filter","filter",{theme:"document",autoplay:false});});</script>
+</body></html>

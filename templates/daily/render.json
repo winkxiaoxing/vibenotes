@@ -1,0 +1,26 @@
+{
+  "chrome": {
+    "header": {
+      "enabled": true,
+      "left": "工作日报",
+      "right": "{project}"
+    },
+    "footer": {
+      "enabled": true,
+      "left": "{title}",
+      "right": ""
+    },
+    "pageNumbers": {
+      "enabled": true
+    },
+    "showOnFirstPage": true
+  },
+  "designVersion": "2.0.0",
+  "themeId": "style-daily",
+  "layoutId": "report",
+  "mode": "standard",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  }
+}

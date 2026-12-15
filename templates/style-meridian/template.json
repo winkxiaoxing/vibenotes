@@ -1,0 +1,35 @@
+{
+  "id": "style-meridian",
+  "name": "远见",
+  "english": "Meridian",
+  "type": "pptx",
+  "description": "深蓝叙事 · 技术成果与阶段汇报",
+  "version": "2.0.0",
+  "category": "ppt",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 10,
+  "capabilities": [
+    "Cover",
+    "Statement",
+    "Metrics",
+    "Comparison",
+    "Architecture",
+    "Process",
+    "Timeline",
+    "Evidence",
+    "Showcase",
+    "Summary"
+  ],
+  "order": 13,
+  "motionExamples": [
+    {
+      "componentId": "motion-blueprint",
+      "title": "从输入到交付的证据链"
+    }
+  ],
+  "audience": "评审与项目相关方",
+  "targets": [
+    "pptx"
+  ]
+}

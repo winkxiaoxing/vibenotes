@@ -1,0 +1,22 @@
+[
+  {
+    "file": "NotoSansCJKSC-Bold.woff2",
+    "bytes": 12138452,
+    "sha256": "815e7dcae595b265227fb9412154ca840c74a303bc33bbfc0fa19aff91fc1131"
+  },
+  {
+    "file": "NotoSansCJKSC-Regular.woff2",
+    "bytes": 11417640,
+    "sha256": "6b6ad7f86845b0574c790b6d8f412eef357e5d500f88e724169006d89fcf9202"
+  },
+  {
+    "file": "NotoSerifCJKSC-Bold.woff2",
+    "bytes": 17751064,
+    "sha256": "3f016cecd6c2668733090894583a68ee673cd0b7ede37f574df86251181c9735"
+  },
+  {
+    "file": "NotoSerifCJKSC-Regular.woff2",
+    "bytes": 16635860,
+    "sha256": "5c01d660e0b75e3b95c202e749409a85cf144d88cd5129bcdee264a8a5a7bc23"
+  }
+]

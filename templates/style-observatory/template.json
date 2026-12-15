@@ -1,0 +1,36 @@
+{
+  "id": "style-observatory",
+  "name": "观测",
+  "english": "Observatory",
+  "type": "html",
+  "description": "深色仪表 · 研发验证状态与数据探索",
+  "version": "2.0.0",
+  "category": "html",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 5,
+  "capabilities": [
+    "指标",
+    "交互图表",
+    "数据筛选",
+    "事件回放",
+    "三维旋转",
+    "参数计算",
+    "章节"
+  ],
+  "order": 17,
+  "motionExamples": [
+    {
+      "componentId": "motion-factory",
+      "title": "观察工序瓶颈如何形成"
+    },
+    {
+      "componentId": "motion-exploded",
+      "title": "装配结构与观察角度"
+    }
+  ],
+  "audience": "需要自行核对数据和模型的读者",
+  "targets": [
+    "html"
+  ]
+}

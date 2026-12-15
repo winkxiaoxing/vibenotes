@@ -1,0 +1,34 @@
+{
+  "id": "style-brief",
+  "name": "清衡",
+  "english": "Balance",
+  "type": "pdf",
+  "description": "蓝灰商务 · 项目简报与决策摘要",
+  "version": "2.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 5,
+  "capabilities": [
+    "文本主体",
+    "表格",
+    "图表",
+    "Mermaid",
+    "公式",
+    "页装饰",
+    "分页",
+    "图注",
+    "引用与附录"
+  ],
+  "order": 12,
+  "motionExamples": [
+    {
+      "componentId": "motion-factory",
+      "title": "采集、复核与归档的队列假设"
+    }
+  ],
+  "audience": "项目负责人和决策者",
+  "targets": [
+    "pdf"
+  ]
+}

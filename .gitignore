@@ -1,0 +1,40 @@
+# Dependencies and generated artifacts
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Machine-only configuration, credentials and transient state
+.env
+.env.*
+!.env.example
+.vibenotes-local/
+.local/
+.cache/
+.vibenotes/credentials*
+.vibenotes/binding.local.json
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+
+# Real workspaces are separate data repositories; keep only the usage guide here
+/workspace/*
+!/workspace/README.md
+!/workspace/.gitignore
+
+# Local reports may include private source paths or document content
+/test-results/
+/playwright-report/
+
+# Formal machine-private workspace and credentials
+/data/
+**/auth-token
+**/server.lock
+**/bindings/
+
+# Synthetic verification evidence is intentionally deliverable
+!qa/logs/*.log
+!qa/logs-before-final/*.log

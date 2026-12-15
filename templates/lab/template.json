@@ -1,0 +1,7 @@
+{
+  "id": "lab", "name": "交互实验", "english": "Lab", "type": "html",
+  "description": "以 Markdown 编写科学讲解，直接操作二维向量和三维关节",
+  "version": "2.0.0", "category": "vnote", "builtin": true, "exampleIsSynthetic": true,
+  "examplePages": 1, "purpose": "analysis", "visualStyle": "practical", "order": 22,
+  "capabilities": ["VNOTE", "离线 HTML", "公式", "SVG", "2D/3D 交互"]
+}

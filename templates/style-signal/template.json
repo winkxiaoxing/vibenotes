@@ -1,0 +1,43 @@
+{
+  "id": "style-signal",
+  "name": "见微",
+  "english": "Signal",
+  "type": "html",
+  "description": "学术数据图 · 统计图与原始数据并列",
+  "version": "2.0.0",
+  "category": "html",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 5,
+  "capabilities": [
+    "数据筛选",
+    "折线",
+    "箱线",
+    "直方",
+    "散点",
+    "热力",
+    "表格",
+    "方法说明"
+  ],
+  "order": 16,
+  "motionExamples": [
+    {
+      "componentId": "motion-blueprint",
+      "title": "数据核对链"
+    },
+    {
+      "componentId": "motion-filter",
+      "title": "平滑会留下什么"
+    }
+  ],
+  "studyExamples": [
+    {
+      "componentId": "lab-threshold",
+      "title": "分类阈值实验"
+    }
+  ],
+  "audience": "需要自行核对数据和模型的读者",
+  "targets": [
+    "html"
+  ]
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="380" viewBox="0 0 920 380" role="img" aria-labelledby="title">
+  <title id="title">光学传感单元剖面</title>
+
+  <rect width="920" height="380" fill="#edf5f7"/>
+  <g font-family="Noto Sans CJK SC,sans-serif" fill="#16344b">
+    <text x="37" y="47" font-size="27" font-weight="750">光学传感单元剖面</text>
+    <text x="37" y="75" font-size="14" fill="#4e6677">沿中心轴观察窗口、准直结构与感光面</text>
+    <path d="M98 173h92v-34h470v23h87v-12h82v126h-82v-12h-87v23H190v-34H98Z" fill="#ccdae0" stroke="#234d63" stroke-width="3"/>
+    <path d="M219 140l-13 25M219 261l-13 25M232 140l-13 25M232 261l-13 25M245 140l-13 25M245 261l-13 25M258 140l-13 25M258 261l-13 25M271 140l-13 25M271 261l-13 25M284 140l-13 25M284 261l-13 25M297 140l-13 25M297 261l-13 25M310 140l-13 25M310 261l-13 25M323 140l-13 25M323 261l-13 25M336 140l-13 25M336 261l-13 25M349 140l-13 25M349 261l-13 25M362 140l-13 25M362 261l-13 25M375 140l-13 25M375 261l-13 25M388 140l-13 25M388 261l-13 25M401 140l-13 25M401 261l-13 25M414 140l-13 25M414 261l-13 25M427 140l-13 25M427 261l-13 25M440 140l-13 25M440 261l-13 25M453 140l-13 25M453 261l-13 25M466 140l-13 25M466 261l-13 25M479 140l-13 25M479 261l-13 25M492 140l-13 25M492 261l-13 25M505 140l-13 25M505 261l-13 25M518 140l-13 25M518 261l-13 25M531 140l-13 25M531 261l-13 25M544 140l-13 25M544 261l-13 25M557 140l-13 25M557 261l-13 25M570 140l-13 25M570 261l-13 25M583 140l-13 25M583 261l-13 25M596 140l-13 25M596 261l-13 25M609 140l-13 25M609 261l-13 25M622 140l-13 25M622 261l-13 25M635 140l-13 25M635 261l-13 25M648 140l-13 25M648 261l-13 25" fill="none" stroke="#829ca8" stroke-width="1.3"/>
+    <path d="M96 192h111v-25h438v19h126v-15h30v84h-30v-15H645v19H207v-25H96Z" fill="#f9fcfc" stroke="#234d63" stroke-width="2"/>
+    <path d="M127 188h19l10 20v6l-10 23h-19Z" fill="#a4d9e4" stroke="#39768a" stroke-width="2"/>
+    <path d="M275 168h22l15 22v47l-15 21h-22Z" fill="#88bad0" stroke="#39768a" stroke-width="2"/>
+    <path d="M696 184h20v57h-20Z" fill="#e59a5f" stroke="#885033" stroke-width="2"/>
+    <path d="M67 212H760" stroke="#65899f" stroke-dasharray="9 6"/>
+    <path d="M54 192h79l143 12 422 8-422 8-143 13H54" fill="none" stroke="#218cac" stroke-width="2.6"/>
+    <path d="M140 189v-74h66m93 59v-61h68m332 71V109h-78m99 140v64h-82" fill="none" stroke="#325467" stroke-width="1.5"/>
+    <circle cx="140" cy="189" r="4" fill="#218cac"/><circle cx="299" cy="174" r="4" fill="#218cac"/>
+    <circle cx="699" cy="184" r="4" fill="#b7623a"/><circle cx="720" cy="249" r="4" fill="#b7623a"/>
+    <g font-size="16" font-weight="650">
+      <text x="212" y="120">01 入射窗口</text><text x="375" y="120">02 准直筒</text>
+      <text x="613" y="113" text-anchor="end">03 感光面</text><text x="633" y="319" text-anchor="end">04 安装端座</text>
+    </g>
+    <path d="M40 347h34" stroke="#218cac" stroke-width="3"/><text x="83" y="352" font-size="14">光路</text>
+    <rect x="174" y="339" width="30" height="14" fill="#ccdae0"/><text x="214" y="352" font-size="14">剖切机壳</text>
+    <text x="875" y="352" text-anchor="end" font-size="14" fill="#4e6677">教学示意 · 不按比例</text>
+  </g>
+</svg>
