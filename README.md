@@ -12,10 +12,6 @@ VibeNotes 是一个面向 Agent 原生设计的可编程知识创作与出版平
 
 知识文档不应仅仅是文字与图片的集合，而应成为可阅读、可探索、可操作、可实验的知识载体。
 
-VibeNotes 希望以系统规范保障创作质量下限，以代码化表达拓展创作能力上限，以 Agent 自主工作实现专业知识作品的生产。
-<img width="3108" height="1614" alt="29ae63ccbfcd7e43f8b1679ba3ea38ed" src="https://github.com/user-attachments/assets/a98609dd-8df8-436e-8448-c5cb76ab0482" />
-<img width="3115" height="1620" alt="9f63344e90ae9b312f6ecb7c1df9fd2b" src="https://github.com/user-attachments/assets/08b0ec42-cf5a-4a71-a18a-948c79f84351" />
-
 ## Philosophy · 设计理念
 
 | Principle | Description |
@@ -25,6 +21,10 @@ VibeNotes 希望以系统规范保障创作质量下限，以代码化表达拓�
 | **Design System** | 将专业设计与出版经验沉淀为可执行、可复用的系统规范。 |
 | **Interactive Documents** | 让知识对象能够被直接操作，并提供实时计算与视觉反馈。 |
 | **Multi-format Publishing** | 基于统一创作协议，针对不同媒介提供专业出版能力。 |
+
+VibeNotes 希望以系统规范保障创作质量下限，以代码化表达拓展创作能力上限，以 Agent 自主工作实现专业知识作品的生产。
+<img width="3108" height="1614" alt="29ae63ccbfcd7e43f8b1679ba3ea38ed" src="https://github.com/user-attachments/assets/a98609dd-8df8-436e-8448-c5cb76ab0482" />
+<img width="3115" height="1620" alt="9f63344e90ae9b312f6ecb7c1df9fd2b" src="https://github.com/user-attachments/assets/08b0ec42-cf5a-4a71-a18a-948c79f84351" />
 
 ## Capabilities · 核心能力方向
 
