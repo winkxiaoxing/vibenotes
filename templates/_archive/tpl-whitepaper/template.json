@@ -1,0 +1,46 @@
+{
+  "id": "tpl-whitepaper",
+  "english": "Research Review",
+  "type": "pdf",
+  "description": "用问题、口径、证据和反例组织专题研究，给决策者可审阅的建议。",
+  "version": "2.2.0",
+  "category": "legacy",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 6,
+  "capabilities": [
+    "执行摘要",
+    "指标",
+    "证据图",
+    "分组表",
+    "敏感性分析"
+  ],
+  "order": 7,
+  "audience": "研究团队、平台负责人、容量规划者",
+  "targets": [
+    "pdf"
+  ],
+  "name": "研究报告",
+  "foundation": {
+    "code": "T03",
+    "section": "writing",
+    "title": "大模型推理性能研究报告",
+    "summary": "在明确的延迟约束下，推导固定批量的可行区间与吞吐代价。",
+    "scenarios": [
+      "专题调研",
+      "数据分析",
+      "技术选型"
+    ],
+    "boundary": "必须说明来源、样本与假设。情景计算不能代替生产测量。",
+    "recommendedFormat": "pdf",
+    "components": [
+      "C04",
+      "C02",
+      "C01",
+      "C05",
+      "C03"
+    ],
+    "previousName": "系统技术白皮书",
+    "previousVersion": "2.0.0"
+  }
+}

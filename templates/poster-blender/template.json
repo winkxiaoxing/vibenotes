@@ -1,0 +1,23 @@
+{
+  "id": "poster-blender",
+  "name": "创作 · Blender",
+  "english": "Blender",
+  "type": "pdf",
+  "description": "大号无衬线字下方铺满横幅材质图。页脚分栏放置可操作的建模任务和功能页入口。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "材质横切",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 51,
+  "audience": "开源软件与三维教育",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "从网格到光影"
+}

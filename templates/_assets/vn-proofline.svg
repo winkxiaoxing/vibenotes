@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="554" viewBox="0 0 1520 554" font-family="Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr16333e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#16333e"/></marker><marker id="arr00766d" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#00766d"/></marker><marker id="arrb54b2c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b54b2c"/></marker><marker id="arr235581" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#235581"/></marker><marker id="arr4d6570" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#4d6570"/></marker><marker id="arrb8c8c9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b8c8c9"/></marker><marker id="arrffffff" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#ffffff"/></marker></defs>
+<rect x="0" y="0" width="1520" height="554" fill="#162e32" stroke="none" stroke-width="1"/>
+<text x="51" y="58" fill="#ffa286" text-anchor="start" font-size="25" font-weight="400">01　/　输入</text>
+<text x="590" y="58" fill="#9bdbcc" text-anchor="start" font-size="25" font-weight="400">02　/　复算</text>
+<text x="1114" y="58" fill="#ffa286" text-anchor="start" font-size="25" font-weight="400">03　/　决定</text>
+<path d="M52 90H1468 M515 128V499 M1050 128V499" stroke="#56746f" stroke-width="1.7" fill="none" />
+<text x="52" y="192" fill="#fffaf5" text-anchor="start" font-size="30" font-weight="400">查询集 B</text>
+<text x="455" y="192" fill="#9bdbcc" text-anchor="end" font-size="29" font-weight="600">200 条</text>
+<path d="M52 225H455" stroke="#375458" stroke-width="1.5" fill="none" />
+<text x="52" y="275" fill="#fffaf5" text-anchor="start" font-size="30" font-weight="400">进入前五</text>
+<text x="455" y="275" fill="#9bdbcc" text-anchor="end" font-size="29" font-weight="600">166 条</text>
+<path d="M52 308H455" stroke="#375458" stroke-width="1.5" fill="none" />
+<text x="52" y="358" fill="#fffaf5" text-anchor="start" font-size="30" font-weight="400">争议行</text>
+<text x="455" y="358" fill="#9bdbcc" text-anchor="end" font-size="29" font-weight="600">Q167</text>
+<path d="M52 391H455" stroke="#375458" stroke-width="1.5" fill="none" />
+<text x="52" y="441" fill="#fffaf5" text-anchor="start" font-size="30" font-weight="400">最新修订</text>
+<text x="455" y="441" fill="#9bdbcc" text-anchor="end" font-size="29" font-weight="600">r09</text>
+<text x="782" y="215" fill="#fffaf5" text-anchor="middle" font-size="50" font-weight="500">166  ÷  200</text>
+<text x="782" y="348" fill="#ffa286" text-anchor="middle" font-size="104" font-weight="600">83.0%</text>
+<text x="782" y="445" fill="#9bdbcc" text-anchor="middle" font-size="24" font-weight="500">分母未变   ·   保留一位小数</text>
+<circle cx="1134" cy="191" r="17" fill="none" stroke="#9bdbcc" stroke-width="2.3"/>
+<path d="M1124 191l7 7 14 -15" stroke="#9bdbcc" stroke-width="3" fill="none" />
+<text x="1180" y="201" fill="#fffaf5" text-anchor="start" font-size="32" font-weight="500">表中是 166 条吗</text>
+<circle cx="1134" cy="295" r="17" fill="none" stroke="#9bdbcc" stroke-width="2.3"/>
+<path d="M1124 295l7 7 14 -15" stroke="#9bdbcc" stroke-width="3" fill="none" />
+<text x="1180" y="305" fill="#fffaf5" text-anchor="start" font-size="32" font-weight="500">图注同步了吗</text>
+<circle cx="1134" cy="399" r="17" fill="none" stroke="#9bdbcc" stroke-width="2.3"/>
+<path d="M1124 399l7 7 14 -15" stroke="#9bdbcc" stroke-width="3" fill="none" />
+<text x="1180" y="409" fill="#fffaf5" text-anchor="start" font-size="32" font-weight="500">版本能回查吗</text>
+</svg>

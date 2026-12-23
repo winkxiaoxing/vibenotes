@@ -1,34 +1,49 @@
 {
   "id": "style-brief",
-  "name": "清衡",
-  "english": "Balance",
+  "name": "决策工作日志 · 藤紫批注",
+  "english": "Low-rank adaptation | Design decisions",
   "type": "pdf",
-  "description": "蓝灰商务 · 项目简报与决策摘要",
-  "version": "2.0.0",
-  "category": "pdf",
+  "description": "用 LoRA 原论文的两组消融拆解投影选择与秩。复算适配器存储量，记录表间差异，并提出可验收的工程复核计划。",
+  "version": "5.1.0",
+  "category": "legacy",
+  "foundation": {
+    "code": "T06",
+    "section": "delivery",
+    "title": "技术决策工作日志 · LoRA 投影与秩",
+    "summary": "用 LoRA 原论文的两组消融拆解投影选择与秩。复算适配器存储量，记录表间差异，并提出可验收的工程复核计划。",
+    "scenarios": [
+      "产品需求",
+      "项目规划",
+      "系统评审"
+    ],
+    "boundary": "未讨论的范围需要列明。不能把拟定目标写成上线承诺。",
+    "recommendedFormat": "pdf",
+    "components": [
+      "C05",
+      "C09",
+      "C08",
+      "C01",
+      "C03"
+    ],
+    "previousName": "清衡",
+    "previousVersion": "2.0.0"
+  },
   "builtin": true,
-  "exampleIsSynthetic": true,
+  "exampleIsSynthetic": false,
   "examplePages": 5,
   "capabilities": [
-    "文本主体",
-    "表格",
-    "图表",
-    "Mermaid",
-    "公式",
-    "页装饰",
-    "分页",
-    "图注",
-    "引用与附录"
+    "一天一页",
+    "工作日志",
+    "投影原理图",
+    "参数预算",
+    "消融实验",
+    "存储复算",
+    "验收计划"
   ],
   "order": 12,
-  "motionExamples": [
-    {
-      "componentId": "motion-factory",
-      "title": "采集、复核与归档的队列假设"
-    }
-  ],
-  "audience": "项目负责人和决策者",
+  "audience": "模型工程师、系统架构师与评审人",
   "targets": [
     "pdf"
-  ]
+  ],
+  "editionTitle": "技术决策工作日志 · LoRA 投影与秩"
 }

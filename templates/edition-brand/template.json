@@ -1,0 +1,23 @@
+{
+  "id": "edition-brand",
+  "name": "VibeNotes 字标与应用",
+  "english": "One distinctive fold",
+  "type": "pptx",
+  "description": "把原标志放进网格、横排组合与文档目录卡，核对屏幕色、字距和缩小后的识别性。",
+  "version": "4.0.0",
+  "category": "ppt",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 6,
+  "capabilities": [
+    "识别图形",
+    "色彩与字样",
+    "跨尺寸应用"
+  ],
+  "order": 43,
+  "audience": "品牌设计师、视觉设计师与活动策划",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "记住这个转角"
+}

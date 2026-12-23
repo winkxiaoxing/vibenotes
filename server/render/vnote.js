@@ -15,6 +15,7 @@ import JSZip from "jszip";
 import { z } from "zod";
 import { hash, fail, name, encoded } from "../core/utils.js";
 import { sceneRuntime, validateSceneConfig } from "./scenes.js";
+import {compositionRuntime,validateComposition} from "./composition.js";
 import { motionRuntime } from "./article-motion.js";
 import { componentManifests } from "./expressions.js";
 
@@ -37,6 +38,15 @@ export const vnoteCSP =
   "default-src 'none'; script-src " +
   scriptHashes.join(" ") +
   "; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+// Preserve the exact CSP for all pre-composition documents.
+const programFile="runtime/composition.js",programVersion="1.1.0";
+scripts.set(programFile,compositionRuntime);
+trusted.set(compositionRuntime,programFile);
+const programHash=createHash("sha256").update(compositionRuntime).digest("base64");
+const programCSP=vnoteCSP.replace("script-src ","script-src 'sha256-"+programHash+"' ");
+export function readerPolicy(html){
+  return html.includes(programCSP)?programCSP:html.includes(vnoteCSP)?vnoteCSP:null;
+}
 // Reader compatibility is pinned to reviewed local script digests. Never
 // derive an executable allowlist from hashes supplied in the document.
 const runtimeVersion = "1.0.1";
@@ -118,7 +128,7 @@ const asset = z.strictObject({
   license: z.string().max(512).optional(),
   provenance: AssetProvenance.optional(),
 });
-const capabilities = z.enum(["svg", "pointer", "orthographic-3d", "timeline"]);
+const capabilities = z.enum(["svg", "pointer", "orthographic-3d", "timeline","composition"]);
 export const VNoteManifest = z.strictObject({
   format: z.literal("vibenotes.document"),
   formatVersion: version,
@@ -130,9 +140,9 @@ export const VNoteManifest = z.strictObject({
   document: z.literal("document/document.json"),
   preview: z.literal("preview/cover.png"),
   fallback: z.literal("preview/cover.png"),
-  runtimeVersion: z.enum(["1.0.0", runtimeVersion]),
+  runtimeVersion: z.enum(["1.0.0", runtimeVersion,programVersion]),
   network: z.literal("none"),
-  capabilities: z.array(capabilities).max(4),
+  capabilities: z.array(capabilities).max(5),
   required: z.tuple([z.literal("html")]),
   files: z
     .array(record)
@@ -157,7 +167,7 @@ export const VNoteDocument = z.strictObject({
     )
     .max(256),
   assets: z.array(z.string().max(700)).max(maxCount),
-  runtime: z.array(z.string()).max(3),
+  runtime: z.array(z.string()).max(4),
 });
 const authorFiles = [
   "document/content.md",
@@ -222,7 +232,8 @@ function validateHTML(html) {
   // untrusted manifest cannot authorize a new script, CSP or network target.
   const { document } = parseHTML(html);
   const runtime = [];
-  let scenes = 0,
+  const csp=document.querySelector("[data-vn-program]")?programCSP:vnoteCSP;
+  let countPrograms=0,scenes = 0,
     arms = 0,
     timelines = 0,
     count = 0;
@@ -253,7 +264,7 @@ function validateHTML(html) {
     if (tag === "meta" && el.hasAttribute("http-equiv")) {
       check(
         el.getAttribute("http-equiv").toLowerCase() ===
-          "content-security-policy" && el.getAttribute("content") === vnoteCSP,
+          "content-security-policy" && el.getAttribute("content") === csp,
         "页面安全策略不匹配",
       );
     }
@@ -278,6 +289,14 @@ function validateHTML(html) {
       );
       validateSceneConfig(el.getAttribute("data-scene-config"), type);
       if (type === "arm") arms++;
+    }
+    if (el.hasAttribute("data-vn-program")){
+      const raw=el.getAttribute("data-vn-program");
+      within(++countPrograms<=10&&raw.length<=65536);
+      try{
+        const d=validateComposition(JSON.parse(raw));
+        check(d.background&&d.palette,"缺少画面配色");
+      }catch{problem("动态画面参数或公式无效")}
     }
     if (el.hasAttribute("data-vn-timeline")) {
       const raw = el.getAttribute("data-vn-timeline");
@@ -328,6 +347,8 @@ function validateHTML(html) {
         );
     }
   }
+  check(runtime.includes(programFile)===Boolean(countPrograms),"画面与运行时不匹配");
+  within(countPrograms+scenes<=24);
   check(!scenes || runtime.includes("runtime/scenes.js"), "缺少场景运行时");
   check(
     !timelines ||
@@ -340,16 +361,18 @@ function validateHTML(html) {
     runtime,
     capabilities: [
       "svg",
-      ...(scenes ? ["pointer"] : []),
+      ...(scenes || countPrograms ? ["pointer"] : []),
       ...(arms ? ["orthographic-3d"] : []),
       ...(timelines ? ["timeline"] : []),
+      ...(countPrograms?["composition"]:[]),
     ],
   };
 }
 export const vnotePolicy =
   '<meta http-equiv="Content-Security-Policy" content="' + vnoteCSP + '">';
-const policy = vnotePolicy;
+export const compositionPolicy=vnotePolicy.replace(vnoteCSP,programCSP);
 function protectedHTML(html) {
+  const policy=html.includes(compositionRuntime)?compositionPolicy:vnotePolicy;
   // The first bytes are fixed by the reader. Do not rely on CSP in the ZIP.
   const prefix = '<!doctype html><meta charset="utf-8">' + policy;
   if (html.startsWith(prefix)) return html;
@@ -442,7 +465,7 @@ export async function buildVNote({
     document: "document/document.json",
     preview: "preview/cover.png",
     fallback: "preview/cover.png",
-    runtimeVersion,
+    runtimeVersion:runtime.includes(programFile)?programVersion:runtimeVersion,
     network: "none",
     capabilities,
     required: ["html"],
@@ -587,6 +610,7 @@ export async function readVNote(bytes) {
   if (manifest.runtimeVersion === "1.0.0")
     html = upgradeSceneRuntime(html, entries);
   const { runtime, capabilities } = validateHTML(html);
+  check((manifest.runtimeVersion===programVersion)===runtime.includes(programFile),"动态阅读器与版本不匹配");
   check(
     manifest.capabilities.join(",") === capabilities.join(","),
     "能力声明不符",

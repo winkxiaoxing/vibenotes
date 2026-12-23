@@ -1,0 +1,22 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "MODUL",
+    "color.accent": "#CA392B",
+    "color.text": "#121210",
+    "color.paper": "#F6F4EE",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#CA392B",
+      "#121210",
+      "#62686B",
+      "#E5E1D7"
+    ]
+  }
+}

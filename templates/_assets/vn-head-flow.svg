@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="534" viewBox="0 0 1200 534" font-family="Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr16333e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#16333e"/></marker><marker id="arr00766d" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#00766d"/></marker><marker id="arrb54b2c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b54b2c"/></marker><marker id="arr235581" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#235581"/></marker><marker id="arr4d6570" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#4d6570"/></marker><marker id="arrb8c8c9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b8c8c9"/></marker><marker id="arrffffff" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#ffffff"/></marker></defs>
+<text x="6" y="41" fill="#16333e" text-anchor="start" font-size="27" font-weight="600">一个查询如何读出四个值</text>
+<text x="1188" y="41" fill="#00766d" text-anchor="end" font-size="23" font-weight="500">单头    /    dₖ = 4</text>
+<path d="M6 65H1188" stroke="#b8c8c9" stroke-width="1.5" fill="none" />
+<text x="96" y="115" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">点积</text>
+<text x="96" y="154" fill="#4d6570" text-anchor="middle" font-size="23" font-weight="400">q · kⱼ</text>
+<rect x="7" y="182" width="178" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="96" y="220" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">0</text>
+<rect x="7" y="246" width="178" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="96" y="284" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">ln 4</text>
+<rect x="7" y="310" width="178" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="96" y="348" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">0</text>
+<rect x="7" y="374" width="178" height="58" fill="#f8eee4" stroke="none" stroke-width="1"/>
+<text x="96" y="412" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">ln 16</text>
+<text x="345.5" y="115" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">缩放</text>
+<text x="345.5" y="154" fill="#4d6570" text-anchor="middle" font-size="23" font-weight="400">÷ 2</text>
+<rect x="258" y="182" width="175" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="345.5" y="220" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">0</text>
+<rect x="258" y="246" width="175" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="345.5" y="284" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">ln 2</text>
+<rect x="258" y="310" width="175" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="345.5" y="348" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">0</text>
+<rect x="258" y="374" width="175" height="58" fill="#f8eee4" stroke="none" stroke-width="1"/>
+<text x="345.5" y="412" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">ln 4</text>
+<path d="M196 307 H247" stroke="#4d6570" stroke-width="2.3" fill="none" marker-end="url(#arr4d6570)"/>
+<text x="612" y="115" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">指数</text>
+<text x="612" y="154" fill="#4d6570" text-anchor="middle" font-size="23" font-weight="400">exp</text>
+<rect x="524" y="182" width="176" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="612" y="220" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">1</text>
+<rect x="524" y="246" width="176" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="612" y="284" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">2</text>
+<rect x="524" y="310" width="176" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="612" y="348" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">1</text>
+<rect x="524" y="374" width="176" height="58" fill="#f8eee4" stroke="none" stroke-width="1"/>
+<text x="612" y="412" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">4</text>
+<path d="M444 307 H513" stroke="#4d6570" stroke-width="2.3" fill="none" marker-end="url(#arr4d6570)"/>
+<text x="865" y="115" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">权重</text>
+<text x="865" y="154" fill="#4d6570" text-anchor="middle" font-size="23" font-weight="400">÷ 8</text>
+<rect x="779" y="182" width="172" height="58" fill="#e6f2ee" stroke="none" stroke-width="1"/>
+<rect x="779" y="231" width="43" height="9" fill="#00766d" stroke="none" stroke-width="1"/>
+<text x="865" y="220" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">1/8</text>
+<rect x="779" y="246" width="172" height="58" fill="#e6f2ee" stroke="none" stroke-width="1"/>
+<rect x="779" y="295" width="86" height="9" fill="#00766d" stroke="none" stroke-width="1"/>
+<text x="865" y="284" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">2/8</text>
+<rect x="779" y="310" width="172" height="58" fill="#e6f2ee" stroke="none" stroke-width="1"/>
+<rect x="779" y="359" width="43" height="9" fill="#00766d" stroke="none" stroke-width="1"/>
+<text x="865" y="348" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">1/8</text>
+<rect x="779" y="374" width="172" height="58" fill="#e6f2ee" stroke="none" stroke-width="1"/>
+<rect x="779" y="423" width="172" height="9" fill="#00766d" stroke="none" stroke-width="1"/>
+<text x="865" y="412" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">4/8</text>
+<path d="M711 307 H768" stroke="#4d6570" stroke-width="2.3" fill="none" marker-end="url(#arr4d6570)"/>
+<text x="1113.5" y="115" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">读出</text>
+<text x="1113.5" y="154" fill="#4d6570" text-anchor="middle" font-size="23" font-weight="400">αⱼ vⱼ</text>
+<rect x="1038" y="182" width="151" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="1113.5" y="220" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">0</text>
+<rect x="1038" y="246" width="151" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="1113.5" y="284" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">1/2</text>
+<rect x="1038" y="310" width="151" height="58" fill="#f4f6f5" stroke="none" stroke-width="1"/>
+<text x="1113.5" y="348" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">1/2</text>
+<rect x="1038" y="374" width="151" height="58" fill="#f8eee4" stroke="none" stroke-width="1"/>
+<text x="1113.5" y="412" fill="#16333e" text-anchor="middle" font-size="26" font-weight="500">4</text>
+<path d="M962 307 H1027" stroke="#4d6570" stroke-width="2.3" fill="none" marker-end="url(#arr4d6570)"/>
+<text x="8" y="495" fill="#4d6570" text-anchor="start" font-size="24" font-weight="400">值向量取标量示例   v = (0, 2, 4, 8)</text>
+<text x="1185" y="495" fill="#00766d" text-anchor="end" font-size="26" font-weight="700">求和得到 5</text>
+</svg>

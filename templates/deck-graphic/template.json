@@ -1,0 +1,26 @@
+{
+  "id": "deck-graphic",
+  "name": "暗格 · 黑白分镜",
+  "english": "MIDNIGHT IN THE GALLERY",
+  "type": "pptx",
+  "description": "米白纸纹上压印黑框与暗红字。跟随画廊中的一封信，用连续分镜、镜头时长表、明暗曲线和节奏矩阵安排叙事。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "分镜脚本",
+    "漫画",
+    "节奏矩阵",
+    "剪辑时间带"
+  ],
+  "order": 424,
+  "audience": "漫画作者、故事板设计和导演提案",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "暗格 · 黑白分镜"
+}

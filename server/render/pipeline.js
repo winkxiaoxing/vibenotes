@@ -2,6 +2,7 @@ import { z } from "zod";
 import { config, fail } from "../core/utils.js";
 import { isArticle } from "../core/contracts.js";
 import { resolveDesign } from "./design.js";
+import { adaptAssets } from "../core/visual-assets.js";
 import { prepareDocument } from "./content.js";
 
 export async function prepareInput(input, diagnostics = []) {
@@ -22,7 +23,12 @@ export async function prepareInput(input, diagnostics = []) {
   )
     fail("DESIGN_CONFLICT", "原生 HTML 仅可用隔离的 creative 模式。", 422);
   const prepared = await prepareDocument(
-    { ...input, design, note: { ...note, renderConfig: design.config } },
+    {
+      ...input,
+      assets: await adaptAssets(input.assets ?? [], design, diagnostics),
+      design,
+      note: { ...note, renderConfig: design.config },
+    },
     diagnostics,
   );
   return prepared;
@@ -38,7 +44,12 @@ export const ValidationReport = z.strictObject({
       message: z.string(),
       page: z.number().nullable(),
       nodeId: z.string().nullable(),
-      source: z.strictObject({ file: z.string(), line: z.number().nullable() }),
+      source: z.strictObject({
+        file: z.string(),
+        line: z.number().nullable(),
+        field: z.string().optional(),
+        endLine: z.number().optional(),
+      }),
       actual: z.unknown(),
       suggestion: z.string(),
     }),
@@ -47,7 +58,11 @@ export const ValidationReport = z.strictObject({
 export function report(target, diagnostics, model) {
   const issues = diagnostics.map((d) => {
     const node = model?.nodes?.find((n) =>
-      d.nodeId ? n.id === d.nodeId : d.line && n.line === d.line,
+      d.nodeId
+        ? n.id === d.nodeId || n.anchor === d.nodeId
+        : d.asset
+          ? n.dependencies.includes(d.asset)
+          : d.line && n.line <= d.line && n.endLine >= d.line,
     );
     const rule =
       d.rule ||
@@ -71,6 +86,8 @@ export function report(target, diagnostics, model) {
           d.file ||
           (/DESIGN|CONFIG/.test(d.code) ? "render.json" : "content.md"),
         line: d.line ?? node?.line ?? null,
+        ...(d.field ? { field: d.field } : {}),
+        ...(node?.endLine ? { endLine: node.endLine } : {}),
       },
       actual: d.actual ?? d.message,
       suggestion:

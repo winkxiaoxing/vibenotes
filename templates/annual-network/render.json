@@ -1,0 +1,20 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "EXPERTS",
+    "color.accent": "#225991",
+    "color.text": "#122E53",
+    "color.paper": "#FFFFFF",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#225991",
+      "#AC401B"
+    ]
+  }
+}

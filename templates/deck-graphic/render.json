@@ -1,0 +1,22 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "INKFRAME",
+    "color.accent": "#95342F",
+    "color.text": "#11100F",
+    "color.paper": "#F2EDE4",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#95342F",
+      "#11100F",
+      "#665A53",
+      "#D5C7BA"
+    ]
+  }
+}

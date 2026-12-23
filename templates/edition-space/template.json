@@ -1,0 +1,23 @@
+{
+  "id": "edition-space",
+  "name": "空间图册 · 罗马万神殿",
+  "english": "Pantheon",
+  "type": "pdf",
+  "description": "从五圈凹格和天眼读起，借圆厅仰视图与剖面说明同一组比例。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "几何图解",
+    "仰视投影",
+    "剖面解读"
+  ],
+  "order": 34,
+  "audience": "建筑设计师、室内设计师、空间策划人",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "穹顶下的一颗球"
+}

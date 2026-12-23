@@ -1,10 +1,46 @@
 {
   "designVersion": "2.0.0",
-  "themeId": "academic",
+  "themeId": "style-daily",
   "layoutId": "report",
-  "mode": "standard",
+  "mode": "flexible",
   "numbering": {
     "tables": true,
     "figures": true
-  }
+  },
+  "overrides": {
+    "chrome.header.left": "",
+    "chrome.header.right": "",
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "chrome.showOnFirstPage": false,
+    "space.figure.block": 7,
+    "space.paragraph.after": 6,
+    "space.heading.before": 12,
+    "space.heading.after": 5,
+    "type.size.caption": 9.4,
+    "type.size.note": 9.2,
+    "type.size.title": 20.5,
+    "type.size.h1": 17,
+    "type.size.body": 11,
+    "type.lineHeight.body": 1.58,
+    "table.fontSize": 10.25,
+    "paper.margin.left": 18,
+    "paper.margin.right": 18,
+    "color.text": "#112340",
+    "color.accent": "#234780",
+    "color.paper": "#ffffff",
+    "data.palette.categorical": [
+      "#20384e",
+      "#0d716e",
+      "#cb4a19"
+    ],
+    "type.size.h2": 13,
+    "paper.margin.top": 17,
+    "paper.margin.bottom": 17,
+    "chrome.header.enabled": false,
+    "chrome.pageNumbers.enabled": false
+  },
+  "paperFlow": "balanced"
 }

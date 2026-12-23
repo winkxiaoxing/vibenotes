@@ -1,0 +1,43 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "style-weekly",
+  "layoutId": "report",
+  "mode": "flexible",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  },
+  "paperFlow": "balanced",
+  "overrides": {
+    "chrome.header.left": "VibeNotes　 /　 一周回看",
+    "chrome.header.right": "{title}",
+    "chrome.showOnFirstPage": false,
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{version}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "paper.margin.left": 18,
+    "paper.margin.right": 18,
+    "paper.margin.top": 17,
+    "paper.margin.bottom": 17,
+    "space.heading.before": 15,
+    "space.heading.after": 7,
+    "space.paragraph.after": 8,
+    "type.size.title": 29,
+    "type.size.h1": 22,
+    "type.size.h2": 14.5,
+    "type.size.body": 11.45,
+    "type.lineHeight.body": 1.65,
+    "table.fontSize": 10.6,
+    "type.size.caption": 9.5,
+    "type.size.note": 9.5,
+    "space.figure.block": 13,
+    "color.accent": "#005a68",
+    "color.text": "#152f3a",
+    "color.paper": "#fbfaf5",
+    "data.palette.categorical": [
+      "#005a68",
+      "#bc421b"
+    ]
+  }
+}

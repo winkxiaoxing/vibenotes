@@ -9,14 +9,72 @@ export interface AgentContext {
 export type AgentRevisionRequest = RevisionRequest & {
   expectedContext: string;
 };
+export interface AgentLinkCreate {
+  projectId: string;
+  noteId?: string | null;
+  scope: "read" | "write";
+  hours?: 1 | 24 | 168;
+}
+export interface AgentLinkAccess {
+  id: string;
+  projectId: string;
+  noteId: string | null;
+  scope: "read" | "write";
+  channel: "link";
+  allowDesign: false;
+  createdAt: string;
+  expiresAt: string;
+  status: "pending" | "verified" | "expired" | "unavailable" | "revoked";
+  reason?: string;
+}
+export interface IssuedAgentLink {
+  binding: AgentLinkAccess;
+  /** Private relative path with a credential in its fragment. Never log this value. */
+  href: string;
+}
 export type PublicationTarget = NoteType | "vnote";
+import type { DesignOverrides, DesignKey } from "./design-properties.js";
+export type { DesignOverrides, DesignKey } from "./design-properties.js";
+export type DesignPatch = AgentRevisionRequest & {
+  set?: DesignOverrides;
+  reset?: (keyof DesignOverrides)[] | "all";
+};
+export interface DesignProperty {
+  key: DesignKey;
+  name: string;
+  system: "S01" | "S02" | "S03" | "S04";
+  targets: PublicationTarget[];
+  units: Partial<Record<PublicationTarget, string>>;
+  defaults: Partial<Record<PublicationTarget, unknown>>;
+  rules: Partial<Record<PublicationTarget, Record<string, unknown>>>;
+  modes: NonNullable<RenderConfig["mode"]>[];
+  override: ("template" | "document")[];
+  inheritance: string[];
+  constraint: "required" | "bounded";
+  diagnostics: string[];
+  renderer: string;
+  effectiveDefault?: unknown;
+  source?: string;
+}
+export interface PageBand {
+  enabled?: boolean;
+  left?: string;
+  center?: string;
+  right?: string;
+  height?: number;
+  offset?: number;
+  rule?: number;
+}
 export interface RenderConfig {
+  overrides?: DesignOverrides;
+  readonly templateOverrides?: DesignOverrides;
   designVersion?: "2.0.0";
   themeId?: string;
   layoutId?: string;
   mode?: "standard" | "flexible" | "creative";
   syntax?: "markdown";
   style?: string;
+  paperFlow?: "journal" | "balanced";
   publicationStyle?: "lncs" | "cvpr" | "iclr" | "robotics";
   accent?: string;
   background?: string;
@@ -29,11 +87,21 @@ export interface RenderConfig {
   >;
   columns?: 1 | 2;
   revision?: number;
-  numbering?: { headings?: boolean; figures?: boolean; tables?: boolean };
+  numbering?: {
+    headings?: boolean;
+    figures?: boolean;
+    tables?: boolean;
+    equations?: boolean;
+  };
   chrome?: {
-    header?: { enabled: boolean; left?: string; right?: string };
-    footer?: { enabled: boolean; left?: string; right?: string };
-    pageNumbers?: { enabled: boolean };
+    header?: PageBand;
+    footer?: PageBand;
+    pageNumbers?: {
+      enabled?: boolean;
+      start?: number;
+      position?: `${"header" | "footer"}-${"left" | "center" | "right"}`;
+      format?: "arabic" | "fraction" | "roman" | "Roman" | "chapter";
+    };
     showOnFirstPage?: boolean;
   };
   html?: { mode?: "scroll" | "pages"; fonts?: "subset" | "full" };
@@ -50,7 +118,33 @@ export interface Project {
   updatedAt: string;
   deletedAt?: string;
 }
+/** Template snapshot decoded from FORMAT.md and exposed by authoring APIs.
+ * A journal has a repeating flow rule, not one block per physical page. */
+export interface LayoutGuide {
+  schema: "vibenotes.layout/1";
+  origin: string;
+  target: NoteType;
+  master: string;
+  palette: Record<string, string>;
+  rules: string[];
+  maxChars?: Record<string, number>;
+  pages: {
+    layout: string;
+    role: string;
+    pin?: string;
+    sequence?: string;
+    motion?: string;
+    evidence?: string;
+    images?: number;
+    points?: [number, number];
+    slots?: string[];
+    controls?: string[];
+    repeatable?: boolean;
+  }[];
+}
 export interface Note {
+  /** Read-only and derived. Write content or authorized design changes. */
+  layoutGuide?: LayoutGuide;
   id: string;
   projectId: string;
   type: NoteType;
@@ -72,6 +166,7 @@ export interface AssetRef {
   sha256: string;
 }
 export interface Asset extends AssetRef {
+  renderDerivative?: "jpeg-4096/1";
   origin?: "upload" | "agent" | "generated";
   revision?: number;
   license?: string;
@@ -104,6 +199,9 @@ export interface Diagnostic {
   message: string;
   line?: number;
   column?: number;
+  field?: string;
+  nodeId?: string;
+  endLine?: number;
   page?: number;
   component?: string;
   asset?: string;
@@ -114,11 +212,16 @@ export interface ValidationReport {
   target: PublicationTarget;
   status: "passed" | "review" | "needs_revision";
   issues: Array<
-    Omit<Diagnostic, "page" | "suggestion"> & {
+    Omit<Diagnostic, "page" | "suggestion" | "nodeId"> & {
       rule: string;
       page: number | null;
       nodeId: string | null;
-      source: { file: string; line: number | null };
+      source: {
+        file: string;
+        line: number | null;
+        field?: string;
+        endLine?: number;
+      };
       actual: unknown;
       suggestion: string;
     }

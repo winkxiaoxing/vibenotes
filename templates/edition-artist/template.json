@@ -1,0 +1,23 @@
+{
+  "id": "edition-artist",
+  "name": "纸的三种姿态 · 图版导览",
+  "english": "Digital triptych",
+  "type": "pptx",
+  "description": "从现有图版的色彩、轮廓和分辨率读到三组可操作的折面预设。",
+  "version": "4.0.0",
+  "category": "ppt",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 6,
+  "capabilities": [
+    "材料观察",
+    "作品对读",
+    "展陈顺序"
+  ],
+  "order": 45,
+  "audience": "独立创作者、展览策划与艺术院校师生",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "纸的三种姿态"
+}

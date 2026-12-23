@@ -1,18 +1,46 @@
 {
   "id": "record",
-  "name": "研发记录",
-  "english": "",
+  "name": "检索工作日志 · 朱墨台账",
+  "english": "Retrieval work log",
   "type": "pdf",
-  "description": "保留独立研发事项、决策与证据",
-  "version": "2.0.0",
+  "description": "一页对齐五个测试集的 Top-20 命中率和答案精确匹配率。附评测范围、反例和下一次复核所需的原始记录。",
+  "version": "5.1.0",
   "category": "legacy",
+  "foundation": {
+    "code": "T01",
+    "section": "writing",
+    "title": "检索工作日志 · DPR 与 BM25",
+    "summary": "一页对齐五个测试集的 Top-20 命中率和答案精确匹配率。附评测范围、反例和下一次复核所需的原始记录。",
+    "scenarios": [
+      "日报",
+      "周报",
+      "阶段记录"
+    ],
+    "boundary": "需要完整方法、误差分析或多章论证时，转用研究报告。",
+    "recommendedFormat": "pdf",
+    "components": [
+      "C04",
+      "C01",
+      "C03"
+    ],
+    "previousName": "研发记录",
+    "previousVersion": "2.0.0"
+  },
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 1,
-  "capabilities": [],
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "一天一页",
+    "工作日志",
+    "配对图",
+    "结果表",
+    "分母说明",
+    "复核计划"
+  ],
   "order": 1,
-  "audience": "负责协作与交接的团队成员",
+  "audience": "搜索和问答团队、实验交接人",
   "targets": [
     "pdf"
-  ]
+  ],
+  "editionTitle": "检索工作日志 · DPR 与 BM25"
 }

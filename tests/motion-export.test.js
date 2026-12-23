@@ -79,41 +79,27 @@ test("actual PDF carries OCG animation and actual PPTX carries multiple moving f
 
 
 test("local research manuscript retains five populated pages with playback controls", { timeout: 120000 }, async (t) => {
-  const sampleDir = "examples/research-studio";
-  const manifest = await fs.readFile(`${sampleDir}/manifest.json`, "utf8").catch((error) => {
+  const sample = await fs.readFile("tests/fixtures/render-lab/case.json", "utf8").catch((error) => {
     if (error.code === "ENOENT") return null;
     throw error;
   });
-  if (manifest === null) return t.skip("Local research manuscript was not supplied");
-
+  if (sample === null) return t.skip("Local render fixture was not supplied");
+  const source = JSON.parse(sample);
   const h = await harness();
   try {
-    const project = await h.store.createProject({ name: "Manuscript pagination" });
-    await h.store.templateAssets(project.id);
-    const code = await fs.readFile(`${sampleDir}/image-lab.js`, "utf8");
-    const { ImageLab } = vm.runInNewContext(code + "\n;({ImageLab})");
-    const image = ImageLab.render(950, 400, Math.PI / 10);
-    const pixels = ImageLab.combine(950, 400, image.rgb, image.depth, "split", 0.54);
-    const plate = await sharp(Buffer.from(pixels), {
-      raw: { width: 950, height: 400, channels: 4 },
-    }).png().toBuffer();
-    await h.store.uploadAsset(project.id, "render-plate.png", plate);
-
-    const sample = JSON.parse(manifest).notes.find((note) => note.id === "nerf-paper");
-    const template = h.store.template(sample.templateId);
-    const article = await h.store.createNote(project.id, {
-      title: sample.title,
-      templateId: sample.templateId,
-      content: await fs.readFile(`${sampleDir}/${sample.source}`, "utf8"),
-      renderConfig: { ...template.renderConfig, ...sample.layout },
-    });
-    const result = await h.renderer.render(project.id, article.id, { expectedRevision: article.revision });
-    assert.equal(result.pages, 5);
-    assert.equal(result.motion.length, 2);
-    const text = execFileSync(process.env.PDFTOTEXT_PATH || "/usr/bin/pdftotext", [
-      "-layout", `${h.dir}/${result.file}`, "-",
-    ], { maxBuffer: 16e6 }).toString();
-    assert.ok(text.split("\f").slice(0, -1).every((page) => page.trim().length > 100));
+    const p = await h.store.createProject({ name: "Manuscript pagination" });
+    // Keep an actual dense research manuscript at five pages when its two
+    // existing snapshots gain playback controls; no footer-only continuations.
+    await h.store.templateAssets(p.id);
+    const code=await fs.readFile("tests/fixtures/render-lab/image-lab.js","utf8"),{ImageLab}=vm.runInNewContext(code+"\n;({ImageLab})");
+    const image=ImageLab.render(950,400,Math.PI/10),pixels=ImageLab.combine(950,400,image.rgb,image.depth,"split",.54);
+    await h.store.uploadAsset(p.id,"render-plate.png",await sharp(Buffer.from(pixels),{raw:{width:950,height:400,channels:4}}).png().toBuffer());
+    const template=h.store.template(source.templateId);
+    const article=await h.store.createNote(p.id,{title:source.title,templateId:source.templateId,content:await fs.readFile("tests/fixtures/render-lab/"+source.source,"utf8"),renderConfig:{...template.renderConfig,...source.layout}});
+    const result=await h.renderer.render(p.id,article.id,{expectedRevision:article.revision});
+    assert.equal(result.pages,5);assert.equal(result.motion.length,2);
+    const text=execFileSync(process.env.PDFTOTEXT_PATH||"/usr/bin/pdftotext",["-layout",h.dir+"/"+result.file,"-"],{maxBuffer:16e6}).toString();
+    assert.ok(text.split("\f").slice(0,-1).every((page)=>page.trim().length>100));
   } finally {
     await h.close();
   }

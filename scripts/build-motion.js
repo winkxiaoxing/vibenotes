@@ -153,13 +153,30 @@ aside{margin-top:13px;max-width:76ch;color:var(--muted);font-size:13px}aside p{m
   const placements = JSON.parse(
     await fs.readFile("shared/motion-placements.json", "utf8"),
   );
+  // Archived publications keep their original placements and packaged art.
+  // A missing template outside the archive should still fail the build.
   for (const [id, studies] of Object.entries(placements)) {
     const dir = `templates/${id}`;
+    if (!studies.length) continue;
+    // Prefer an active version if the same id also appears in the archive.
+    try {
+      await fs.access(dir);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      await fs.access(`templates/_archive/${id}/template.json`);
+      continue;
+    }
     const template = JSON.parse(
       await fs.readFile(`${dir}/template.json`, "utf8"),
     );
     if (template.type === "html") continue;
-    const {config:style}=resolveDesign(JSON.parse(await fs.readFile(`${dir}/render.json`, "utf8")),template.type);
+    if (!studies.length) continue;
+    // A shared source plate uses its theme's original ink. Template overrides
+    // belong to the page containing it, not a document-level design patch.
+    const { overrides, templateOverrides, ...base } = JSON.parse(
+      await fs.readFile(`${dir}/render.json`, "utf8"),
+    );
+    const { config: style } = resolveDesign(base, template.type);
     const theme = {
       background: style.background,
       text: style.text,

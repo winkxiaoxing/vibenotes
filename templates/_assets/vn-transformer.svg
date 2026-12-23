@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" font-family="Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr16333e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#16333e"/></marker><marker id="arr00766d" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#00766d"/></marker><marker id="arrb54b2c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b54b2c"/></marker><marker id="arr235581" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#235581"/></marker><marker id="arr4d6570" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#4d6570"/></marker><marker id="arrb8c8c9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b8c8c9"/></marker><marker id="arrffffff" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#ffffff"/></marker></defs>
+<text x="15" y="36" fill="#00766d" text-anchor="start" font-size="29" font-weight="700">编码器</text>
+<text x="1190" y="36" fill="#4d6570" text-anchor="end" font-size="21" font-weight="400">ENCODER   /   重复 N 层</text>
+<path d="M15 56H1190" stroke="#b8c8c9" stroke-width="1.6" fill="none" />
+<rect x="15" y="107" width="201" height="94" fill="white" stroke="#16333e" stroke-width="1.8"/>
+<text x="115.5" y="151" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">源序列</text>
+<text x="115.5" y="184" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">词嵌入 + 位置</text>
+<rect x="291" y="107" width="228" height="94" fill="#e6f2ee" stroke="#00766d" stroke-width="1.8"/>
+<text x="405" y="151" fill="#00766d" text-anchor="middle" font-size="25" font-weight="600">自注意力</text>
+<text x="405" y="184" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">Q、K、V 同源</text>
+<rect x="596" y="107" width="201" height="94" fill="white" stroke="#16333e" stroke-width="1.8"/>
+<text x="696.5" y="151" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">逐位置前馈</text>
+<text x="696.5" y="184" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">FFN</text>
+<rect x="885" y="107" width="297" height="94" fill="#e6f2ee" stroke="#00766d" stroke-width="1.8"/>
+<text x="1033.5" y="151" fill="#00766d" text-anchor="middle" font-size="25" font-weight="600">编码器输出 H</text>
+<text x="1033.5" y="184" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">各源位置的表示</text>
+<path d="M216 154H287" stroke="#16333e" stroke-width="2.3" fill="none" marker-end="url(#arr16333e)"/>
+<path d="M519 154H592" stroke="#16333e" stroke-width="2.3" fill="none" marker-end="url(#arr16333e)"/>
+<path d="M797 154H881" stroke="#16333e" stroke-width="2.3" fill="none" marker-end="url(#arr16333e)"/>
+<text x="15" y="321" fill="#b54b2c" text-anchor="start" font-size="29" font-weight="700">解码器</text>
+<path d="M15 342H491 M920 342H1190" stroke="#b8c8c9" stroke-width="1.6" fill="none" />
+<text x="1190" y="320" fill="#4d6570" text-anchor="end" font-size="21" font-weight="400">DECODER   /   重复 N 层</text>
+<rect x="15" y="399" width="183" height="95" fill="white" stroke="#16333e" stroke-width="1.8"/>
+<text x="106.5" y="443.5" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">目标前缀</text>
+<text x="106.5" y="476.5" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">右移与位置</text>
+<rect x="241" y="399" width="223" height="95" fill="#f8eee4" stroke="#b54b2c" stroke-width="1.8"/>
+<text x="352.5" y="443.5" fill="#b54b2c" text-anchor="middle" font-size="25" font-weight="600">掩码自注意力</text>
+<text x="352.5" y="476.5" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">只看可见位置</text>
+<rect x="549" y="399" width="212" height="95" fill="#e6f2ee" stroke="#00766d" stroke-width="1.8"/>
+<text x="655" y="443.5" fill="#00766d" text-anchor="middle" font-size="25" font-weight="600">跨注意力</text>
+<text x="655" y="476.5" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">读取源序列</text>
+<rect x="817" y="399" width="160" height="95" fill="white" stroke="#16333e" stroke-width="1.8"/>
+<text x="897" y="443.5" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">前馈</text>
+<text x="897" y="476.5" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">FFN</text>
+<rect x="1022" y="399" width="160" height="95" fill="white" stroke="#16333e" stroke-width="1.8"/>
+<text x="1102" y="443.5" fill="#16333e" text-anchor="middle" font-size="25" font-weight="600">词表分布</text>
+<text x="1102" y="476.5" fill="#4d6570" text-anchor="middle" font-size="20" font-weight="400">线性映射后</text>
+<path d="M198 446H237" stroke="#16333e" stroke-width="2.3" fill="none" marker-end="url(#arr16333e)"/>
+<path d="M464 446H545" stroke="#b54b2c" stroke-width="2.3" fill="none" marker-end="url(#arrb54b2c)"/>
+<text x="502" y="431" fill="#b54b2c" text-anchor="middle" font-size="23" font-weight="600">Q</text>
+<path d="M761 446H813" stroke="#16333e" stroke-width="2.3" fill="none" marker-end="url(#arr16333e)"/>
+<path d="M977 446H1018" stroke="#16333e" stroke-width="2.3" fill="none" marker-end="url(#arr16333e)"/>
+<path d="M1034 201V253H655V395" stroke="#00766d" stroke-width="3.4" fill="none" marker-end="url(#arr00766d)"/>
+<text x="681" y="296" fill="#00766d" text-anchor="start" font-size="24" font-weight="600">K、V 来自 H</text>
+<path d="M291 92V80H797V92 M241 512V525H977V512" stroke="#4d6570" stroke-width="1.8" fill="none" />
+<text x="15" y="590" fill="#4d6570" text-anchor="start" font-size="22" font-weight="400">各子层包含残差相加与归一化。词表投影和 softmax 位于解码器堆栈之外。</text>
+</svg>

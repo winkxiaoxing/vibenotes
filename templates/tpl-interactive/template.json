@@ -1,18 +1,24 @@
 {
   "id": "tpl-interactive",
-  "name": "交互式研发作品",
-  "english": "",
+  "name": "更新说明 · 版本核对",
+  "english": "Release notes",
   "type": "html",
-  "description": "内置示例 · 交互式作品",
-  "version": "2.0.0",
-  "category": "legacy",
+  "description": "切换本次扩充前后的内置模板目录，查看新增的八张海报如何改变 PDF 数量、总数与占比。",
+  "version": "4.0.0",
+  "category": "html",
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 1,
-  "capabilities": [],
-  "order": 8,
-  "audience": "需要自行核对数据和模型的读者",
+  "exampleIsSynthetic": false,
+  "examplePages": 2,
+  "exampleSections": 2,
+  "capabilities": [
+    "目录切换",
+    "占比复核",
+    "版本对照"
+  ],
+  "order": 55,
+  "audience": "产品作者、编辑与交付团队",
   "targets": [
     "html"
-  ]
+  ],
+  "editionTitle": "八张新海报"
 }

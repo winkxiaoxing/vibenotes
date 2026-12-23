@@ -1,6 +1,380 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术手册</title><style>:root{--accent:#9f4f35;--bg:#fffaf1;--ink:#342d25;--line:color-mix(in srgb,var(--ink) 16%,transparent);--muted:color-mix(in srgb,var(--ink) 65%,transparent)}*{box-sizing:border-box}body{margin:0;padding:30px;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}main{max-width:1050px;margin:auto}header{padding:0 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}header small{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:800}h1{font-size:32px;line-height:1.2;letter-spacing:-1px;margin:11px 0 5px}h2{font-size:18px;line-height:1.4;margin:0 0 14px}p{margin:6px 0 13px}.sub,small,footer{color:var(--muted)}.sub{font-size:12px}section{margin:18px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric,.panel{border:1px solid var(--line);padding:16px;border-radius:7px;background:color-mix(in srgb,var(--bg) 92%,var(--ink))}.metric strong{display:block;font-size:32px;line-height:1.3;color:var(--accent);font-weight:700}.metric span{font-size:12px;color:var(--muted)}button,select,input{font:inherit;accent-color:var(--accent)}select,button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:7px 10px}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent)}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}svg{width:100%;height:auto;display:block}footer{font-size:11px;border-top:1px solid var(--line);padding-top:15px;margin-top:24px}label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media(max-width:550px){body{padding:16px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}h1{font-size:25px}}h1,h2{font-family:Georgia,"Noto Serif CJK SC",serif}details{border-top:1px solid var(--line);padding:13px 0}</style><style data-vn-production="1.2">body{font-family:'Noto Serif CJK SC',serif}main{max-width:1050px}.hero{border-top:1px solid var(--accent);padding-top:36px}.hero h1{font-family:'Noto Serif CJK SC',serif;font-weight:700;line-height:1.32;letter-spacing:-.035em}.kicker,.chapter,.toc,.controls,button,input,table,figcaption,.note,.metric{font-family:'Noto Sans CJK SC',sans-serif}.panel{border-radius:0;background:#fffef9}.chapter{padding-top:14px;border-top:1px solid var(--accent);display:inline-block}.toc{gap:9px}.toc a{background:transparent;border-width:0 0 1px;padding:6px 0;margin-right:14px}.m-formula{font-size:23px;padding:22px 8px}h2{font-family:'Noto Serif CJK SC',serif;font-weight:700}p{max-width:75ch}
-.production-chart{font-family:'Noto Sans CJK SC',sans-serif}.mermaid{margin:10px 0;background:transparent!important;white-space:normal!important}.mermaid svg{width:100%;height:auto;max-height:360px}.katex-display{overflow-x:auto;overflow-y:hidden}.panel:has(.production-chart){position:relative}button,input,select{min-height:34px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}@media(max-width:600px){main{padding:18px}.hero h1{font-size:32px}.m-compare{grid-template-columns:1fr}.production-chart{height:240px!important}}.panel img,figure img{max-width:100%;height:auto;object-fit:contain}
-/* Compact document figures retain room for the method, data and reading notes. */
-body{font-size:14px;line-height:1.6}.panel{padding:14px}.metric{padding:13px;gap:4px}.metric strong{font-size:32px;line-height:1.15}.grid,.split{gap:12px}.m-chart{margin:8px 0}.m-chart figcaption{font-size:12px;line-height:1.4;gap:8px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{font-size:11px}.m-source{margin-top:7px;padding-top:5px;line-height:1.5}.production-chart{height:220px!important}.m-chart svg,.m-diagram svg,.m-illustration svg,.mermaid svg{max-height:250px}.viz{max-height:260px}.m-formula{font-size:20px;padding:14px 8px}.panel label{margin:10px 0;font-size:13px}.controls{gap:8px;margin:9px 0}.state{margin:11px 0}.state span{padding:8px 10px}th,td{padding-top:8px;padding-bottom:8px}details{padding:9px 0}.vn-motion-study{padding-top:16px!important;margin-top:20px!important}.vn-motion-study figcaption{margin-bottom:10px!important}.vn-motion-study .vn-motion svg{max-height:330px}.vn-motion-study .vn-motion-controls{margin:10px 0}.vn-motion-study .vn-motion-note{font-size:11px;line-height:1.5}.study-reading{margin:10px 0 14px;padding:8px 11px;line-height:1.6}
-@media(max-width:620px){.production-chart{height:220px!important}.viz{max-height:240px}.vn-motion-study .vn-motion svg{max-height:300px}}
-</style></head><body><main><header><small>FOLIO / 待填充</small><h1>技术手册</h1><p class="sub">按背景、系统边界、证据与复现组织正文；将来源放在对应结论旁。</p></header><section><h2>概述</h2><p>待填充。</p></section><section><h2>系统说明</h2><details><summary>待定义问题</summary><p>待填充。</p></details></section><footer>VibeNotes · 本地交互模板 · 数据以用户授权材料为准</footer></main><script></script><script>(()=>{const data=[];const previous=Promise.resolve(window.__VIBENOTES_READY__);window.__VIBENOTES_READY__=previous.then(async()=>{const charts=[];for(const item of data){const element=document.getElementById(item.id),chart=echarts.init(element,null,{renderer:'svg'});chart.setOption({...item.option,animation:false,tooltip:{trigger:'item'}});charts.push(chart);const observer=new ResizeObserver(()=>{if(element.clientWidth>0)chart.resize()});observer.observe(element)}window.addEventListener('resize',()=>charts.forEach(chart=>chart.resize()));})})();</script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一张纸的光谱 · VibeNotes</title>
+<style data-publication="paper">
+
+html{scroll-behavior:smooth}
+body:has(.stage){margin:0}
+body main.vn-raw-flow:has(.stage){max-width:none;padding:0;column-count:1}
+body .stage,body .spread{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;
+  width:100%;aspect-ratio:16 / 9;min-height:520px;margin:0;padding:2.75vw 4.5vw 2.25vw;gap:1.6vw;
+  color:var(--ink-on);background:var(--ground);box-sizing:border-box;
+  font:450 clamp(14px,1.42vw,24px)/1.67 "Noto Sans CJK SC",sans-serif;
+  font-variant-numeric:tabular-nums;--hair:color-mix(in srgb,currentColor 34%,transparent)}
+body :is(.stage,.spread) *{box-sizing:border-box}
+body :is(.stage,.spread) :is(p,figure,h1,h2,h3,figcaption,blockquote){margin:0;max-width:none;color:inherit;border:0;padding:0}
+body :is(.stage,.spread) :is(h1,h2,h3){letter-spacing:-.048em;line-height:1.13;text-wrap:balance}
+body :is(.stage,.spread) :is(h1,h2){font-family:inherit;font-size:4.1vw;font-weight:800}
+body :is(.stage,.spread) h3{font-size:1.65vw;font-weight:700;line-height:1.32}
+body :is(.stage,.spread) p{text-wrap:pretty}
+body :is(.stage,.spread) canvas{width:100%;height:100%;display:block;min-width:0;object-fit:contain}
+body :is(.stage,.spread) :is(img,svg){display:block;max-width:100%}
+body :is(.stage,.spread) :is(button,a,input){cursor:pointer;touch-action:manipulation}
+body :is(.stage,.spread) :is(button,a){display:inline-flex;align-items:center;justify-content:center;
+  font:600 clamp(12px,1.16vw,23px)/1.5 "Noto Sans CJK SC",sans-serif;letter-spacing:0;white-space:nowrap;border:1px solid currentColor;
+  background:transparent;color:inherit;border-radius:0;padding:.53em 1.1em;text-decoration:none;min-height:34px;transition:background-color .2s,color .2s}
+body :is(.stage,.spread) :is(button:hover,button[aria-pressed=true]:not([data-play]),a:hover){color:var(--ground);background:var(--ink-on);border-color:var(--ink-on)}
+body :is(.stage,.spread) :focus-visible{outline:.2rem solid currentColor;outline-offset:4px}
+body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{display:flex;align-items:center;gap:2.18vw;min-width:0;
+  font:600 clamp(11px,1.03vw,23px)/1.45 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.065em;position:relative;z-index:3}
+body :is(.stage,.spread) .folio-top{border-bottom:1px solid var(--hair);padding-bottom:.83vw}
+body :is(.stage,.spread) .folio-top b{font:800 1.7em/1.1 "DejaVu Sans","Noto Sans CJK SC",sans-serif;letter-spacing:-.065em}
+body :is(.stage,.spread) .folio-end{border-top:1px solid var(--hair);padding-top:.91vw;justify-content:space-between}
+body :is(.stage,.spread) .folio-top button,body :is(.stage,.spread) .folio-end a{font-size:inherit;letter-spacing:.02em;border:0;padding:3px 0;min-height:28px;margin-left:auto}
+body :is(.stage,.spread) .folio-top button:hover,body :is(.stage,.spread) .folio-end a:hover{color:inherit;background:none;text-decoration:underline;text-underline-offset:.35em}
+body .stage button[data-play]:before{content:"▶";font-size:.8em;margin-right:.7em}
+body .stage button[data-play][aria-pressed=true]:before{content:"Ⅱ"}
+body :is(.stage,.spread) .micro{font:600 1.02vw/1.4 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.08em}
+body :is(.stage,.spread) .slider{display:grid;grid-template-columns:1fr auto;gap:.36em 1em;align-items:center;font-weight:600;font-size:clamp(13px,1.2vw,22px)}
+body :is(.stage,.spread) .slider output{font:700 1.15em/1 "Liberation Mono","Noto Sans CJK SC",monospace;font-variant-numeric:tabular-nums}
+body :is(.stage,.spread) input[type=range]{accent-color:var(--hot,currentColor);width:100%;min-width:0;margin:0;grid-column:1/-1;height:1.4em;padding:0}
+body :is(.stage,.spread) .columns{display:grid;min-height:0;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center}
+body :is(.stage,.spread) .columns>*{min-width:0;min-height:0}
+body :is(.stage,.spread) .copy{display:grid;align-content:center;gap:1.6vw}
+body :is(.stage,.spread) .switches{display:flex;gap:.64em;align-items:center;flex-wrap:wrap}
+body :is(.stage,.spread) .key{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);padding-top:1.4vw;gap:1em}
+body :is(.stage,.spread) .key strong{font-size:2.2em;line-height:1.14}
+body .spread{--ground:#f8f6f1;--ink-on:#1a252d}
+body .spread figcaption{font-size:.8em;line-height:1.55;margin-top:.7em}
+@media(max-width:880px){
+ body .stage,body .spread{aspect-ratio:auto;display:flex;flex-direction:column;gap:24px;padding:24px clamp(20px,5vw,42px);min-height:0;font-size:16px}
+ body :is(.stage,.spread) .columns{display:flex;flex-direction:column;align-items:stretch;gap:26px}
+ body :is(.stage,.spread) .copy{gap:18px}
+ body :is(.stage,.spread) :is(h1,h2){font-size:clamp(32px,7vw,55px)}
+ body :is(.stage,.spread) h3{font-size:20px}
+ body :is(.stage,.spread) .micro{font-size:12px}
+ body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{gap:12px;letter-spacing:0;font-size:11px}
+ body :is(.stage,.spread) .folio-top{padding-bottom:12px}body :is(.stage,.spread) .folio-end{padding-top:12px}
+ body :is(.stage,.spread) .folio-top b{font-size:16px}
+ body :is(.stage,.spread) .key{padding-top:15px}
+ body :is(.stage,.spread) .switches button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body :is(.stage,.spread) *{transition:none!important;animation:none!important}}
+@media print{body .stage,body .spread{break-inside:avoid}body :is(.stage,.spread) .folio-top button{display:none}}
+
+
+body .stage.atelier{--ground:#efdfc5;--ink-on:#37261c;--hot:#ac3918;background:radial-gradient(ellipse at 68% 39%,#fffcf2 0,#fff8e874 33%,transparent 68%),var(--ground)}
+body .atelier .columns{grid-template-columns:28% 1fr;gap:2vw}
+body .atelier .copy{position:relative;z-index:1;gap:1.55vw}
+.paperWord{font:italic 13vw/.72 "Liberation Serif",serif;letter-spacing:-.08em;margin-left:-.04em}
+.paperWord i{color:var(--hot)}
+body .atelier h1{font:600 3.4vw/1.17 "Noto Serif CJK SC",serif;letter-spacing:.12em}
+.atelier .sculpture{position:relative;height:100%;width:100%;align-self:stretch;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.atelier .sculpture canvas{cursor:ew-resize;touch-action:pan-y;min-height:0}
+.atelier .sculpture figcaption{display:flex;justify-content:space-between;font-size:.86em}
+body .spread.leaves{--ground:#28211d;--ink-on:#f6eddb}
+.leafAlbum{display:grid;grid-template-columns:32% 27% 1fr;grid-template-rows:1fr 1fr;gap:1.9vw 3.3vw;min-height:0}
+.leafAlbum figure{position:relative;min-width:0;min-height:0}
+body .leaves .volume{grid-row:1/3;margin:0 0 3vw}
+.leafAlbum .artistNote{grid-row:1/3;display:grid;gap:2vw;align-content:center;justify-items:start}
+body .leaves h2{font:500 5.4vw/1.12 "Noto Serif CJK SC",serif;letter-spacing:.025em}
+body .leaves .thread{margin-right:5.5vw}
+body .leaves .tide{margin-left:3.5vw}
+body .leaves figure img{width:100%;height:100%;object-fit:cover}
+body .leaves button{position:absolute;left:0;bottom:0;border:0;background:#28211d;color:#f6eddb}
+body .leaves button:hover,body .leaves button[aria-pressed=true]{background:#f6eddb;color:#28211d}
+body .leaves .artistNote a{border-width:0 0 1px 0;padding-left:0;padding-right:0}
+@media(max-width:880px){
+ body .atelier .copy{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+ .paperWord{font-size:22vw;grid-row:1/3;align-self:center}
+ body .atelier h1{font-size:6vw}body .atelier p{font-size:14px}body .atelier br{display:none}
+ .atelier .sculpture{height:66vw}.atelier .sculpture figcaption{font-size:13px}
+ .leafAlbum{grid-template-columns:1fr 1fr;grid-template-rows:auto 40vw;gap:16px}
+ body .leaves .volume,.leafAlbum .artistNote{grid-row:1}body .leaves :is(.thread,.tide,.volume){margin:0}
+ .leafAlbum .volume img{position:absolute}
+ .leafAlbum .artistNote{gap:14px}.artistNote p{font-size:14px}
+ body .leaves h2{font-size:9vw}body .leaves a{font-size:12px;white-space:normal}
+}
+
+</style>
+</head><body>
+<main>
+<header class="stage atelier" id="opening" data-edition-cover data-vn-page="pleats" data-vn-title="折面习作">
+  <div class="folio-top"><b>VibeNotes</b><span>PAPER STUDIES　/　07</span><button type="button" data-play aria-pressed="true">暂停动态</button></div>
+  <div class="columns">
+    <div class="copy">
+      <div class="paperWord" lang="fr">Pli<i>.</i></div>
+      <h1>一张纸的光谱</h1>
+      <p>纸面没有变色。变的是每道折痕<br>向着光的那一边。</p>
+      <label class="slider" for="folds"><span>折数</span><output id="foldsValue" for="folds">38</output><input type="range" id="folds" min="12" max="64" step="1" value="38"></label>
+      <label class="slider" for="sun"><span>侧光方向</span><output id="sunValue" for="sun">-32°</output><input type="range" id="sun" min="-80" max="80" step="1" value="-32"></label>
+    </div>
+    <figure class="sculpture">
+      <canvas id="pleats" aria-label="由三角折面构成的扇形纸雕。左右拖动照亮不同折面，也可使用侧光滑块。"></canvas>
+      <figcaption><span id="paperPalette">01　/　书口</span><span>←　左右拖动移光　→</span></figcaption>
+    </figure>
+  </div>
+  <div class="folio-end"><span>纸、棉线与光　　/　实时生成</span><a href="#detail">在静物里选一束光 ↓</a></div>
+  </header>
+  <section class="spread leaves" id="detail" data-edition-body data-vn-page="plates" data-vn-title="三幅静物">
+   <div class="folio-top"><b>Papier</b><span>三幅数字静物　/　I — III</span></div>
+   <div class="leafAlbum">
+     <figure class="volume"><img src="assets/edition-vellum.webp" alt="金色侧光下，打开的内页叠成弧形"><button type="button" value="0" data-preset>01　书口</button></figure>
+     <div class="artistNote"><h2>纸上<br>取光。</h2><p id="observation" aria-live="polite"></p><a href="#opening">用这束光看折面 ↑</a></div>
+     <figure class="thread"><img src="assets/edition-loom.webp" alt="桌面上，书脊外露出的红色棉线"><button type="button" value="1" data-preset>02　余线</button></figure>
+     <figure class="tide"><img src="assets/edition-tide.webp" alt="水面上的纸船与倒影"><button type="button" value="2" data-preset>03　远读</button></figure>
+   </div>
+   <div class="folio-end"><span>选择图版，改变上一页纸雕的色调、折数和光向。</span><a href="#opening">回到纸雕 ↑</a></div>
+  </section>
+</main>
+<script data-publication="paper">
+(function reader(study, data) {
+  const $ = (s) => document.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)];
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== String(v)) el.textContent = v;
+  };
+  const group = (selector, value) =>
+    $$(selector).forEach((el) =>
+      el.setAttribute("aria-pressed", String(el.value === String(value))),
+    );
+  const animations = [],
+    button = $(".stage [data-play]"),
+    preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !preference.matches,
+    visible = true,
+    clock = 0,
+    last = 0,
+    frame = 0;
+  const draw = () => animations.forEach((fn) => fn(clock));
+  function step(now) {
+    frame = 0;
+    if (!playing || document.hidden || !visible) return;
+    if (!last || now - last >= 32) {
+      clock += last ? Math.min((now - last) / 1000, 0.066) : 0;
+      last = now;
+      draw();
+    }
+    frame = requestAnimationFrame(step);
+  }
+  function sync() {
+    button.setAttribute("aria-pressed", String(playing));
+    button.textContent = playing ? "暂停动态" : "播放动态";
+    if (frame) cancelAnimationFrame(frame);
+    last = frame = 0;
+    if (playing && visible && !document.hidden)
+      frame = requestAnimationFrame(step);
+  }
+  function play(state) {
+    playing = state;
+    sync();
+    draw();
+  }
+  function animate(fn) {
+    animations.push(fn);
+    fn(clock);
+  }
+  function canvas(selector, w, h, fn, live = true) {
+    const el = $(selector),
+      ctx = el.getContext("2d");
+    function paint(t = clock) {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const scale = Math.min(
+        2,
+        Math.max(0.4, Math.ceil(el.clientWidth * ratio) / w),
+      );
+      const width = Math.round(w * scale),
+        height = Math.round(h * scale);
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
+      ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      fn(ctx, t, w, h);
+      ctx.restore();
+    }
+    new ResizeObserver(() => paint()).observe(el);
+    if (live) animate(paint);
+    else paint();
+    return () => paint();
+  }
+  button.addEventListener("click", () => play(!playing));
+  preference.addEventListener("change", () => play(!preference.matches));
+  document.addEventListener("visibilitychange", sync);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    sync();
+  }).observe($(".stage"));
+  study(
+    {
+      $,
+      $$,
+      group,
+      set,
+      canvas,
+      draw,
+      animate,
+      play,
+      playing: () => playing,
+      now: () => clock,
+    },
+    data,
+  );
+  document.fonts.ready.then(draw);
+  sync();
+})(function ({ $, $$, group, set, canvas, draw }, works) {
+    const sheet = $("#pleats"),
+      folds = $("#folds"),
+      sun = $("#sun");
+    let pigment = works[0],
+      drag,
+      mesh = [];
+    // Creases radiate from the stitched spine. Project and sort the
+    // folded sheet only when the fold count changes, then relight it.
+    function model() {
+      const count = +folds.value * 2,
+        points = [];
+      const point = (i, v) => {
+        const u = i / count,
+          theta = (u - 0.54) * 5.13 + 0.33 * v;
+        const radius =
+          58 + v * (229 + 21 * Math.cos(2 * theta) + 14 * Math.sin(theta * 3));
+        const height =
+          (i % 2 ? 1 : -1) * (4 + v * 21) * Math.sqrt(38 / +folds.value) +
+          65 * Math.sin(1.16 * theta) * (1 - v) +
+          52 * v * Math.cos(2.4 * theta);
+        const x = radius * Math.sin(theta),
+          y = -radius * Math.cos(theta);
+        return [
+          475 + x + height * 0.28,
+          305 + y * 0.77 - height * 0.51,
+          y * 0.51 + height * 0.77,
+        ];
+      };
+      for (let i = 0; i <= count; i++)
+        points.push([0, 0.35, 0.71, 1].map((v) => point(i, v)));
+      mesh = [];
+      function triangle(a, b, c, side) {
+        const [x, y, z] = b.map((v, i) => v - a[i]),
+          [s, t, u] = c.map((v, i) => v - a[i]);
+        const nx = y * u - z * t,
+          ny = z * s - x * u,
+          nz = x * t - y * s;
+        const length = Math.hypot(nx, ny, nz) * (nz > 0 ? 1 : -1);
+        const face = new Path2D();
+        face.moveTo(a[0], a[1]);
+        face.lineTo(b[0], b[1]);
+        face.lineTo(c[0], c[1]);
+        face.closePath();
+        mesh.push({
+          face,
+          side,
+          nx: nx / length,
+          ny: ny / length,
+          nz: nz / length,
+          z: (a[2] + b[2] + c[2]) / 3,
+        });
+      }
+      for (let i = 0; i < count; i++)
+        for (let j = 0; j < 3; j++) {
+          const [a, b, c, d] = [
+            points[i][j],
+            points[i + 1][j],
+            points[i + 1][j + 1],
+            points[i][j + 1],
+          ];
+          triangle(a, b, c, j);
+          triangle(c, d, a, j);
+        }
+      mesh.sort((a, b) => a.z - b.z);
+    }
+    function select(i) {
+      pigment = works[i];
+      folds.value = pigment.folds;
+      sun.value = pigment.light;
+      group("[data-preset]", i);
+      set("paperPalette", "0" + (i + 1) + "　/　" + pigment.name);
+      set("observation", pigment.caption);
+      $(".atelier").style.setProperty("--ground", pigment.paper);
+      $(".atelier").style.setProperty("--hot", pigment.seam);
+      update(true);
+    }
+    function update(rebuild = false) {
+      set("foldsValue", folds.value);
+      set("sunValue", sun.value + "°");
+      if (rebuild) model();
+      draw();
+    }
+    $$("[data-preset]").forEach((el) => (el.onclick = () => select(+el.value)));
+    folds.oninput = () => update(true);
+    sun.oninput = () => update();
+    sheet.onpointerdown = (e) => {
+      drag = { x: e.clientX, value: +sun.value };
+      sheet.setPointerCapture(e.pointerId);
+    };
+    sheet.onpointermove = (e) => {
+      if (drag) {
+        sun.value =
+          drag.value +
+          Math.round(((e.clientX - drag.x) * 200) / sheet.clientWidth);
+        update();
+      }
+    };
+    sheet.onlostpointercapture = () => (drag = null);
+    select(0);
+    canvas("#pleats", 920, 570, (c, t) => {
+      const a = ((+sun.value + Math.sin(t * 0.55) * 6) * Math.PI) / 180;
+      const lx = Math.sin(a),
+        ly = -0.49,
+        lz = 0.89 * Math.cos(a);
+      const { low, high, seam } = pigment;
+      c.save();
+      c.translate(448 - lx * 39, 446);
+      c.scale(1, 0.27);
+      const shadow = c.createRadialGradient(0, 0, 20, 0, 0, 374);
+      shadow.addColorStop(0, "#431b0d4e");
+      shadow.addColorStop(0.48, "#50260d27");
+      shadow.addColorStop(1, "#44200b00");
+      c.fillStyle = shadow;
+      c.fillRect(-380, -380, 760, 760);
+      c.restore();
+      c.strokeStyle = seam;
+      c.lineWidth = 2.8;
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.beginPath();
+      c.moveTo(470, 310);
+      c.bezierCurveTo(300, 436, 104, 391, 85, 497);
+      c.bezierCurveTo(67, 570, 248, 543, 196, 477);
+      c.bezierCurveTo(156, 427, 83, 520, 20, 475);
+      c.stroke();
+      for (const f of mesh) {
+        const incidence = f.nx * lx + f.ny * ly + f.nz * lz;
+        const value = Math.max(
+          0.03,
+          Math.min(1, 0.29 + incidence * 0.68 + f.side * 0.047),
+        );
+        const color =
+          "rgb(" +
+          low.map((v, i) => Math.round(v + (high[i] - v) * value)).join(",") +
+          ")";
+        c.fillStyle = c.strokeStyle = color;
+        c.lineWidth = 1.15;
+        c.fill(f.face);
+        c.stroke(f.face);
+      }
+      c.lineWidth = 3.4;
+      c.strokeStyle = seam;
+      c.beginPath();
+      c.moveTo(470, 310);
+      c.bezierCurveTo(450, 314, 453, 320, 459, 320);
+      c.bezierCurveTo(481, 332, 501, 281, 510, 275);
+      c.stroke();
+    });
+  },[{"name":"书口","folds":38,"light":-32,"low":[96,44,20],"high":[255,248,218],"seam":"#ac3918","paper":"#efdfc5","caption":"暖光擦过书口。把纸页扇开，每一道暗线都来自它前面的那一页。"},{"name":"余线","folds":24,"light":31,"low":[68,23,26],"high":[255,241,216],"seam":"#b71120","paper":"#ead7cb","caption":"红线从书脊延伸到桌面。把光移到右手，纸缝也跟着换了边。"},{"name":"远读","folds":55,"light":12,"low":[12,45,63],"high":[239,251,242],"seam":"#b94e2c","paper":"#cfdddb","caption":"船身保留硬朗的折痕，水面把它读成曲线。收窄纸褶，侧光在纸面上变成细碎的波纹。"}]);
+</script>
+</body></html>

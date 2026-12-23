@@ -1,0 +1,23 @@
+{
+  "id": "poster-crane",
+  "name": "工艺 · 莳绘文箱",
+  "english": "Lacquer",
+  "type": "pdf",
+  "description": "竖题落入右侧留白，以小字指出工艺细节。左下二维码引向藏品图录。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "乌金竖题",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 56,
+  "audience": "漆艺与博物馆教育",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "漆上金"
+}

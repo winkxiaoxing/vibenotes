@@ -1,0 +1,31 @@
+{
+  "id": "study-spectral",
+  "name": "推理路径 · 论文答辩",
+  "english": "Self-consistency in language models",
+  "type": "pptx",
+  "description": "从一道行程题追踪贪心解码的错误。重读 Wang 等的五组模型结果，比较采样表决的收益、反例和计算代价。",
+  "version": "5.1.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "对象动画",
+    "可编辑图表",
+    "原生表格",
+    "分章导航",
+    "演讲者备注",
+    "数值热图",
+    "并列对照图",
+    "多基线比较",
+    "差值图",
+    "矢量图"
+  ],
+  "order": 8,
+  "audience": "自然语言处理研究者、答辩委员与算法团队",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "多条推理路径如何选出答案"
+}

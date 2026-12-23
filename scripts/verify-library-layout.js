@@ -61,8 +61,11 @@ try {
   await page.evaluate(() => toggleTheme());
   cases.push({ case: "dark-editor-and-preview-use-themed-scrollbars" });
 
-  for (const [kind, category, count] of [["templates", "research", 21], ["components", "advanced", 18]]) {
+  for (const [kind, facet, category, count] of [
+    ["components", "原有分类", "advanced", 18],
+  ]) {
     await page.evaluate((kind) => go(kind), kind);
+    await page.getByRole("button", { name: facet, exact: true }).click();
     await page.locator(`.vn-lib-rail button[data-category="${category}"]`).click();
     assert.equal(await page.locator(".vn-lib-card").count(), count);
     const section = page.locator(`.vn-lib-category[data-section="${category}"]`);
@@ -75,10 +78,14 @@ try {
     cases.push({ case: kind + "-category-navigation-keeps-all-sections", cards: count });
   }
   await page.evaluate(() => go("templates"));
-  await page.getByRole("button", { name: "按风格", exact: true }).click();
-  assert.ok(await page.locator('[data-section="editorial"] h2').isVisible());
+  assert.equal(await page.locator(".vn-sheet").count(),h.store.templates.size);
+  assert.equal(await page.locator(".vn-style-row:not([data-style=all])").count(),5);
+  await page.locator('[data-style-choice="grid"]').click();
+  await page.locator('[data-purpose-choice="daily"]').click();
+  assert.equal(await page.locator('.vn-sheet:not([data-purpose="daily"])').count(),0);
+  cases.push({case:"templates-filtered-by-style-and-purpose"});
   await page.getByRole("searchbox", { name: "搜索模板" }).fill("工作日报");
-  assert.ok(await page.locator(".vn-lib-card").count() < 21);
+  assert.ok(await page.locator(".vn-lib-card").count() < h.store.templates.size);
   await page.locator('.vn-lib-image[data-key="daily"]').click();
   const template = page.locator(".vn-lib-detail");
   await ready(template);

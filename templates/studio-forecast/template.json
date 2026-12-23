@@ -1,0 +1,24 @@
+{
+  "id": "studio-forecast",
+  "name": "毛利测算 · 收入结构",
+  "english": "Mix and margin",
+  "type": "html",
+  "description": "查阅 Apple 三个财年分项披露值。改变服务收入权重，复算综合毛利率与毛利额。",
+  "version": "4.0.0",
+  "category": "html",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 2,
+  "exampleSections": 2,
+  "capabilities": [
+    "三年披露值",
+    "敏感性分析",
+    "分项调节"
+  ],
+  "order": 51,
+  "audience": "经营分析师、财务与业务团队",
+  "targets": [
+    "html"
+  ],
+  "editionTitle": "收入结构如何影响毛利？"
+}

@@ -1,18 +1,51 @@
 {
   "id": "slides",
-  "name": "研发成果演示",
-  "english": "",
+  "name": "分组查询注意力 · 成果汇报",
+  "english": "Grouped-query attention",
   "type": "pptx",
-  "description": "逐页维护项目进展、关键成果与后续计划",
-  "version": "2.0.0",
+  "description": "用 T5 的实测速度与开发集得分考察分组查询注意力，再按 Llama 3.1 的层数和头数推算不同序列长度的 KV 缓存。",
+  "version": "5.1.0",
   "category": "legacy",
+  "foundation": {
+    "code": "T05",
+    "section": "delivery",
+    "title": "分组查询注意力能省多少缓存？",
+    "summary": "用 T5 的实测速度与开发集得分考察分组查询注意力，再按 Llama 3.1 的层数和头数推算不同序列长度的 KV 缓存。",
+    "scenarios": [
+      "成果汇报",
+      "技术分享",
+      "方案演示"
+    ],
+    "boundary": "优先用于宽屏投影。推导细节、宽表和逐项操作交给讲者备注或配套文稿。",
+    "recommendedFormat": "pptx",
+    "components": [
+      "C10",
+      "C04",
+      "C02",
+      "C05",
+      "C08"
+    ],
+    "previousName": "研发成果演示",
+    "previousVersion": "2.0.0"
+  },
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 1,
-  "capabilities": [],
+  "exampleIsSynthetic": false,
+  "examplePages": 11,
+  "capabilities": [
+    "原生动效",
+    "对象动画",
+    "可编辑图表",
+    "原生表格",
+    "分章导航",
+    "演讲者备注",
+    "并列对照图",
+    "XY 散点连线图",
+    "矢量图"
+  ],
   "order": 6,
-  "audience": "评审与项目相关方",
+  "audience": "模型架构、推理服务与硬件团队",
   "targets": [
     "pptx"
-  ]
+  ],
+  "editionTitle": "分组查询注意力能省多少缓存？"
 }

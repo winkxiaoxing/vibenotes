@@ -29,12 +29,29 @@ Thumbs.db
 /test-results/
 /playwright-report/
 
-# Formal machine-private workspace and credentials
-/data/
-**/auth-token
-**/server.lock
-**/bindings/
 
-# Synthetic verification evidence is intentionally deliverable
-!qa/logs/*.log
-!qa/logs-before-final/*.log
+# Runtime state, local reviews, credentials and machine-generated bundles
+/data/
+/qa/
+/backups/
+/library-previews/
+/web/editor.bundle.js
+/web/vendor/
+/docs/research/upstream/
+/templates/_assets/latency.json
+**/auth-token*
+**/server.lock*
+**/bindings/
+**/.npmrc
+*.p12
+*.pfx
+*.jks
+*.kdbx
+*.sqlite*
+*.vnote
+*.bak
+*.tgz
+*.tar
+*.tar.xz
+*.tar.gz
+*.zip

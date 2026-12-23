@@ -10,8 +10,8 @@ export const thumbnailVersion = hash(
 
 // Gallery cards show the component at a useful scale. The pixels always come
 // from the actual PDF page or HTML screenshot; detail keeps the full artifact.
-export async function componentThumbnail(dir, format = "pdf") {
-  const browserContext = format === "pdf" ? await context() : null;
+export async function componentThumbnail(dir, format = "pdf", fullBleed = false, frame) {
+  const browserContext = format === "pdf"&&!fullBleed ? await context() : null;
   try {
     let bounds;
     if (browserContext) {
@@ -48,7 +48,7 @@ export async function componentThumbnail(dir, format = "pdf") {
         ? Math.min(metadata.height - 20, Math.ceil(bounds.bottom * scale) + 10)
         : metadata.height;
     if (right <= left || bottom <= top) return null;
-    const region = { left, top, width: right - left, height: bottom - top };
+    const region = frame || { left, top, width: right - left, height: bottom - top };
     // Remove only uniform outer whitespace. This makes a one-line semantic
     // example readable while retaining the literal pixels and complete ink.
     const { data, info } = await sharp(source)
@@ -73,7 +73,7 @@ export async function componentThumbnail(dir, format = "pdf") {
           maxY = Math.max(maxY, y);
         }
       }
-    if (maxX >= minX && maxY >= minY) {
+    if (!frame && maxX >= minX && maxY >= minY) {
       const x = Math.max(0, minX - 12),
         y = Math.max(0, minY - 12);
       region.left += x;

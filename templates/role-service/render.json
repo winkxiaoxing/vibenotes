@@ -1,0 +1,20 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "RETRIEVAL",
+    "color.accent": "#24695F",
+    "color.text": "#123E3C",
+    "color.paper": "#FCFDFB",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#24695F",
+      "#AE452D"
+    ]
+  }
+}

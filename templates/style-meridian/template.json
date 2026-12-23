@@ -1,13 +1,13 @@
 {
   "id": "style-meridian",
-  "name": "远见",
+  "name": "技术评审 · 音频时长与延迟",
   "english": "Meridian",
   "type": "pptx",
-  "description": "深蓝叙事 · 技术成果与阶段汇报",
-  "version": "2.0.0",
+  "description": "对照采样率和声道数，拆解渲染量子、基础延迟、设备回环的证据边界。",
+  "version": "4.0.0",
   "category": "ppt",
   "builtin": true,
-  "exampleIsSynthetic": true,
+  "exampleIsSynthetic": false,
   "examplePages": 10,
   "capabilities": [
     "Cover",
@@ -31,5 +31,6 @@
   "audience": "评审与项目相关方",
   "targets": [
     "pptx"
-  ]
+  ],
+  "editionTitle": "128 帧，能说明延迟吗"
 }

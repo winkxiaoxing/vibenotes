@@ -1,0 +1,23 @@
+{
+  "id": "edition-folio",
+  "name": "晨笺 · 编辑手记",
+  "english": "Folio",
+  "type": "pdf",
+  "description": "记录改稿的来由、批注与明日交接。",
+  "version": "2.4.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 3,
+  "capabilities": [
+    "编辑手记",
+    "研读批注",
+    "逐日交接"
+  ],
+  "order": 31,
+  "audience": "编辑、写作者与负责交接的同事",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "纸上的第二稿"
+}

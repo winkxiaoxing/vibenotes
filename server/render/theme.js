@@ -10,12 +10,12 @@ export const mix = (a, b, weight = 0.14) =>
         .padStart(2, "0"),
     )
     .join("");
-export function appearanceCSS(c) {
+export function appearanceCSS(c, colors) {
   if (c.appearance !== "custom") return "";
   const bg = c.background || "#ffffff",
     ink = c.text || "#24354a",
     accent = c.accent || "#246d75";
-  return `:root{--bg:${bg}!important;--background:${bg}!important;--paper:${bg}!important;--panel:${mix(ink, bg, 0.025)}!important;--ink:${ink}!important;--text:${ink}!important;--accent:${accent}!important;--muted:${mix(ink, bg, 0.72)}!important;--rule:${mix(ink, bg, 0.18)}!important;--soft:${mix(accent, bg, 0.09)}!important}body{background:${bg}!important;color:${ink}!important}body :where(h1,h2,h3,h4,p,li,td,th,button,input,select,label){font-family:inherit!important}`;
+  return `:root{--bg:${bg}!important;--background:${bg}!important;--paper:${bg}!important;--panel:${mix(ink, bg, 0.025)}!important;--ink:${ink}!important;--text:${ink}!important;--accent:${accent}!important;--muted:${colors?.muted ?? mix(ink, bg, 0.72)}!important;--rule:${colors?.rule ?? mix(ink, bg, 0.18)}!important;--soft:${colors?.wash ?? mix(accent, bg, 0.09)}!important}body{background:${bg}!important;color:${ink}!important}body :where(h1,h2,h3,h4,p,li,td,th,button,input,select,label){font-family:inherit!important}`;
 }
 export function appearanceRuntime(theme) {
   window.VibeNotesTheme = theme;

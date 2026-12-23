@@ -75,12 +75,25 @@
 
   function animateHTML(button, run) {
     const frame = document.createElement("iframe");
-    frame.title = "组件动效";
+    const template = button.dataset.cover === "template";
+    frame.title = template ? "交互模板预览" : "组件动效";
     frame.setAttribute("sandbox", "allow-scripts");
     frame.setAttribute("tabindex", "-1");
     frame.setAttribute("aria-hidden", "true");
-    frame.src = `/api/components/${encodeURIComponent(button.dataset.key)}/preview?format=html&card=true`;
-    frame.style.transform = `scale(${button.clientWidth / 900})`;
+    const kind = template ? "templates" : "components";
+    const preview = libraryPreview(kind, button.dataset.key, "html");
+    const version = template ? preview?.preview : preview?.animation;
+    frame.src = `/api/${kind}/${encodeURIComponent(button.dataset.key)}/preview?format=html&card=true` +
+      (version ? "&v=" + version : "");
+    const width = template ? 1152 : 900;
+    if (template) {
+      frame.style.width = width + "px";
+      frame.style.height = "648px";
+      frame.onload = () => {
+        if (canPlay(button, run)) button.dataset.playing = "native";
+      };
+    }
+    frame.style.transform = `scale(${button.clientWidth / width})`;
     run.layer = frame;
     button.append(frame);
   }
@@ -153,7 +166,7 @@
     observer.observe(button);
     if (button.dataset.cover === "model")
       animateModel(button, run).catch(() => stop(button));
-    else if (button.dataset.cover === "native") {
+    else if (["native", "template"].includes(button.dataset.cover)) {
       if (event?.type === "pointerenter")
         run.delay = setTimeout(() => {
           if (canPlay(button, run)) animateHTML(button, run);

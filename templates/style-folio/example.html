@@ -1,43 +1,380 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>折页 · 可追溯的任务执行</title><style>
- :root{--bg:#fff8ec;--ink:#3d3026;--accent:#a64b31;--panel:#fffdf7;--muted:#765f4d;--rule:#e3d3c0;--soft:#f4e9d8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:30px 32px 28px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(30px,5vw,52px);line-height:1.17;letter-spacing:-.045em;max-width:850px;font-weight:750}h2{font-size:clamp(22px,3.4vw,31px);letter-spacing:-.03em;line-height:1.3;margin:8px 0 14px}h3{font-size:17px;margin:5px 0 10px}p{margin:9px 0;color:var(--ink)}small,.note,.m-source{color:var(--muted);font-size:12px}a{color:var(--accent)}.kicker{color:var(--accent);font-size:11px;font-weight:750;letter-spacing:2px;text-transform:uppercase}.hero{padding:24px 0 27px;border-top:4px solid var(--accent);border-bottom:1px solid var(--rule);margin-bottom:20px}.hero h1{margin:17px 0 12px}.hero p{max-width:780px;font-size:16px;color:var(--muted)}.hero small{display:inline-block;border:1px solid var(--rule);border-radius:3px;padding:4px 8px;margin-top:10px}section[data-vn-page]{padding:18px 0 24px;margin:0 0 24px;border-bottom:1px solid var(--rule)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:15px}.panel{background:var(--panel);border:1px solid var(--rule);padding:18px;border-radius:8px;min-width:0;overflow-wrap:anywhere}.panel.wide{grid-column:1/-1}.metric{display:flex;flex-direction:column;gap:5px;padding:17px;border-top:2px solid var(--accent);background:var(--panel);border-radius:4px}.metric strong{font-size:clamp(26px,4vw,39px);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-1.4px;color:var(--accent)}.metric span{font-size:12px;font-weight:650}.m-metrics,.m-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px;margin:12px 0}.m-metrics>div,.m-timeline>div{padding:14px;background:var(--soft);border-top:2px solid var(--accent);display:flex;flex-direction:column;gap:7px}.m-metrics strong{font-size:29px;color:var(--accent);line-height:1.1}.m-metrics span{font-size:12px;font-weight:650}.m-timeline b{font-size:25px;color:var(--accent)}.m-timeline strong{font-size:15px}.m-timeline p{font-size:12px}.m-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.m-compare section{padding:13px;background:var(--soft);border-top:2px solid var(--accent)}.m-compare section>div{display:grid;grid-template-columns:58px 1fr;gap:8px;font-size:12px;padding:8px 0;border-top:1px solid var(--rule)}.m-chart{margin:12px 0}.m-chart figcaption{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px;color:var(--ink)}.m-chart svg,.m-diagram svg,.m-illustration svg{display:block;width:100%;height:auto;max-height:330px}.m-legend{display:flex;justify-content:flex-end;gap:14px;padding:7px 0 0;font-size:11px;font-weight:650}.m-legend span{display:flex;align-items:center;gap:5px}.m-legend i{display:inline-block;width:14px;height:4px;border-radius:2px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{color:var(--muted);font-size:11px}.m-source{border-top:1px solid var(--rule);padding-top:6px}.m-formula{text-align:center;overflow:auto;padding:14px 6px;border-block:1px solid var(--rule);font-size:19px}.m-code{overflow:auto;background:var(--soft);color:var(--ink);padding:12px;border-radius:5px}.m-code small{display:block;color:var(--accent);letter-spacing:1px;margin-bottom:6px}.m-error{border:1px solid #b45c3a;color:#b45c3a;padding:12px}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45;margin:13px 0}th,td{padding:10px 9px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-weight:700;color:var(--accent);background:var(--soft)}td:first-child{font-weight:600}blockquote{margin:13px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft)}input,select,button{font:inherit;color:var(--ink);accent-color:var(--accent)}select,button{padding:7px 11px;background:var(--panel);border:1px solid var(--rule);border-radius:4px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:650}label{display:block;font-weight:600;font-size:13px;margin-bottom:8px}input[type=range]{width:100%}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.controls label{margin:0}.controls select{min-width:105px}.viz{width:100%;max-height:330px;display:block;background:var(--panel);border:1px solid var(--rule);border-radius:5px}.state{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.state span{padding:10px 13px;flex:1;min-width:74px;text-align:center;border:1px solid var(--rule);border-radius:4px;font-size:12px;font-weight:650}.state .on{color:var(--accent);background:var(--soft);border:2px solid var(--accent)}details{border-top:1px solid var(--rule);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--accent)}.chapter{font:12px/1.4 system-ui;letter-spacing:2px;color:var(--accent);font-weight:650}.toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 20px}.toc a{font-size:12px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);padding:5px 9px;background:var(--panel);border-radius:3px}.toc a:hover{color:var(--accent)}.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:18px}.foot{border-top:1px solid var(--rule);padding-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted)}
- .hero h1,h2{font-family:Georgia,"Noto Serif CJK SC",serif}.panel{border-radius:0}.hero{border-top:5px double var(--accent)}.chapter{letter-spacing:3px}
- @media(max-width:620px){main{padding:17px 16px}.split{grid-template-columns:1fr}.panel{padding:13px}.hero h1{font-size:30px}.foot{display:block}.m-chart svg{max-height:none}} 
-.study-reading{margin:14px 0 18px;padding:10px 14px;border-inline-start:2px solid var(--accent);color:var(--muted);line-height:1.65;font-size:13px}
-</style><style data-vn-production="1.2">body{font-family:'Noto Serif CJK SC',serif}main{max-width:1050px}.hero{border-top:1px solid var(--accent);padding-top:36px}.hero h1{font-family:'Noto Serif CJK SC',serif;font-weight:700;line-height:1.32;letter-spacing:-.035em}.kicker,.chapter,.toc,.controls,button,input,table,figcaption,.note,.metric{font-family:'Noto Sans CJK SC',sans-serif}.panel{border-radius:0;background:#fffef9}.chapter{padding-top:14px;border-top:1px solid var(--accent);display:inline-block}.toc{gap:9px}.toc a{background:transparent;border-width:0 0 1px;padding:6px 0;margin-right:14px}.m-formula{font-size:23px;padding:22px 8px}h2{font-family:'Noto Serif CJK SC',serif;font-weight:700}p{max-width:75ch}
-.production-chart{font-family:'Noto Sans CJK SC',sans-serif}.mermaid{margin:10px 0;background:transparent!important;white-space:normal!important}.mermaid svg{width:100%;height:auto;max-height:360px}.katex-display{overflow-x:auto;overflow-y:hidden}.panel:has(.production-chart){position:relative}button,input,select{min-height:34px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}@media(max-width:600px){main{padding:18px}.hero h1{font-size:32px}.m-compare{grid-template-columns:1fr}.production-chart{height:240px!important}}.panel img,figure img{max-width:100%;height:auto;object-fit:contain}main{max-width:1060px;padding-top:24px}.hero{padding-top:18px;padding-bottom:18px;margin-bottom:16px}.hero h1{font-size:clamp(28px,4.1vw,40px);line-height:1.22;margin:12px 0 9px;letter-spacing:-.035em}.hero p{font-size:14px;line-height:1.6}.hero small{font-size:10px;padding:3px 6px;margin-top:7px}h2{font-size:clamp(21px,3vw,27px);margin:7px 0 11px}h3{font-size:16px}.toc{margin:7px 0 15px;gap:5px}.toc a{font-size:11px;padding:4px 7px}section[data-vn-page]{padding:14px 0 18px;margin-bottom:18px}.foot{padding-top:10px}.m-metrics>div,.m-timeline>div{padding:11px;gap:5px}.m-metrics strong{font-size:26px}.m-timeline b{font-size:23px}.chapter{font-size:11px}
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纸的折光 · VibeNotes</title>
+<style data-publication="paper">
 
-/* Compact document figures retain room for the method, data and reading notes. */
-body{font-size:14px;line-height:1.6}.panel{padding:14px}.metric{padding:13px;gap:4px}.metric strong{font-size:32px;line-height:1.15}.grid,.split{gap:12px}.m-chart{margin:8px 0}.m-chart figcaption{font-size:12px;line-height:1.4;gap:8px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{font-size:11px}.m-source{margin-top:7px;padding-top:5px;line-height:1.5}.production-chart{height:220px!important}.m-chart svg,.m-diagram svg,.m-illustration svg,.mermaid svg{max-height:250px}.viz{max-height:260px}.m-formula{font-size:20px;padding:14px 8px}.panel label{margin:10px 0;font-size:13px}.controls{gap:8px;margin:9px 0}.state{margin:11px 0}.state span{padding:8px 10px}th,td{padding-top:8px;padding-bottom:8px}details{padding:9px 0}.vn-motion-study{padding-top:16px!important;margin-top:20px!important}.vn-motion-study figcaption{margin-bottom:10px!important}.vn-motion-study .vn-motion svg{max-height:330px}.vn-motion-study .vn-motion-controls{margin:10px 0}.vn-motion-study .vn-motion-note{font-size:11px;line-height:1.5}.study-reading{margin:10px 0 14px;padding:8px 11px;line-height:1.6}
-@media(max-width:620px){.production-chart{height:220px!important}.viz{max-height:240px}.vn-motion-study .vn-motion svg{max-height:300px}}
-</style></head><body><main><header class="hero"><div class="kicker">FOLIO / EDITORIAL SERIES</div><h1>折页 · 可追溯的任务执行</h1><p>以出版式叙事串联系统结构、交互证据、模型说明和技术附录。</p><small>DESIGN SAMPLE / 合成示例 · 非真实研发数据</small></header><nav class="toc" data-vn-page-nav=""><a href="#overview">01 导读与系统边界</a><a href="#analysis">02 系统架构与时序</a><a href="#explore">03 数据证据</a><a href="#model">04 可交互说明</a><a href="#methods">05 附录与复现</a></nav><section id="overview" data-vn-page="overview" data-vn-title="导读与系统边界"><div class="chapter">CHAPTER / 01</div><h2>导读与系统边界</h2>
-<p class="study-reading">可以沿一次失败任务读完本篇。先弄清谁有权执行，再到时序图找回执，最后核对留在文档里的证据。</p>
-<div class="split"><div><p style="font-size:20px;line-height:1.55">本例保留执行、回执和复核三种记录。遇到失败时，先定位最后一条有效回执，再核对它关联的任务与版本。</p><blockquote>不要把可运行的演示当作已经验证的真实系统。</blockquote></div><div class="panel"><figure class="m-illustration"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22260%22%20viewBox%3D%220%200%20800%20260%22%3E%3Crect%20width%3D%22800%22%20height%3D%22260%22%20rx%3D%228%22%20fill%3D%22%23f5f8fb%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2235%22%20font-family%3D%22sans-serif%22%20font-size%3D%2213%22%20letter-spacing%3D%222%22%20fill%3D%22%2352667c%22%3EAGENTSYSTEM%20%2F%20CONCEPT%3C%2Ftext%3E%3Cg%20font-family%3D%22sans-serif%22%20font-size%3D%2218%22%20fill%3D%22%23253c55%22%20text-anchor%3D%22middle%22%3E%3Crect%20x%3D%2232%22%20y%3D%2285%22%20width%3D%22200%22%20height%3D%2288%22%20rx%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%239bb1ca%22%2F%3E%3Ctext%20x%3D%22132%22%20y%3D%22137%22%3EInput%3C%2Ftext%3E%3Crect%20x%3D%22300%22%20y%3D%2285%22%20width%3D%22200%22%20height%3D%2288%22%20rx%3D%226%22%20fill%3D%22%23e6eef8%22%20stroke%3D%22%237897bb%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22137%22%3EAgent%20Core%3C%2Ftext%3E%3Crect%20x%3D%22568%22%20y%3D%2285%22%20width%3D%22200%22%20height%3D%2288%22%20rx%3D%226%22%20fill%3D%22%23fff%22%20stroke%3D%22%239bb1ca%22%2F%3E%3Ctext%20x%3D%22668%22%20y%3D%22137%22%3EExecution%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%237897bb%22%20stroke-width%3D%222%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M232%20129H300m-8%20-6%208%206%20-8%206M500%20129H568m-8%20-6%208%206%20-8%206%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%2232%22%20y%3D%22231%22%20font-family%3D%22sans-serif%22%20font-size%3D%2212%22%20fill%3D%22%2362758b%22%3EIllustrative%20architecture%20-%20not%20verified%20implementation%3C%2Ftext%3E%3C%2Fsvg%3E" alt="任务执行技术示意"><figcaption>任务执行技术示意</figcaption></figure></div></div></section><section id="analysis" data-vn-page="analysis" data-vn-title="系统架构与时序"><div class="chapter">CHAPTER / 02</div><h2>系统架构与时序</h2>
-<p class="study-reading">顺着工具调用的箭头往下读。回执进了持久层，后续审阅才能拿同一个任务号找回当时的结果。</p>
-<div class="panel"><figure class="m-diagram"><div><pre class="mermaid">flowchart LR
- A[多模态感知]
- B[任务上下文]
- C[Agent Core]
- D[工具调度]
- E[安全检查]
- F[结果回传]
- A --&gt; C
- B --&gt; C
- C --&gt; D
- C --&gt; E
- D --&gt; F
- E --&gt; F</pre></div><figcaption>技术图示 · Mermaid 源码</figcaption></figure><figure class="m-diagram"><div><pre class="mermaid">sequenceDiagram
- participant U as 用户
- participant A as Agent
- participant T as 工具
- U-&gt;&gt;A: 输入任务
- A-&gt;&gt;T: 请求执行
- T--&gt;&gt;A: 返回结果
- A--&gt;&gt;U: 回执</pre></div><figcaption>技术图示 · Mermaid 源码</figcaption></figure></div></section><section id="explore" data-vn-page="explore" data-vn-title="数据证据"><div class="chapter">CHAPTER / 03</div><h2>数据证据</h2>
-<p class="study-reading">先选同一档负载比较两条线，再读表中具体记录。线条提示哪里值得细查，表格给出要找的任务范围。</p>
-<div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>负载与响应延迟</strong><span>单位 ms</span></figcaption><div aria-label="负载与响应延迟" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-1"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"line","title":"负载与响应延迟","unit":"ms","source":"合成示例 · 非实测","labels":["10","20","30","40","50"],"series":[{"name":"基线","values":[180,240,320,390,480]},{"name":"改进","values":[120,165,210,260,310]}]}</span><div class="m-source">合成示例 · 非真实研发数据</div></figure><table class="m-table"><thead><tr><th>判断</th><th>证据</th><th>状态</th></tr></thead><tbody><tr><td>取消隔离</td><td>待提供日志</td><td>待验证</td></tr><tr><td>稳定性</td><td>待采集样本</td><td>待验证</td></tr></tbody></table></div></section><section id="model" data-vn-page="model" data-vn-title="可交互说明"><div class="chapter">CHAPTER / 04</div><h2>可交互说明</h2><div class="panel"><h3>任务事件与运行回放</h3><div class="state" id="states"><span>接收</span><span>感知</span><span>规划</span><span>执行</span><span>反馈</span><span>验证</span></div><label>回放时间 <output id="eventtime">0.0 s</output><input type="range" id="replay" min="0" max="5" step="1" value="0"></label><div class="controls"><button id="playEvent" class="primary">播放</button><button id="pauseEvent">暂停</button><button id="resetEvent">重置</button></div><div class="grid"><div class="metric"><span>当前阶段</span><strong style="font-size:26px" id="eventname">—</strong><small id="eventdetail">—</small></div><div class="metric"><span>累计时间</span><strong id="eventduration">—</strong><small>合成事件时间</small></div></div><p class="note">播放合成事件序列，用于说明系统状态与时间轴，不代表真实运行日志。</p></div><div class="panel" style="margin-top:14px"><div class="m-formula"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><msubsup><mi>ω</mi><mi>n</mi><mn>2</mn></msubsup><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>ζ</mi><msub><mi>ω</mi><mi>n</mi></msub><mi>s</mi><mo>+</mo><msubsup><mi>ω</mi><mi>n</mi><mn>2</mn></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">G(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">G</span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4241em;vertical-align:-0.933em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0738em;">ζ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">ω</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.933em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></span></div><p>此式表示理想二阶系统：ζ 控制阻尼，ωₙ 设定响应时间尺度。上方时间轴独立回放合成任务事件，不能用该传递函数推断软件执行机制或实际延迟。</p></div>
-<figure class="vn-motion-study" data-motion-component="motion-handflow"><figcaption><h3>一次文档复核的步骤</h3><p>可逐步回看定位证据、复核数据、标注修改和提交反馈的顺序。实际复核要求由项目规范定义。</p></figcaption><div id="study-handflow"></div></figure>
-</section><section id="methods" data-vn-page="methods" data-vn-title="附录与复现"><div class="chapter">CHAPTER / 05</div><h2>附录与复现</h2>
-<p class="study-reading">复核时先保存版本和任务号，从原始时间重新算一次差值。记录附在具体结论旁边，让下一位审阅人接得上。</p>
-<div class="panel"><h3>阅读与复核</h3><details open><summary>数据定义</summary><p>全部数值为合成示例。真实测试须保留版本、环境、原始数据和任务标识。</p></details><details><summary>方法与计算</summary><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub></mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub></mfrac><mo>×</mo><mn>100</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">R=\frac{T_{old}-T_{new}}{T_{old}}\times100\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">100%</span></span></span></span></span></span><p>采用配对样本，不能把不同环境的数据直接比较。</p></details><details><summary>支持能力与限制</summary><p>本作品使用真实浏览器交互、本地 ECharts、KaTeX 与 Mermaid，支持离线章节阅读。合成数据只用于设计演示，实际结论须有来源与验证证据。</p></details></div></section><footer class="foot"><span>VIBENOTES / FOLIO / EDITORIAL SERIES</span><span>设计参考 · 离线运行 · 05 章节</span></footer></main><script>(()=>{let s=document.getElementById('replay');if(!s)return;let timer=null,events=[['接收',0,'输入记录'],['感知',.12,'事件标准化'],['规划',.35,'策略检查'],['执行',.82,'工具回执'],['反馈',1.21,'状态回传'],['验证',1.48,'结果核对']];function draw(){let i=+s.value,e=events[i];[...document.querySelectorAll('#states span')].forEach((x,j)=>x.classList.toggle('on',i===j));document.getElementById('eventname').textContent=e[0];document.getElementById('eventtime').textContent=e[1].toFixed(2)+' s';document.getElementById('eventduration').textContent=e[1].toFixed(2)+' s';document.getElementById('eventdetail').textContent=e[2]}function stop(){clearInterval(timer);timer=null}document.getElementById('playEvent').onclick=()=>{stop();if(+s.value===5)s.value=0;draw();timer=setInterval(()=>{if(+s.value>=5){stop();return}s.value=+s.value+1;draw()},700)};document.getElementById('pauseEvent').onclick=stop;document.getElementById('resetEvent').onclick=()=>{stop();s.value=0;draw()};s.oninput=()=>{stop();draw()};draw()})();</script><script src="vibenotes:echarts"></script><script src="vibenotes:mermaid"></script><script src="vibenotes:katex"></script><script>(()=>{const data=[{"id":"vn-chart-1","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["10","20","30","40","50"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"value","name":"ms","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"name":"基线","type":"line","data":[180,240,320,390,480],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}},{"name":"改进","type":"line","data":[120,165,210,260,310],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}}]}}];const previous=Promise.resolve(window.__VIBENOTES_READY__);window.__VIBENOTES_READY__=previous.then(async()=>{const charts=[];for(const item of data){const element=document.getElementById(item.id),chart=echarts.init(element,null,{renderer:'svg'});chart.setOption({...item.option,animation:false,tooltip:{trigger:'item'}});charts.push(chart);const observer=new ResizeObserver(()=>{if(element.clientWidth>0)chart.resize()});observer.observe(element)}window.addEventListener('resize',()=>charts.forEach(chart=>chart.resize()));mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',themeVariables:{primaryColor:'#edf4f1',primaryTextColor:'#213d36',primaryBorderColor:'#498479',lineColor:'#498479',actorBkg:'#edf4f1',actorTextColor:'#213d36',signalTextColor:'#213d36',fontSize:'18px'},flowchart:{htmlLabels:false}});await mermaid.run();})})();</script><script src="vibenotes:motion"></script>
-<script>window.__VIBENOTES_READY__=Promise.resolve(window.__VIBENOTES_READY__).then(()=>{VibeNotesMotion.mount("#study-handflow","handflow",{"labels":["定位证据","复核数据","标注修改","提交反馈"],"theme":"document","autoplay":false});});</script>
+html{scroll-behavior:smooth}
+body:has(.stage){margin:0}
+body main.vn-raw-flow:has(.stage){max-width:none;padding:0;column-count:1}
+body .stage,body .spread{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;
+  width:100%;aspect-ratio:16 / 9;min-height:520px;margin:0;padding:2.75vw 4.5vw 2.25vw;gap:1.6vw;
+  color:var(--ink-on);background:var(--ground);box-sizing:border-box;
+  font:450 clamp(14px,1.42vw,24px)/1.67 "Noto Sans CJK SC",sans-serif;
+  font-variant-numeric:tabular-nums;--hair:color-mix(in srgb,currentColor 34%,transparent)}
+body :is(.stage,.spread) *{box-sizing:border-box}
+body :is(.stage,.spread) :is(p,figure,h1,h2,h3,figcaption,blockquote){margin:0;max-width:none;color:inherit;border:0;padding:0}
+body :is(.stage,.spread) :is(h1,h2,h3){letter-spacing:-.048em;line-height:1.13;text-wrap:balance}
+body :is(.stage,.spread) :is(h1,h2){font-family:inherit;font-size:4.1vw;font-weight:800}
+body :is(.stage,.spread) h3{font-size:1.65vw;font-weight:700;line-height:1.32}
+body :is(.stage,.spread) p{text-wrap:pretty}
+body :is(.stage,.spread) canvas{width:100%;height:100%;display:block;min-width:0;object-fit:contain}
+body :is(.stage,.spread) :is(img,svg){display:block;max-width:100%}
+body :is(.stage,.spread) :is(button,a,input){cursor:pointer;touch-action:manipulation}
+body :is(.stage,.spread) :is(button,a){display:inline-flex;align-items:center;justify-content:center;
+  font:600 clamp(12px,1.16vw,23px)/1.5 "Noto Sans CJK SC",sans-serif;letter-spacing:0;white-space:nowrap;border:1px solid currentColor;
+  background:transparent;color:inherit;border-radius:0;padding:.53em 1.1em;text-decoration:none;min-height:34px;transition:background-color .2s,color .2s}
+body :is(.stage,.spread) :is(button:hover,button[aria-pressed=true]:not([data-play]),a:hover){color:var(--ground);background:var(--ink-on);border-color:var(--ink-on)}
+body :is(.stage,.spread) :focus-visible{outline:.2rem solid currentColor;outline-offset:4px}
+body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{display:flex;align-items:center;gap:2.18vw;min-width:0;
+  font:600 clamp(11px,1.03vw,23px)/1.45 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.065em;position:relative;z-index:3}
+body :is(.stage,.spread) .folio-top{border-bottom:1px solid var(--hair);padding-bottom:.83vw}
+body :is(.stage,.spread) .folio-top b{font:800 1.7em/1.1 "DejaVu Sans","Noto Sans CJK SC",sans-serif;letter-spacing:-.065em}
+body :is(.stage,.spread) .folio-end{border-top:1px solid var(--hair);padding-top:.91vw;justify-content:space-between}
+body :is(.stage,.spread) .folio-top button,body :is(.stage,.spread) .folio-end a{font-size:inherit;letter-spacing:.02em;border:0;padding:3px 0;min-height:28px;margin-left:auto}
+body :is(.stage,.spread) .folio-top button:hover,body :is(.stage,.spread) .folio-end a:hover{color:inherit;background:none;text-decoration:underline;text-underline-offset:.35em}
+body .stage button[data-play]:before{content:"▶";font-size:.8em;margin-right:.7em}
+body .stage button[data-play][aria-pressed=true]:before{content:"Ⅱ"}
+body :is(.stage,.spread) .micro{font:600 1.02vw/1.4 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.08em}
+body :is(.stage,.spread) .slider{display:grid;grid-template-columns:1fr auto;gap:.36em 1em;align-items:center;font-weight:600;font-size:clamp(13px,1.2vw,22px)}
+body :is(.stage,.spread) .slider output{font:700 1.15em/1 "Liberation Mono","Noto Sans CJK SC",monospace;font-variant-numeric:tabular-nums}
+body :is(.stage,.spread) input[type=range]{accent-color:var(--hot,currentColor);width:100%;min-width:0;margin:0;grid-column:1/-1;height:1.4em;padding:0}
+body :is(.stage,.spread) .columns{display:grid;min-height:0;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center}
+body :is(.stage,.spread) .columns>*{min-width:0;min-height:0}
+body :is(.stage,.spread) .copy{display:grid;align-content:center;gap:1.6vw}
+body :is(.stage,.spread) .switches{display:flex;gap:.64em;align-items:center;flex-wrap:wrap}
+body :is(.stage,.spread) .key{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);padding-top:1.4vw;gap:1em}
+body :is(.stage,.spread) .key strong{font-size:2.2em;line-height:1.14}
+body .spread{--ground:#f8f6f1;--ink-on:#1a252d}
+body .spread figcaption{font-size:.8em;line-height:1.55;margin-top:.7em}
+@media(max-width:880px){
+ body .stage,body .spread{aspect-ratio:auto;display:flex;flex-direction:column;gap:24px;padding:24px clamp(20px,5vw,42px);min-height:0;font-size:16px}
+ body :is(.stage,.spread) .columns{display:flex;flex-direction:column;align-items:stretch;gap:26px}
+ body :is(.stage,.spread) .copy{gap:18px}
+ body :is(.stage,.spread) :is(h1,h2){font-size:clamp(32px,7vw,55px)}
+ body :is(.stage,.spread) h3{font-size:20px}
+ body :is(.stage,.spread) .micro{font-size:12px}
+ body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{gap:12px;letter-spacing:0;font-size:11px}
+ body :is(.stage,.spread) .folio-top{padding-bottom:12px}body :is(.stage,.spread) .folio-end{padding-top:12px}
+ body :is(.stage,.spread) .folio-top b{font-size:16px}
+ body :is(.stage,.spread) .key{padding-top:15px}
+ body :is(.stage,.spread) .switches button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body :is(.stage,.spread) *{transition:none!important;animation:none!important}}
+@media print{body .stage,body .spread{break-inside:avoid}body :is(.stage,.spread) .folio-top button{display:none}}
+
+
+body .stage.atelier{--ground:#efdfc5;--ink-on:#37261c;--hot:#ac3918;background:radial-gradient(ellipse at 68% 39%,#fffcf2 0,#fff8e874 33%,transparent 68%),var(--ground)}
+body .atelier .columns{grid-template-columns:28% 1fr;gap:2vw}
+body .atelier .copy{position:relative;z-index:1;gap:1.55vw}
+.paperWord{font:italic 13vw/.72 "Liberation Serif",serif;letter-spacing:-.08em;margin-left:-.04em}
+.paperWord i{color:var(--hot)}
+body .atelier h1{font:600 3.4vw/1.17 "Noto Serif CJK SC",serif;letter-spacing:.12em}
+.atelier .sculpture{position:relative;height:100%;width:100%;align-self:stretch;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.atelier .sculpture canvas{cursor:ew-resize;touch-action:pan-y;min-height:0}
+.atelier .sculpture figcaption{display:flex;justify-content:space-between;font-size:.86em}
+body .spread.leaves{--ground:#28211d;--ink-on:#f6eddb}
+.leafAlbum{display:grid;grid-template-columns:32% 27% 1fr;grid-template-rows:1fr 1fr;gap:1.9vw 3.3vw;min-height:0}
+.leafAlbum figure{position:relative;min-width:0;min-height:0}
+body .leaves .volume{grid-row:1/3;margin:0 0 3vw}
+.leafAlbum .artistNote{grid-row:1/3;display:grid;gap:2vw;align-content:center;justify-items:start}
+body .leaves h2{font:500 5.4vw/1.12 "Noto Serif CJK SC",serif;letter-spacing:.025em}
+body .leaves .thread{margin-right:5.5vw}
+body .leaves .tide{margin-left:3.5vw}
+body .leaves figure img{width:100%;height:100%;object-fit:cover}
+body .leaves button{position:absolute;left:0;bottom:0;border:0;background:#28211d;color:#f6eddb}
+body .leaves button:hover,body .leaves button[aria-pressed=true]{background:#f6eddb;color:#28211d}
+body .leaves .artistNote a{border-width:0 0 1px 0;padding-left:0;padding-right:0}
+@media(max-width:880px){
+ body .atelier .copy{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+ .paperWord{font-size:22vw;grid-row:1/3;align-self:center}
+ body .atelier h1{font-size:6vw}body .atelier p{font-size:14px}body .atelier br{display:none}
+ .atelier .sculpture{height:66vw}.atelier .sculpture figcaption{font-size:13px}
+ .leafAlbum{grid-template-columns:1fr 1fr;grid-template-rows:auto 40vw;gap:16px}
+ body .leaves .volume,.leafAlbum .artistNote{grid-row:1}body .leaves :is(.thread,.tide,.volume){margin:0}
+ .leafAlbum .volume img{position:absolute}
+ .leafAlbum .artistNote{gap:14px}.artistNote p{font-size:14px}
+ body .leaves h2{font-size:9vw}body .leaves a{font-size:12px;white-space:normal}
+}
+
+</style>
+</head><body>
+<main>
+<header class="stage atelier" id="opening" data-edition-cover data-vn-page="pleats" data-vn-title="折面习作">
+  <div class="folio-top"><b>VibeNotes</b><span>PAPER STUDIES　/　07</span><button type="button" data-play aria-pressed="true">暂停动态</button></div>
+  <div class="columns">
+    <div class="copy">
+      <div class="paperWord" lang="fr">Pli<i>.</i></div>
+      <h1>纸的折光</h1>
+      <p>纸面没有变色。变的是每道折痕<br>向着光的那一边。</p>
+      <label class="slider" for="folds"><span>折数</span><output id="foldsValue" for="folds">38</output><input type="range" id="folds" min="12" max="64" step="1" value="38"></label>
+      <label class="slider" for="sun"><span>侧光方向</span><output id="sunValue" for="sun">-32°</output><input type="range" id="sun" min="-80" max="80" step="1" value="-32"></label>
+    </div>
+    <figure class="sculpture">
+      <canvas id="pleats" aria-label="由三角折面构成的扇形纸雕。左右拖动照亮不同折面，也可使用侧光滑块。"></canvas>
+      <figcaption><span id="paperPalette">01　/　书口</span><span>←　左右拖动移光　→</span></figcaption>
+    </figure>
+  </div>
+  <div class="folio-end"><span>纸、棉线与光　　/　实时生成</span><a href="#detail">在静物里选一束光 ↓</a></div>
+  </header>
+  <section class="spread leaves" id="detail" data-edition-body data-vn-page="plates" data-vn-title="三幅静物">
+   <div class="folio-top"><b>Papier</b><span>三幅数字静物　/　I — III</span></div>
+   <div class="leafAlbum">
+     <figure class="volume"><img src="assets/edition-vellum.webp" alt="金色侧光下，打开的内页叠成弧形"><button type="button" value="0" data-preset>01　书口</button></figure>
+     <div class="artistNote"><h2>纸上<br>取光。</h2><p id="observation" aria-live="polite"></p><a href="#opening">用这束光看折面 ↑</a></div>
+     <figure class="thread"><img src="assets/edition-loom.webp" alt="桌面上，书脊外露出的红色棉线"><button type="button" value="1" data-preset>02　余线</button></figure>
+     <figure class="tide"><img src="assets/edition-tide.webp" alt="水面上的纸船与倒影"><button type="button" value="2" data-preset>03　远读</button></figure>
+   </div>
+   <div class="folio-end"><span>选择图版，改变上一页纸雕的色调、折数和光向。</span><a href="#opening">回到纸雕 ↑</a></div>
+  </section>
+</main>
+<script data-publication="paper">
+(function reader(study, data) {
+  const $ = (s) => document.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)];
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== String(v)) el.textContent = v;
+  };
+  const group = (selector, value) =>
+    $$(selector).forEach((el) =>
+      el.setAttribute("aria-pressed", String(el.value === String(value))),
+    );
+  const animations = [],
+    button = $(".stage [data-play]"),
+    preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !preference.matches,
+    visible = true,
+    clock = 0,
+    last = 0,
+    frame = 0;
+  const draw = () => animations.forEach((fn) => fn(clock));
+  function step(now) {
+    frame = 0;
+    if (!playing || document.hidden || !visible) return;
+    if (!last || now - last >= 32) {
+      clock += last ? Math.min((now - last) / 1000, 0.066) : 0;
+      last = now;
+      draw();
+    }
+    frame = requestAnimationFrame(step);
+  }
+  function sync() {
+    button.setAttribute("aria-pressed", String(playing));
+    button.textContent = playing ? "暂停动态" : "播放动态";
+    if (frame) cancelAnimationFrame(frame);
+    last = frame = 0;
+    if (playing && visible && !document.hidden)
+      frame = requestAnimationFrame(step);
+  }
+  function play(state) {
+    playing = state;
+    sync();
+    draw();
+  }
+  function animate(fn) {
+    animations.push(fn);
+    fn(clock);
+  }
+  function canvas(selector, w, h, fn, live = true) {
+    const el = $(selector),
+      ctx = el.getContext("2d");
+    function paint(t = clock) {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const scale = Math.min(
+        2,
+        Math.max(0.4, Math.ceil(el.clientWidth * ratio) / w),
+      );
+      const width = Math.round(w * scale),
+        height = Math.round(h * scale);
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
+      ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      fn(ctx, t, w, h);
+      ctx.restore();
+    }
+    new ResizeObserver(() => paint()).observe(el);
+    if (live) animate(paint);
+    else paint();
+    return () => paint();
+  }
+  button.addEventListener("click", () => play(!playing));
+  preference.addEventListener("change", () => play(!preference.matches));
+  document.addEventListener("visibilitychange", sync);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    sync();
+  }).observe($(".stage"));
+  study(
+    {
+      $,
+      $$,
+      group,
+      set,
+      canvas,
+      draw,
+      animate,
+      play,
+      playing: () => playing,
+      now: () => clock,
+    },
+    data,
+  );
+  document.fonts.ready.then(draw);
+  sync();
+})(function ({ $, $$, group, set, canvas, draw }, works) {
+    const sheet = $("#pleats"),
+      folds = $("#folds"),
+      sun = $("#sun");
+    let pigment = works[0],
+      drag,
+      mesh = [];
+    // Creases radiate from the stitched spine. Project and sort the
+    // folded sheet only when the fold count changes, then relight it.
+    function model() {
+      const count = +folds.value * 2,
+        points = [];
+      const point = (i, v) => {
+        const u = i / count,
+          theta = (u - 0.54) * 5.13 + 0.33 * v;
+        const radius =
+          58 + v * (229 + 21 * Math.cos(2 * theta) + 14 * Math.sin(theta * 3));
+        const height =
+          (i % 2 ? 1 : -1) * (4 + v * 21) * Math.sqrt(38 / +folds.value) +
+          65 * Math.sin(1.16 * theta) * (1 - v) +
+          52 * v * Math.cos(2.4 * theta);
+        const x = radius * Math.sin(theta),
+          y = -radius * Math.cos(theta);
+        return [
+          475 + x + height * 0.28,
+          305 + y * 0.77 - height * 0.51,
+          y * 0.51 + height * 0.77,
+        ];
+      };
+      for (let i = 0; i <= count; i++)
+        points.push([0, 0.35, 0.71, 1].map((v) => point(i, v)));
+      mesh = [];
+      function triangle(a, b, c, side) {
+        const [x, y, z] = b.map((v, i) => v - a[i]),
+          [s, t, u] = c.map((v, i) => v - a[i]);
+        const nx = y * u - z * t,
+          ny = z * s - x * u,
+          nz = x * t - y * s;
+        const length = Math.hypot(nx, ny, nz) * (nz > 0 ? 1 : -1);
+        const face = new Path2D();
+        face.moveTo(a[0], a[1]);
+        face.lineTo(b[0], b[1]);
+        face.lineTo(c[0], c[1]);
+        face.closePath();
+        mesh.push({
+          face,
+          side,
+          nx: nx / length,
+          ny: ny / length,
+          nz: nz / length,
+          z: (a[2] + b[2] + c[2]) / 3,
+        });
+      }
+      for (let i = 0; i < count; i++)
+        for (let j = 0; j < 3; j++) {
+          const [a, b, c, d] = [
+            points[i][j],
+            points[i + 1][j],
+            points[i + 1][j + 1],
+            points[i][j + 1],
+          ];
+          triangle(a, b, c, j);
+          triangle(c, d, a, j);
+        }
+      mesh.sort((a, b) => a.z - b.z);
+    }
+    function select(i) {
+      pigment = works[i];
+      folds.value = pigment.folds;
+      sun.value = pigment.light;
+      group("[data-preset]", i);
+      set("paperPalette", "0" + (i + 1) + "　/　" + pigment.name);
+      set("observation", pigment.caption);
+      $(".atelier").style.setProperty("--ground", pigment.paper);
+      $(".atelier").style.setProperty("--hot", pigment.seam);
+      update(true);
+    }
+    function update(rebuild = false) {
+      set("foldsValue", folds.value);
+      set("sunValue", sun.value + "°");
+      if (rebuild) model();
+      draw();
+    }
+    $$("[data-preset]").forEach((el) => (el.onclick = () => select(+el.value)));
+    folds.oninput = () => update(true);
+    sun.oninput = () => update();
+    sheet.onpointerdown = (e) => {
+      drag = { x: e.clientX, value: +sun.value };
+      sheet.setPointerCapture(e.pointerId);
+    };
+    sheet.onpointermove = (e) => {
+      if (drag) {
+        sun.value =
+          drag.value +
+          Math.round(((e.clientX - drag.x) * 200) / sheet.clientWidth);
+        update();
+      }
+    };
+    sheet.onlostpointercapture = () => (drag = null);
+    select(0);
+    canvas("#pleats", 920, 570, (c, t) => {
+      const a = ((+sun.value + Math.sin(t * 0.55) * 6) * Math.PI) / 180;
+      const lx = Math.sin(a),
+        ly = -0.49,
+        lz = 0.89 * Math.cos(a);
+      const { low, high, seam } = pigment;
+      c.save();
+      c.translate(448 - lx * 39, 446);
+      c.scale(1, 0.27);
+      const shadow = c.createRadialGradient(0, 0, 20, 0, 0, 374);
+      shadow.addColorStop(0, "#431b0d4e");
+      shadow.addColorStop(0.48, "#50260d27");
+      shadow.addColorStop(1, "#44200b00");
+      c.fillStyle = shadow;
+      c.fillRect(-380, -380, 760, 760);
+      c.restore();
+      c.strokeStyle = seam;
+      c.lineWidth = 2.8;
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.beginPath();
+      c.moveTo(470, 310);
+      c.bezierCurveTo(300, 436, 104, 391, 85, 497);
+      c.bezierCurveTo(67, 570, 248, 543, 196, 477);
+      c.bezierCurveTo(156, 427, 83, 520, 20, 475);
+      c.stroke();
+      for (const f of mesh) {
+        const incidence = f.nx * lx + f.ny * ly + f.nz * lz;
+        const value = Math.max(
+          0.03,
+          Math.min(1, 0.29 + incidence * 0.68 + f.side * 0.047),
+        );
+        const color =
+          "rgb(" +
+          low.map((v, i) => Math.round(v + (high[i] - v) * value)).join(",") +
+          ")";
+        c.fillStyle = c.strokeStyle = color;
+        c.lineWidth = 1.15;
+        c.fill(f.face);
+        c.stroke(f.face);
+      }
+      c.lineWidth = 3.4;
+      c.strokeStyle = seam;
+      c.beginPath();
+      c.moveTo(470, 310);
+      c.bezierCurveTo(450, 314, 453, 320, 459, 320);
+      c.bezierCurveTo(481, 332, 501, 281, 510, 275);
+      c.stroke();
+    });
+  },[{"name":"书口","folds":38,"light":-32,"low":[96,44,20],"high":[255,248,218],"seam":"#ac3918","paper":"#efdfc5","caption":"暖光擦过书口。把纸页扇开，每一道暗线都来自它前面的那一页。"},{"name":"余线","folds":24,"light":31,"low":[68,23,26],"high":[255,241,216],"seam":"#b71120","paper":"#ead7cb","caption":"红线从书脊延伸到桌面。把光移到右手，纸缝也跟着换了边。"},{"name":"远读","folds":55,"light":12,"low":[12,45,63],"high":[239,251,242],"seam":"#b94e2c","paper":"#cfdddb","caption":"船身保留硬朗的折痕，水面把它读成曲线。收窄纸褶，侧光在纸面上变成细碎的波纹。"}]);
+</script>
 </body></html>

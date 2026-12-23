@@ -1,0 +1,23 @@
+{
+  "id": "edition-portfolio",
+  "name": "纸的三种姿态 · 数字图录",
+  "english": "Paper Studies",
+  "type": "pdf",
+  "description": "按文件尺寸、媒介和作品编号著录三件数字静物，对照交互折面的光向与参数。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "系列编排",
+    "图版著录",
+    "作品签"
+  ],
+  "order": 37,
+  "audience": "艺术作者、作品集编辑与策展人",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "纸的三种姿态"
+}

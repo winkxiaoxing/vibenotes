@@ -1,0 +1,212 @@
+// Each project is an original design study. Section labels double as the
+// title seen in the editor's outline. The small initials are not branding.
+export const editions = [
+  {
+    id: "boundary",
+    name: "光影边界 · 钴蓝摄影志",
+    master: "BEAM",
+    section: "Field Notes",
+    subtitle: "PHOTOGRAPHY    /    LIGHT & SPACE",
+    audience: "摄影师、艺术院校和独立出版人",
+    description:
+      "黑白街景与钴蓝标线交错。四幅光影研究在窄幅、整幅、错位组三种裁切之间切换，用直方分布和规格表看清画面取舍。",
+    labels: ["斜光里的行人", "壁灯与窗格", "玻璃门厅的剪影", "白墙上的树影"],
+    open: ["edge", "BOUNDARY", "THE", "光与影的边界　　城市摄影札记", [1]],
+    close: [
+      "drift",
+      "AFTERGLOW",
+      "LIGHT STUDY",
+      "人已经走远，墙上还留着下午的光。",
+      [3],
+    ],
+    source:
+      "图中影调从随附的四张图版读取。输出尺寸为摄影志的版心方案，未包含出血。",
+    tags: ["摄影排版", "影调分布", "双联画", "图版尺寸表"],
+  },
+  {
+    id: "atlas",
+    name: "绛月图谱 · 红黑版画",
+    master: "ARCANA",
+    section: "ATLAS     /     PRINTS     /     NIGHT",
+    subtitle: "A NOCTURNAL FLORILEGIUM",
+    audience: "插画师、平面设计师和策展人",
+    description:
+      "红黑版画穿过高低错落的拱窗。以菌褶、鹤羽、花蕊和弯舟为索引，结合环图、图鉴表与多轴比较阅读画面。",
+    labels: ["红菌与褶片", "浪尖上的白鹤", "月下牡丹", "湖心一叶舟"],
+    open: ["arches", "PORTFOLIO", "Nocturne", "绛月图谱　版画四章", [1, 2, 3]],
+    close: [
+      "aside",
+      "MOONRISE",
+      "After dark",
+      "月色收拢水面的细线，红舟停在最后一页。",
+      [4, 2],
+    ],
+    source:
+      "图鉴中的影调和色彩均从本套图像读取。装帧和套印次序属于本册的制版提案。",
+    tags: ["拱窗裁剪", "自然图鉴", "图文索引", "雷达图"],
+  },
+  {
+    id: "form",
+    name: "秩序 · 瑞士网格",
+    master: "MODUL",
+    section: "ARCHITECTURE    /    2026",
+    subtitle: "EXHIBITION DESIGN     /     CONCRETE AND LIGHT",
+    audience: "建筑设计、展览策划和设计答辩",
+    description:
+      "朱红日期块、四分区封面和黑白建筑图。用十二栏栅格、动线、比较柱图和施工甘特表说明一场小型建筑展。",
+    labels: ["方格立面", "三角支撑", "旋转楼梯", "架空连廊"],
+    open: [
+      "module",
+      "FORM / 秩序",
+      "26",
+      "混凝土与公共空间　城市建筑摄影展陈提案",
+      [1],
+      [["策展命题", "当人走进建筑，规则的开间怎样改变行走的节奏？"]],
+    ],
+    close: [
+      "exit",
+      "走向街道",
+      "04",
+      "第四展厅的出口朝向连廊，让最后一幅照片和真实街景相接。",
+      [4],
+    ],
+    source:
+      "展厅、栏宽、工日和印件数量取自本次四个展区的排版与布展方案。项目为展陈设计练习。",
+    tags: ["建筑提案", "瑞士国际主义", "模数图", "甘特表"],
+  },
+  {
+    id: "revival",
+    name: "重印 · 粗粝拼贴",
+    master: "OFFSET",
+    section: "PRESS STUDIES",
+    subtitle: "INK    /    FIBRE    /    OVERPRINT",
+    audience: "独立杂志、版画课程和材料设计",
+    description:
+      "墨迹、撕纸与大字铺满画幅。图版旁放试印步骤和纸张清单，面积图、圆环与排期表记录从样张到装订的过程。",
+    labels: ["干刷弧面", "黑墨与红线", "瓦楞纸覆印", "朱色擦痕"],
+    open: [
+      "zine",
+      "REVIVALISM",
+      "STUDIO   /   01",
+      "重印实验　纸纤维如何留住墨迹",
+      [1, 2, 3],
+    ],
+    close: [
+      "imprint",
+      "PRESS ON",
+      "In print",
+      "合上书页以后，先摸一摸封面留下的凹痕。",
+      [4],
+    ],
+    source:
+      "图版为四种肌理的视觉研究。印刷遍数、纸张开数和工序为小册打样设计，不代表印厂实测。",
+    tags: ["实验印刷", "拼贴", "面积图", "工序表"],
+  },
+  {
+    id: "graphic",
+    name: "暗格 · 黑白分镜",
+    master: "INKFRAME",
+    section: "SEQUENTIAL ART",
+    subtitle: "MIDNIGHT IN THE GALLERY",
+    audience: "漫画作者、故事板设计和导演提案",
+    description:
+      "米白纸纹上压印黑框与暗红字。跟随画廊中的一封信，用连续分镜、镜头时长表、明暗曲线和节奏矩阵安排叙事。",
+    labels: [
+      "黑白地砖上的访客",
+      "拱廊里的脚步",
+      "白手套与信封",
+      "铁门后的回望",
+    ],
+    open: ["monogram", "NOIR", "STORYBOARD", "暗格　夜间画廊的四个镜头", [1]],
+    close: [
+      "colophon",
+      "FIN.",
+      "The last frame",
+      "她没有拆开信。铁门合上时，脚步声停了。",
+      [4],
+    ],
+    source:
+      "镜头时长与动作矩阵采用本故事板的剪辑设定。亮度从对应分镜原图取样。",
+    tags: ["分镜脚本", "漫画", "节奏矩阵", "剪辑时间带"],
+  },
+  {
+    id: "hush",
+    name: "暮色来信 · 留白影集",
+    master: "QUIET",
+    section: "STILL LETTERS",
+    subtitle: "A FILM IN FOUR STILLS",
+    audience: "电影摄影、人物影集和纪念册",
+    description:
+      "浅灰纸面、纵排宋体和酒红手写题签。用小幅照片、空白页、四段时间线、影调曲线与冲印表编排一封影像来信。",
+    labels: ["窗边的两个人", "海边的侧脸", "车窗前的依靠", "薄雾中的背影"],
+    open: [
+      "letter",
+      "暮色来信",
+      "Beside you",
+      "窗帘落下以前，光还停在你的肩头。",
+      [1],
+      [["黄昏四帧", "从房间到海边"]],
+    ],
+    close: [
+      "note",
+      "雾散以后",
+      "Until tomorrow",
+      "水面慢慢亮起来。下一封信，从这里写。",
+      [4],
+    ],
+    source:
+      "画面占比从随附图像计算。叙事时刻和相纸尺寸为影集设计方案，未使用个人摄影记录。",
+    tags: ["竖题", "摄影集", "时间轴", "影调曲线"],
+  },
+  {
+    id: "vow",
+    name: "玫瑰之约 · 古典花册",
+    master: "ROSEWOOD",
+    section: "EVA & JULIAN",
+    subtitle: "AN EVENING IN THE ROSE ROOM",
+    audience: "婚礼与典礼策划、场地提案和仪式手册",
+    description:
+      "梅紫蕾丝、古典花卉与浅粉纸张穿插。以仪式邀请为线索，衔接节目顺序、宾客席位、用花比例和印件清单。",
+    labels: ["玻璃瓶中的玫瑰", "花瓣局部", "烛台与请柬", "暗紫蕾丝"],
+    open: ["vows", "The Vow", "Book", "5 月 22 日　　玫瑰厅的黄昏婚礼", [1, 4]],
+    close: [
+      "seal",
+      "Good night",
+      "With love",
+      "临别时，请带走桌上的一枝玫瑰。",
+      [4, 3],
+    ],
+    source:
+      "本册是一场八桌晚宴的设计方案。座位、花枝、印件与时间均为提案用量，未记录实际来宾或订单。",
+    tags: ["仪式手册", "花卉", "席位表", "环形图"],
+  },
+  {
+    id: "stage",
+    name: "腾跃 · 舞台作品集",
+    master: "ENCORE",
+    section: "DANCE   /   PERFORMANCE",
+    subtitle: "MOVEMENT IN FOUR PHRASES",
+    audience: "舞蹈编导、演出制作和个人作品集",
+    description:
+      "剪影、纸张撕边与窄黑大字贯穿四个舞段。三联动作档案、拍数堆积图、灯光提示表和排练甘特图相互对应。",
+    labels: ["腾空的一跃", "手臂的连续动作", "足尖与缎带", "聚光灯下的群舞"],
+    open: [
+      "leap",
+      "IN",
+      "MOTION",
+      "腾跃　四段当代舞的排练手册",
+      [1],
+      [["四个舞段", "从独舞走向群舞"]],
+    ],
+    close: [
+      "blackout",
+      "THANK YOU!",
+      "Together",
+      "灯光渐暗，群舞在第八拍同时落地。",
+      [4],
+    ],
+    source:
+      "镜头和动作以本组舞台图版为依据，拍数、光强和排练计划是本作品的编舞设计值。",
+    tags: ["动作分解", "横向堆积图", "灯光曲线", "排练甘特图"],
+  },
+];

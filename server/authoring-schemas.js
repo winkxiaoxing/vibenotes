@@ -2,11 +2,19 @@
 // content. Avoid maintaining an independent list of variants or example IDs.
 import { z } from "zod";
 import { componentManifests } from "./render/expressions.js";
+import { compositionSchema } from "./render/composition.js";
 import { sceneSchema } from "./render/scenes.js";
 import { TemplateSpec } from "./core/contracts.js";
 import { AssetRef, AssetProvenance } from "./core/asset-graph.js";
-import { ThemeSpec, LayoutSpec, DesignTokens } from "./render/design.js";
-import { DocumentModel } from "./render/content.js";
+import {
+  ThemeSpec,
+  LayoutSpec,
+  DesignTokens,
+  DesignOverrides,
+} from "./render/design.js";
+import { Dataset, DatasetBinding } from "./render/datasets.js";
+import { blockHint as LayoutHint } from "./render/structure.js";
+import { DocumentModel, DocumentDeclaration } from "./render/content.js";
 import { VNoteManifest, VNoteDocument } from "./render/vnote.js";
 import { ValidationReport } from "./render/pipeline.js";
 
@@ -27,8 +35,8 @@ const ComponentManifest = z.strictObject({
     z.strictObject({
       id: name,
       name,
-      variant: name,
-      parameters: z.record(z.string(), z.number().finite()),
+      variant: name.optional(),
+      parameters: z.record(z.string(), z.number().finite()).optional(),
       duration: z.number().positive().optional(),
       fps: z.number().positive().optional(),
     }),
@@ -52,7 +60,7 @@ const variants = componentManifests.map((entry) => {
   const m = ComponentManifest.parse(entry);
   if (
     m.targets.some((t) => !Object.hasOwn(m.output, t)) ||
-    m.presets.some((p) => !m.variants.includes(p.variant))
+    m.presets.some((p) => m.kind==="motion" ? !m.variants.includes(p.variant)||!p.parameters : p.variant!==undefined)
   ) {
     throw Error("Inconsistent component contract " + m.id);
   }
@@ -65,7 +73,12 @@ const variants = componentManifests.map((entry) => {
 });
 const typed = {
   DocumentModel,
+  DocumentDeclaration,
+  Dataset,
+  DatasetBinding,
+  LayoutHint,
   DesignTokens,
+  DesignOverrides,
   ThemeSpec,
   LayoutSpec,
   TemplateSpec,
@@ -83,4 +96,5 @@ export const schemas = Object.freeze({
   ),
   ComponentInstance: { $schema: draft, oneOf: variants },
   InteractiveScene: { $schema: draft, ...sceneSchema },
+  GraphicComposition: {$schema:draft,...compositionSchema},
 });

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{{digest}}'; base-uri 'none'; form-action 'none'">
+<title>按页查数 · 学术演示稿</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<div class="brand"><b>VibeNotes</b><h1>按页查数</h1></div>
+<div class="tools"><span id="inventory"></span>
+<button id="search" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 4.5 4.5"/></svg>搜索<span>全部演示</span><kbd>/</kbd></button>
+</div></div></header>
+<nav aria-label="选择演示稿"><div id="shelf" class="wrap"></div>
+<select id="compact" aria-label="选择演示稿"></select></nav>
+<main class="wrap">
+<noscript>请在浏览器启用 JavaScript，或使用包内的 PDF、PPTX 和 CSV。</noscript>
+<div class="heading">
+  <div class="where"><span id="genre"></span><h2 id="subject"></h2><span id="chapter"></span></div>
+  <button id="expand" aria-controls="screen" aria-haspopup="dialog" aria-keyshortcuts="F"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/></svg>放大<span>画面</span></button>
+</div>
+<section aria-label="演示稿" class="stage">
+<button id="enlarge" aria-label="放大当前页"><img id="slide" width="1320" height="743" alt=""></button>
+<div class="folio">
+<button id="prev" aria-label="上一页"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10H2l7-7m-7 7 7 7"/></svg><span>上一页</span></button>
+<div id="pages" aria-label="页码"></div>
+<label class="pageChoice"><select id="jump" aria-label="跳到指定页"></select></label>
+<button id="next" aria-label="下一页"><span>下一页</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16l-7-7m7 7-7 7"/></svg></button>
+</div>
+<p id="caption" class="sr" aria-live="polite"></p>
+</section>
+<aside>
+<section id="readings"><h3>本页数据 <span id="tableCount"></span></h3><div id="openTables"></div></section>
+<section><h3>讲者备注</h3><p id="talk"></p></section>
+<section id="refs"><h3>原文定位</h3><p id="locator"></p><div id="refsList"></div><a id="alternate" class="ref" rel="noopener noreferrer" target="_blank" hidden>arXiv 摘要　2203.11171</a></section>
+</aside>
+<footer><span>静态画面来自演示稿。左右键翻页，F 放大，Esc 返回。</span><span>数据和图表可离线查看，打开原文需联网。</span></footer>
+</main>
+<dialog id="finder" aria-labelledby="findtitle">
+<header><h2 id="findtitle">搜索全部演示</h2><button class="close" aria-label="关闭搜索">×</button></header>
+<input id="query" type="search" inputmode="search" autocomplete="off" aria-label="输入任务、指标或模型名" placeholder="输入页码、任务或模型名，如 HumanEval">
+<p id="hits" role="status"></p><div id="results"></div>
+</dialog>
+<dialog id="viewer" aria-labelledby="tabletitle">
+<header><p id="parent"></p><button class="close" aria-label="关闭表格">×</button></header>
+<div id="switch" role="group" aria-label="选择数据表"></div>
+<div class="dataHeading"><h2 id="tabletitle"></h2><a id="save" download>下载 CSV <span aria-hidden="true">↓</span></a></div>
+<p id="context"></p>
+<div class="scroll" tabindex="0" aria-label="数据列表，表格较宽时可横向滚动"><table aria-labelledby="tabletitle"></table></div>
+<span id="panHint" hidden>可左右滑动表格查看余下列　↔</span><div id="origin"></div>
+</dialog>
+<dialog id="screen" aria-label="放大画面">
+<button id="fit" title="切换原始尺寸和适应窗口"><img id="full" alt=""></button>
+<div><button id="prior" aria-label="上一页">←</button><output id="position" aria-live="polite"></output><button id="after" aria-label="下一页">→</button><button class="close" aria-label="退出放大">退出</button></div>
+</dialog>
+<script id="archive" type="application/json">{{data}}</script>
+<script>{{code}}</script>
+</body>
+</html>

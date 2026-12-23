@@ -1,0 +1,23 @@
+{
+  "id": "edition-identity",
+  "name": "标志与字形",
+  "english": "Visual identity",
+  "type": "pdf",
+  "description": "从 VibeNotes 的真实图标读取路径、画板和色值，检验应用图标、横排字标与目录卡。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "构造网格",
+    "色样",
+    "应用试样"
+  ],
+  "order": 33,
+  "audience": "平面设计师、品牌与产品设计团队",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "VibeNotes 视觉手册"
+}

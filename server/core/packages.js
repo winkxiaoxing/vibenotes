@@ -8,6 +8,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
 import { readEntry } from "./backup.js";
+import { templateMetadata } from "./contracts.js";
 import {
   id,
   now,
@@ -211,6 +212,11 @@ export async function exportPackage(store, kind, key, nid) {
         renderConfig: t.renderConfig,
         sources: {},
         provenance: { id: t.id, version: t.version },
+        targets: t.targets,
+        audience: t.audience,
+        capabilities: t.capabilities,
+        foundation: t.foundation,
+        showcase: t.showcase,
       };
       for (const field of ["starter", "example", "instructions", "format"]) {
         const f =
@@ -463,6 +469,7 @@ export async function readPackage(bytes) {
       fail("PACKAGE_SCHEMA", "模板结构无效", 422);
     name(p.template.name);
     hydrate(p.template, templateSourceKeys);
+    templateMetadata(p.template);
   } else {
     if (!object(p.project) || (p.kind === "note" && p.notes.length !== 1))
       fail("PACKAGE_SCHEMA", "项目/文档结构无效", 422);
@@ -587,6 +594,7 @@ export async function importPackage(store, parsed, options = {}) {
         sha256,
         bytes,
       }));
+      Object.assign(t, templateMetadata(p.template));
       t.provenance = p.template.provenance;
       const td = path.join(stageDir, "custom-templates", t.id);
       for (const a of p.assets)

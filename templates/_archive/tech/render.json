@@ -1,0 +1,43 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "editorial",
+  "layoutId": "book",
+  "mode": "flexible",
+  "numbering": {
+    "figures": true,
+    "tables": true
+  },
+  "overrides": {
+    "chrome.header.left": "技术报告",
+    "chrome.header.right": "{title}",
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{author}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "chrome.showOnFirstPage": false,
+    "numbering.headings": true,
+    "space.figure.block": 10,
+    "space.heading.before": 18,
+    "space.heading.after": 7,
+    "paper.margin.top": 22,
+    "paper.margin.bottom": 22,
+    "paper.margin.left": 22,
+    "paper.margin.right": 22,
+    "type.size.body": 11,
+    "type.lineHeight.body": 1.72,
+    "type.size.caption": 9.5,
+    "type.size.note": 9.5,
+    "type.size.h1": 22,
+    "type.size.h2": 13,
+    "type.size.title": 36,
+    "type.size.subtitle": 15,
+    "space.paragraph.after": 8,
+    "chrome.header.rule": 0,
+    "data.palette.categorical": [
+      "#85402b",
+      "#006b67"
+    ],
+    "nav.toc.depth": 1
+  },
+  "paperFlow": "balanced"
+}

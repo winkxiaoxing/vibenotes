@@ -1,0 +1,23 @@
+{
+  "id": "edition-product",
+  "name": "交付手册 · 链接协作",
+  "english": "Author and review",
+  "type": "pdf",
+  "description": "在真实工作台上复制单篇编写链接，核对 Agent 修订，再从下载的更新说明反查模板数量。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "界面导读",
+    "任务步骤",
+    "错版恢复"
+  ],
+  "order": 35,
+  "audience": "产品团队、客户成功团队、第一次使用工作台的作者",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "把更新说明交给读者"
+}

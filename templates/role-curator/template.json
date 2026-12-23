@@ -1,0 +1,28 @@
+{
+  "id": "role-curator",
+  "name": "语料质量审核员 · 述职汇报",
+  "english": "Curating FineWeb-Edu",
+  "type": "pptx",
+  "description": "语料审核岗位的阶段述职。把 FineWeb 论文、附表和公开代码逐项核对，用五个边界算例解释暂缓采用阈值的原因。",
+  "version": "5.1.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 11,
+  "capabilities": [
+    "原生动效",
+    "对象动画",
+    "可编辑图表",
+    "原生表格",
+    "分章导航",
+    "演讲者备注",
+    "并列对照图",
+    "矢量图"
+  ],
+  "order": 5,
+  "audience": "训练数据负责人、标注团队与模型评测研究者",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "语料质量审核 · 岗位述职汇报"
+}

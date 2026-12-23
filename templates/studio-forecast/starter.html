@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测算收入结构的影响 · VibeNotes</title>
+<style data-publication="forecast">
+
+html{scroll-behavior:smooth}
+body:has(.stage){margin:0}
+body main.vn-raw-flow:has(.stage){max-width:none;padding:0;column-count:1}
+body .stage,body .spread{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;
+  width:100%;aspect-ratio:16 / 9;min-height:520px;margin:0;padding:2.75vw 4.5vw 2.25vw;gap:1.6vw;
+  color:var(--ink-on);background:var(--ground);box-sizing:border-box;
+  font:450 clamp(14px,1.42vw,24px)/1.67 "Noto Sans CJK SC",sans-serif;
+  font-variant-numeric:tabular-nums;--hair:color-mix(in srgb,currentColor 34%,transparent)}
+body :is(.stage,.spread) *{box-sizing:border-box}
+body :is(.stage,.spread) :is(p,figure,h1,h2,h3,figcaption,blockquote){margin:0;max-width:none;color:inherit;border:0;padding:0}
+body :is(.stage,.spread) :is(h1,h2,h3){letter-spacing:-.048em;line-height:1.13;text-wrap:balance}
+body :is(.stage,.spread) :is(h1,h2){font-family:inherit;font-size:4.1vw;font-weight:800}
+body :is(.stage,.spread) h3{font-size:1.65vw;font-weight:700;line-height:1.32}
+body :is(.stage,.spread) p{text-wrap:pretty}
+body :is(.stage,.spread) canvas{width:100%;height:100%;display:block;min-width:0;object-fit:contain}
+body :is(.stage,.spread) :is(img,svg){display:block;max-width:100%}
+body :is(.stage,.spread) :is(button,a,input){cursor:pointer;touch-action:manipulation}
+body :is(.stage,.spread) :is(button,a){display:inline-flex;align-items:center;justify-content:center;
+  font:600 clamp(12px,1.16vw,23px)/1.5 "Noto Sans CJK SC",sans-serif;letter-spacing:0;white-space:nowrap;border:1px solid currentColor;
+  background:transparent;color:inherit;border-radius:0;padding:.53em 1.1em;text-decoration:none;min-height:34px;transition:background-color .2s,color .2s}
+body :is(.stage,.spread) :is(button:hover,button[aria-pressed=true]:not([data-play]),a:hover){color:var(--ground);background:var(--ink-on);border-color:var(--ink-on)}
+body :is(.stage,.spread) :focus-visible{outline:.2rem solid currentColor;outline-offset:4px}
+body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{display:flex;align-items:center;gap:2.18vw;min-width:0;
+  font:600 clamp(11px,1.03vw,23px)/1.45 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.065em;position:relative;z-index:3}
+body :is(.stage,.spread) .folio-top{border-bottom:1px solid var(--hair);padding-bottom:.83vw}
+body :is(.stage,.spread) .folio-top b{font:800 1.7em/1.1 "DejaVu Sans","Noto Sans CJK SC",sans-serif;letter-spacing:-.065em}
+body :is(.stage,.spread) .folio-end{border-top:1px solid var(--hair);padding-top:.91vw;justify-content:space-between}
+body :is(.stage,.spread) .folio-top button,body :is(.stage,.spread) .folio-end a{font-size:inherit;letter-spacing:.02em;border:0;padding:3px 0;min-height:28px;margin-left:auto}
+body :is(.stage,.spread) .folio-top button:hover,body :is(.stage,.spread) .folio-end a:hover{color:inherit;background:none;text-decoration:underline;text-underline-offset:.35em}
+body .stage button[data-play]:before{content:"▶";font-size:.8em;margin-right:.7em}
+body .stage button[data-play][aria-pressed=true]:before{content:"Ⅱ"}
+body :is(.stage,.spread) .micro{font:600 1.02vw/1.4 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.08em}
+body :is(.stage,.spread) .slider{display:grid;grid-template-columns:1fr auto;gap:.36em 1em;align-items:center;font-weight:600;font-size:clamp(13px,1.2vw,22px)}
+body :is(.stage,.spread) .slider output{font:700 1.15em/1 "Liberation Mono","Noto Sans CJK SC",monospace;font-variant-numeric:tabular-nums}
+body :is(.stage,.spread) input[type=range]{accent-color:var(--hot,currentColor);width:100%;min-width:0;margin:0;grid-column:1/-1;height:1.4em;padding:0}
+body :is(.stage,.spread) .columns{display:grid;min-height:0;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center}
+body :is(.stage,.spread) .columns>*{min-width:0;min-height:0}
+body :is(.stage,.spread) .copy{display:grid;align-content:center;gap:1.6vw}
+body :is(.stage,.spread) .switches{display:flex;gap:.64em;align-items:center;flex-wrap:wrap}
+body :is(.stage,.spread) .key{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);padding-top:1.4vw;gap:1em}
+body :is(.stage,.spread) .key strong{font-size:2.2em;line-height:1.14}
+body .spread{--ground:#f8f6f1;--ink-on:#1a252d}
+body .spread figcaption{font-size:.8em;line-height:1.55;margin-top:.7em}
+@media(max-width:880px){
+ body .stage,body .spread{aspect-ratio:auto;display:flex;flex-direction:column;gap:24px;padding:24px clamp(20px,5vw,42px);min-height:0;font-size:16px}
+ body :is(.stage,.spread) .columns{display:flex;flex-direction:column;align-items:stretch;gap:26px}
+ body :is(.stage,.spread) .copy{gap:18px}
+ body :is(.stage,.spread) :is(h1,h2){font-size:clamp(32px,7vw,55px)}
+ body :is(.stage,.spread) h3{font-size:20px}
+ body :is(.stage,.spread) .micro{font-size:12px}
+ body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{gap:12px;letter-spacing:0;font-size:11px}
+ body :is(.stage,.spread) .folio-top{padding-bottom:12px}body :is(.stage,.spread) .folio-end{padding-top:12px}
+ body :is(.stage,.spread) .folio-top b{font-size:16px}
+ body :is(.stage,.spread) .key{padding-top:15px}
+ body :is(.stage,.spread) .switches button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body :is(.stage,.spread) *{transition:none!important;animation:none!important}}
+@media print{body .stage,body .spread{break-inside:avoid}body :is(.stage,.spread) .folio-top button{display:none}}
+
+
+body .forecast{--ground:#002b22;--ink-on:#f6f7e8;--hot:#d3ff82}
+.forecast .glass{position:absolute;top:0;left:0;width:65%;height:100%;z-index:-2;object-fit:cover;object-position:center 60%}
+.forecast:before{position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(90deg,#002419ef 0%,#00261ca0 38%,#002c22ee 64%),linear-gradient(0deg,#001f19ce,transparent 55%)}
+body .forecast .columns{grid-template-columns:4fr 5fr;gap:6vw}
+body .forecast h1{font:650 3.38vw/1.22 "Noto Serif CJK SC",serif}
+.forecast .money{font:400 8.8vw/.96 "Nimbus Roman","Liberation Serif",serif;color:#d7ff83;letter-spacing:-.055em;margin-top:.4vw}
+body .forecast .copy{gap:1.24vw}
+.forecast .bill{background:#f9f8ee;color:#003e31;padding:2.1vw 2.7vw;display:grid;gap:.83vw;border-top:.56vw solid #dbff83}
+body .forecast .bill .key{border-color:#87a392;padding-top:1vw}
+body .forecast .bill .key strong{font:600 2.55vw/1.1 "Noto Serif CJK SC",serif}
+body .forecast #returns{aspect-ratio:640/288;height:auto}
+.forecast .dual{font:500 1.14vw "Noto Sans CJK SC";display:flex;gap:1.9vw;padding-bottom:1vw;border-bottom:1px solid #99b4a5}
+.forecast .dual span:before{content:"";display:inline-block;background:#075c47;width:.67em;height:.67em;margin-right:.5em}
+.forecast .dual span+span:before{background:#cb541d}
+body .forecast button#baseline{border:0;border-bottom:1px solid;font-size:1.13vw;justify-self:end;padding:0;min-height:1.7em}
+body .forecast button#baseline:hover{background:#003e31;color:#fff}
+body .ledger{--ground:#faf9f1;--ink-on:#003e31}
+body .ledger .columns{grid-template-columns: 1.05fr 1fr}
+.ledger img{width:100%;aspect-ratio:2.25;object-fit:cover;object-position:center 34%}
+.ledger .arithmetic{font:600 2.2vw/1.2 "Liberation Mono",monospace;letter-spacing:-.05em}
+body .ledger .scenario{width:100%;border:0;border-top:1px solid currentColor;justify-content:space-between;padding:.84vw 1.2vw;font-size:1.4vw}
+.ledger .scenario strong{font:500 2.64vw "Nimbus Roman",serif}
+@media(max-width:880px){body .forecast h1{font-size:32px}body .forecast .copy{gap:14px}.forecast .money{font-size:clamp(58px,16vw,82px)}
+.forecast .glass{width:100%}.forecast .bill{padding:19px;gap:10px}body .forecast .bill .key strong,.ledger .scenario strong{font-size:24px}
+body .forecast .dual,body .forecast button#baseline{font-size:13px}
+.ledger .arithmetic{font-size:22px}body .ledger .scenario{font-size:16px;padding:12px}}
+
+</style>
+</head><body>
+<main>
+<header class="stage forecast" id="opening" data-edition-cover data-vn-page="week" data-vn-title="收入结构测算">
+<img class="glass" alt="" src="assets/edition-capital.webp">
+<div class="folio-top"><b>VibeNotes</b><span>APPLE INC.    /    GROSS MARGIN</span><button type="button" data-play aria-pressed="true">暂停动态</button></div>
+<div class="columns">
+ <div class="copy">
+  <h1>测算收入结构的影响</h1><div><div class="micro" id="status">综合毛利率　／　财报复算</div><div class="money" id="net" aria-live="polite">46.2%</div></div>
+  <p id="comment">选择财年，或拖动服务占比，观察综合毛利率。</p>
+  <label class="slider" for="weekly"><span>财年</span><output id="weeklyValue" for="weekly">2024</output><input type="range" id="weekly" min="2022" max="2024" step="1" value="2024"></label>
+  <label class="slider" for="mins"><span>服务占净销售额</span><output id="minsValue" for="mins">24.6%</output><input type="range" id="mins" min="0" max="100" step="0.1" value="24.6"></label>
+ </div>
+ <div class="bill"><div class="micro">01　/　金额单位　百万美元</div>
+  <div class="key"><span>毛利合计</span><strong id="cross">180,683</strong></div>
+  <canvas id="returns" aria-label="横轴为服务收入占比，纵轴为综合毛利率。实心点为所选占比，空心点为财报口径。"></canvas>
+  <div class="dual"><span>产品毛利 <b id="gross"></b></span><span>服务毛利 <b id="cost"></b></span></div>
+  <button id="baseline">恢复本财年披露值</button>
+ </div>
+</div>
+<div class="folio-end"><span>01　/　分项毛利率和总收入固定。调节份额后为敏感性测算。</span><a href="#detail">对照财报 ↓</a></div>
+</header>
+<section class="spread ledger" id="detail" data-edition-body data-vn-page="compare" data-vn-title="财报核对">
+<div class="folio-top"><b>VibeNotes</b><span>02　/　RECONCILIATION</span></div>
+<div class="columns"><div class="copy"><img src="assets/edition-council.webp" alt="复核资料的场景插画">
+<h2>先把分母对齐</h2><p>分项毛利率按各自净销售额加权。右侧按原报表复算，选择一个财年即可恢复当年收入结构。</p></div>
+<div class="copy"><div class="micro">产品毛利 ＋ 服务毛利　/　百万美元</div>
+<div class="arithmetic" id="arithmetic"></div>
+<div class="scenarios"><button type="button" class="scenario" value="2022"><span>FY 2022</span><strong id="scenario2022"></strong></button><button type="button" class="scenario" value="2023"><span>FY 2023</span><strong id="scenario2023"></strong></button><button type="button" class="scenario" value="2024"><span>FY 2024</span><strong id="scenario2024"></strong></button></div>
+<p id="assumptions"></p><p class="micro">原始金额取自合并利润表和毛利表。结果分别取整时可能相差一个单位。</p></div></div>
+<div class="folio-end"><span>02　/　Apple Inc. 2024 Form 10-K　·　Item 7 &amp; 8</span><a href="#opening">调整权重 ↑</a></div>
+</section>
+</main>
+<script data-publication="forecast">
+(function reader(study, data) {
+  const $ = (s) => document.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)];
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== String(v)) el.textContent = v;
+  };
+  const group = (selector, value) =>
+    $$(selector).forEach((el) =>
+      el.setAttribute("aria-pressed", String(el.value === String(value))),
+    );
+  const animations = [],
+    button = $(".stage [data-play]"),
+    preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !preference.matches,
+    visible = true,
+    clock = 0,
+    last = 0,
+    frame = 0;
+  const draw = () => animations.forEach((fn) => fn(clock));
+  function step(now) {
+    frame = 0;
+    if (!playing || document.hidden || !visible) return;
+    if (!last || now - last >= 32) {
+      clock += last ? Math.min((now - last) / 1000, 0.066) : 0;
+      last = now;
+      draw();
+    }
+    frame = requestAnimationFrame(step);
+  }
+  function sync() {
+    button.setAttribute("aria-pressed", String(playing));
+    button.textContent = playing ? "暂停动态" : "播放动态";
+    if (frame) cancelAnimationFrame(frame);
+    last = frame = 0;
+    if (playing && visible && !document.hidden)
+      frame = requestAnimationFrame(step);
+  }
+  function play(state) {
+    playing = state;
+    sync();
+    draw();
+  }
+  function animate(fn) {
+    animations.push(fn);
+    fn(clock);
+  }
+  function canvas(selector, w, h, fn, live = true) {
+    const el = $(selector),
+      ctx = el.getContext("2d");
+    function paint(t = clock) {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const scale = Math.min(
+        2,
+        Math.max(0.4, Math.ceil(el.clientWidth * ratio) / w),
+      );
+      const width = Math.round(w * scale),
+        height = Math.round(h * scale);
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
+      ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      fn(ctx, t, w, h);
+      ctx.restore();
+    }
+    new ResizeObserver(() => paint()).observe(el);
+    if (live) animate(paint);
+    else paint();
+    return () => paint();
+  }
+  button.addEventListener("click", () => play(!playing));
+  preference.addEventListener("change", () => play(!preference.matches));
+  document.addEventListener("visibilitychange", sync);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    sync();
+  }).observe($(".stage"));
+  study(
+    {
+      $,
+      $$,
+      group,
+      set,
+      canvas,
+      draw,
+      animate,
+      play,
+      playing: () => playing,
+      now: () => clock,
+    },
+    data,
+  );
+  document.fonts.ready.then(draw);
+  sync();
+})(function ({ $, $$, group, set, canvas, draw }, rows) {
+    const fmt = v=>Math.round(v).toLocaleString("en-US");
+    const pct = v=>(v*100).toFixed(1)+"%";
+    const year=$("#weekly"), share=$("#mins");
+    year.min=rows[0].year; year.max=rows.at(-1).year; year.value=year.max;
+    let basis=0, mix=0, productRate=0, serviceRate=0;
+    const rate = v=>(1-v)*productRate+v*serviceRate;
+    canvas("#returns",640,288,(c,time)=>{
+      const x=v=>70+526*v, y=v=>229-v*205;
+      c.font="20px sans-serif";c.fillStyle="#164737";
+      for(let i=0;i<=4;i++){
+        const v=i/4;
+        c.strokeStyle="#c4d4ca";c.beginPath();c.moveTo(x(0),y(v));c.lineTo(x(1),y(v));c.stroke();
+        c.textAlign="right";c.fillText(i*25+"%",55,y(v)+6);
+        c.textAlign="center";c.fillText(i*25+"%",x(v),264);
+      }
+      c.lineWidth=5; c.strokeStyle="#08614b"; c.beginPath();c.moveTo(x(0),y(rate(0)));c.lineTo(x(1),y(rate(1)));c.stroke();
+      c.fillStyle="#bc5623";c.beginPath();c.arc(x(mix),y(rate(mix)),8,0,Math.PI*2);c.fill();
+      c.lineWidth=2;c.beginPath();c.arc(x(basis),y(rate(basis)),14+2*Math.sin(time*3),0,Math.PI*2);c.stroke();
+      c.textAlign="left";c.fillStyle="#0b4a36";c.fillText("综合毛利率",x(0)+12,50);
+      c.textAlign="right";c.fillText("服务占比",x(1),212);
+    });
+    function update(reset){
+      const d=rows.find(r=>r.year===+year.value);
+      const sales=d.product+d.service;
+      basis=d.service/sales; productRate=d.productGross/d.product; serviceRate=d.serviceGross/d.service;
+      if(reset) share.value=(basis*100).toFixed(1);
+      mix=reset?basis:+share.value/100;
+      set("weeklyValue","FY "+d.year);set("minsValue",pct(mix));
+      set("gross",fmt(sales*(1-mix)*productRate));set("cost",fmt(sales*mix*serviceRate));
+      set("net",pct(rate(mix)));set("cross",fmt(sales*rate(mix)));
+      set("status","综合毛利率　／　"+(reset?"财报复算":"敏感性测算"));
+      set("comment",reset?"净销售额 "+fmt(sales)+" 百万美元。拖动服务占比，查看结构变化。":"与年报相比，毛利率变化 "+((rate(mix)-rate(basis))*100).toFixed(2)+" 个百分点。");
+      set("arithmetic",fmt(d.productGross)+" + "+fmt(d.serviceGross)+" = "+fmt(d.productGross+d.serviceGross));
+      set("assumptions","FY "+d.year+" 披露净销售额中，产品 "+fmt(d.product)+"，服务 "+fmt(d.service)+"。");
+      group(".scenario",d.year);draw();
+    }
+    for(const r of rows)set("scenario"+r.year,pct((r.productGross+r.serviceGross)/(r.product+r.service)));
+    year.oninput=()=>update(true);share.oninput=()=>update(false);
+    $("#baseline").onclick=()=>update(true);
+    $$(".scenario").forEach(b=>b.onclick=()=>{year.value=b.value;update(true)});
+    update(true);
+  },[{"year":2022,"product":316199,"service":78129,"productGross":114728,"serviceGross":56054},{"year":2023,"product":298085,"service":85200,"productGross":108803,"serviceGross":60345},{"year":2024,"product":294866,"service":96169,"productGross":109633,"serviceGross":71050}]);
+</script>
+</body></html>

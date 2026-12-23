@@ -1,0 +1,23 @@
+{
+  "id": "poster-ocean",
+  "name": "公益 · 世界海洋日",
+  "english": "Oceans",
+  "type": "pdf",
+  "description": "以斜射的光线引向鲸身。上部排大号英文，下部将纪念日、行动和入口分开。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "深海留白",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 48,
+  "audience": "公益组织与海洋教育",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "世界海洋日"
+}

@@ -1,34 +1,46 @@
 {
   "id": "style-paper",
-  "name": "素笺",
-  "english": "Paper",
+  "name": "自一致性 · 双栏论文",
+  "english": "A paired analysis of self-consistency",
   "type": "pdf",
-  "description": "黑白学术 · 双栏实验论文与方法研究",
-  "version": "2.0.0",
-  "category": "pdf",
+  "description": "据 Wang 等的公开实验，逐一计算五组模型与六项任务的准确率差。用留一分析检查均值对任务选择的敏感性，推导错题改对比例的上下界，附 Python 复算程序。",
+  "version": "5.1.0",
+  "category": "legacy",
+  "foundation": {
+    "code": "T04",
+    "section": "writing",
+    "title": "多路径表决对算术推理的影响",
+    "summary": "据 Wang 等的公开实验，逐一计算五组模型与六项任务的准确率差。用留一分析检查均值对任务选择的敏感性，推导错题改对比例的上下界，附 Python 复算程序。",
+    "scenarios": [
+      "实验论文",
+      "方法论文",
+      "可复现实验"
+    ],
+    "boundary": "提供通用学术版式。向指定期刊投稿前需另核栏目、匿名和引文规则。",
+    "recommendedFormat": "pdf",
+    "components": [
+      "C10",
+      "C01",
+      "C02",
+      "C11"
+    ],
+    "previousName": "素笺",
+    "previousVersion": "2.0.0"
+  },
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 5,
+  "exampleIsSynthetic": false,
+  "examplePages": 6,
   "capabilities": [
-    "文本主体",
-    "表格",
-    "图表",
-    "Mermaid",
-    "公式",
-    "页装饰",
-    "分页",
-    "图注",
-    "引用与附录"
+    "单双栏切换",
+    "编号公式",
+    "敏感性分析",
+    "交叉引用",
+    "计算附录"
   ],
   "order": 11,
-  "motionExamples": [
-    {
-      "componentId": "motion-spring",
-      "title": "二阶系统的直观例证"
-    }
-  ],
-  "audience": "研究人员及复现者",
+  "audience": "科研作者、学生与审稿人",
   "targets": [
     "pdf"
-  ]
+  ],
+  "editionTitle": "多路径表决对算术推理的影响"
 }

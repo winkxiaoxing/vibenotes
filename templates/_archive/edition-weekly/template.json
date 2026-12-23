@@ -1,0 +1,23 @@
+{
+  "id": "edition-weekly",
+  "name": "一周回看",
+  "english": "Margins",
+  "type": "pdf",
+  "description": "回看一周的交付、决策和下周优先事项。",
+  "version": "2.4.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 3,
+  "capabilities": [
+    "影像导语",
+    "交付复盘",
+    "待决事项"
+  ],
+  "order": 32,
+  "audience": "项目负责人、协作者和按周复盘的个人",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "这一周，稿子去了哪里"
+}

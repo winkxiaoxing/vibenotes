@@ -228,13 +228,17 @@ try {
     }
   }
   await page.evaluate(() => go("templates"));
-  assert.equal(await page.locator(".vn-lib-card").count(), h.store.templates.size);
+  const coreCount = [...h.store.templates.values()].filter(t => t.builtin && t.foundation).length;
+  assert.equal(coreCount, 8);
+  assert.equal(await page.locator(".vn-sheet").count(), h.store.templates.size);
   assert.equal(
     await page
       .locator("#sidebar .navrow[onclick=\"go('templates')\"] .num")
       .textContent(),
     String(h.store.templates.size),
   );
+  assert.equal(await page.locator(".vn-sheet[data-foundation^=R]").count(), 0);
+  assert.equal(await page.locator(".vn-lib-card").count(), h.store.templates.size);
   await page.getByRole("searchbox", { name: "搜索模板" }).fill("Monograph");
   assert.equal(await page.locator(".vn-lib-card").count(), 1);
   await page.locator(".vn-lib-image[data-key=style-monograph]").click();
@@ -252,7 +256,7 @@ try {
   assert.equal(await pageNumber.inputValue(), "2");
   assert.equal(await preview.locator("canvas").count(), 1);
   const inspectedCanvas = await preview.locator("canvas").elementHandle();
-  await page.getByRole("button", { name: "示例源码", exact: true }).click();
+  await page.getByRole("button", { name: "预览源码", exact: true }).click();
   assert.equal(
     await inspectedCanvas.evaluate(
       (canvas) => canvas === document.querySelector(".vn-lib-detail canvas"),

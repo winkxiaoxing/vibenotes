@@ -36,8 +36,8 @@ test.after(async () => {
 });
 test("official SDK stdio catalog, real source production, exact-version preview, review and permissions", async () => {
   const tools = await client.listTools();
-  assert.equal(tools.tools.length, 31);
-  for(const name of ["design_resolve","describe_expression","build_svg","build_expression_asset","interaction_test","preview_asset","read_guide","authoring_catalog"])assert.ok(tools.tools.some(t=>t.name===name));
+  assert.equal(tools.tools.length, 33);
+  for(const name of ["design_resolve","design_properties","design_patch","describe_expression","build_svg","build_expression_asset","interaction_test","preview_asset","read_guide","authoring_catalog"])assert.ok(tools.tools.some(t=>t.name===name));
   assert.equal(
     tools.tools.find((tool) => tool.name === "cancel_render").annotations
       .readOnlyHint,

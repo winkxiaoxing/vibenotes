@@ -1,0 +1,23 @@
+{
+  "id": "poster-merlin",
+  "name": "自然 · Merlin Bird ID",
+  "english": "Merlin",
+  "type": "pdf",
+  "description": "鸟喙指向左侧留白，顶端放名称和圆形标识，底部只保留一项观鸟任务。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "自然图谱",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 53,
+  "audience": "自然观察与应用推广",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "听见谁在唱"
+}

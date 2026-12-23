@@ -1,0 +1,24 @@
+{
+  "id": "studio-space",
+  "name": "万神殿 · 旋转剖切模型",
+  "english": "Pantheon section",
+  "type": "html",
+  "description": "旋转剖开的圆厅，升起穹顶，观察内切球。切换仰视和剖面读懂五圈凹格与圆形天眼。",
+  "version": "4.0.0",
+  "category": "html",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 2,
+  "exampleSections": 2,
+  "capabilities": [
+    "轴测旋转",
+    "穹顶分解",
+    "仰视与剖面"
+  ],
+  "order": 54,
+  "audience": "建筑史与空间设计团队",
+  "targets": [
+    "html"
+  ],
+  "editionTitle": "罗马万神殿"
+}

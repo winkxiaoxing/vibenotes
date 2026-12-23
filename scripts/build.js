@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import { build } from "esbuild";
 import { buildMotionCatalog } from "./build-motion.js";
+import { decodedFont } from "../server/render/font-source.js";
+import { fontFiles } from "../server/render/fonts.js";
 import { readComponentCatalog } from "../server/component-catalog.js";
 await fs.mkdir("web/vendor", { recursive: true });
 await build({
@@ -74,4 +76,13 @@ await fs.writeFile(
     2,
   ),
 );
+// The optional preview pack is machine-generated. A fresh source tree must
+// still provide the offline SVG reader and archive on its first launch.
+try {
+  await Promise.all(["index.html", "graphics.zip"].map(f => fs.access("library-previews/plates/" + f)));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+  await import("./foundation/plates.js");
+}
+for (const file of fontFiles) await decodedFont("vendor/fonts/" + file, {build:true});
 console.log("Built local editor, Mermaid, PDF.js; components:", counts);

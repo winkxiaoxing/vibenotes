@@ -1,0 +1,23 @@
+{
+  "id": "poster-type",
+  "name": "出版 · 木活字档案",
+  "english": "TYPE",
+  "type": "pdf",
+  "description": "用木活字的轮廓切开横幅。将馆藏量级和入口放在左右两端。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "错版对齐",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 58,
+  "audience": "出版机构和印刷工坊",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "木活字档案"
+}

@@ -1,0 +1,45 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "editorial",
+  "layoutId": "report",
+  "mode": "flexible",
+  "numbering": {
+    "figures": true,
+    "tables": true
+  },
+  "paperFlow": "balanced",
+  "overrides": {
+    "chrome.header.left": "VibeNotes　 /　 空间图册",
+    "chrome.header.right": "{title}",
+    "chrome.showOnFirstPage": false,
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.pageNumbers.enabled": false,
+    "chrome.footer.left": "{version}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "paper.margin.left": 18,
+    "paper.margin.right": 18,
+    "paper.margin.top": 17,
+    "paper.margin.bottom": 17,
+    "space.heading.before": 13.5,
+    "space.heading.after": 6,
+    "space.paragraph.after": 7.5,
+    "type.size.title": 29,
+    "type.size.h1": 22,
+    "type.size.h2": 14.4,
+    "type.size.body": 11.5,
+    "type.lineHeight.body": 1.64,
+    "table.fontSize": 10.6,
+    "type.size.caption": 9.5,
+    "type.size.note": 9.5,
+    "space.figure.block": 11,
+    "color.accent": "#924627",
+    "color.text": "#362f29",
+    "color.paper": "#fbfaf6",
+    "data.palette.categorical": [
+      "#924627",
+      "#bd5322"
+    ]
+  }
+}

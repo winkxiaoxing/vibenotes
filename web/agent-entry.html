@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>VibeNotes · Agent 访问</title>
+    <link rel="stylesheet" href="/agent-entry.css" />
+    <script src="/agent-entry.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <img alt="" width="25" height="25" src="/vibenotes-mark.svg" />
+        VibeNotes <span>Agent 访问</span>
+      </div>
+      <span id="permission"></span>
+    </header>
+    <main>
+      <h1 id="project">正在读取授权目标…</h1>
+      <div id="message" role="status" aria-live="polite"></div>
+      <section id="workspace" hidden>
+        <details id="guidance">
+          <summary>工作空间规范与项目说明</summary>
+          <pre id="rules"></pre>
+        </details>
+        <div id="choose" hidden>
+          <label for="documents">项目文档</label
+          ><select id="documents"></select
+          ><button id="new" hidden>新建文档</button>
+        </div>
+        <div id="editor" hidden>
+          <div id="compose" hidden>
+            <input
+              id="title"
+              placeholder="文档标题"
+              aria-label="文档标题"
+              maxlength="120"
+            />
+            <select id="type" aria-label="文档格式">
+              <option value="pdf">PDF</option>
+              <option value="pptx">PPTX</option>
+              <option value="html">HTML</option>
+            </select>
+          </div>
+          <h2 id="name"></h2>
+          <details id="document-rules">
+            <summary>文档读写说明与格式</summary>
+            <pre id="instructions"></pre>
+          </details>
+          <textarea
+            id="source"
+            aria-label="文档源码"
+            spellcheck="false"
+            placeholder="在这里编写正文"
+          ></textarea>
+          <footer>
+            <span id="revision"></span
+            ><button id="save" hidden>保存正文</button>
+          </footer>
+        </div>
+        <section id="conflict" hidden>
+          <h2>有更新的修订</h2>
+          <p>草稿已保留。对照最新正文与说明调整草稿，确认后再保存。</p>
+          <pre id="remote"></pre>
+          <button id="merge">以所示修订为基线，保留上方草稿</button>
+        </section>
+      </section>
+      <aside>
+        此页面只显示已授权的内容。请勿转发完整链接。为保护凭据，刷新后需要重新打开原链接。
+      </aside>
+    </main>
+  </body>
+</html>

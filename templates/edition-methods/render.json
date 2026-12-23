@@ -1,0 +1,43 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "academic",
+  "layoutId": "report",
+  "mode": "flexible",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  },
+  "paperFlow": "balanced",
+  "overrides": {
+    "chrome.header.left": "METHODS　/　研究方法",
+    "chrome.header.right": "{title}",
+    "chrome.showOnFirstPage": false,
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{version}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "paper.margin.left": 18,
+    "paper.margin.right": 18,
+    "paper.margin.top": 17,
+    "paper.margin.bottom": 17,
+    "space.heading.before": 15,
+    "space.heading.after": 7,
+    "space.paragraph.after": 6.9,
+    "type.size.title": 29,
+    "type.size.h1": 19.5,
+    "type.size.h2": 14.5,
+    "type.size.body": 11.25,
+    "type.lineHeight.body": 1.65,
+    "table.fontSize": 10.6,
+    "type.size.caption": 9.5,
+    "type.size.note": 9.5,
+    "space.figure.block": 13,
+    "color.accent": "#103674",
+    "color.text": "#152b41",
+    "color.paper": "#ffffff",
+    "data.palette.categorical": [
+      "#103674",
+      "#bc421b"
+    ]
+  }
+}

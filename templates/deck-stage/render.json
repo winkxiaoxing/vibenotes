@@ -1,0 +1,22 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "ENCORE",
+    "color.accent": "#97392C",
+    "color.text": "#0D0D0E",
+    "color.paper": "#E7E3DD",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#97392C",
+      "#0D0D0E",
+      "#5F625A",
+      "#D6C4A9"
+    ]
+  }
+}

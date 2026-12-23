@@ -1,0 +1,23 @@
+{
+  "id": "poster-orbit",
+  "name": "天文 · 阿波罗着陆点",
+  "english": "APOLLO",
+  "type": "pdf",
+  "description": "月面独占圆形画幅，月球地名与数据来源在底部并列。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "圆形月窗",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 59,
+  "audience": "天文科普与博物馆教育",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "月面足迹"
+}

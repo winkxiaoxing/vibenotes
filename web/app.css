@@ -146,3 +146,11 @@
   .vn-template-choice { grid-template-columns: auto 62px minmax(0, 1fr); gap: 7px; }
   .vn-template-mini { width: 62px; }
 }
+
+.vn-pdf-sheet > .vn-loading-cover { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+.vn-link-target, .vn-connect-quick { display:flex; align-items:center; gap:10px; overflow-wrap:anywhere; }
+.vn-link-target svg { flex-shrink:0; color:var(--accent); }
+.vn-link-hint, .vn-connect-quick { padding:12px 14px; background:var(--accentbg); border-radius:8px; line-height:1.6; }
+.vn-connect-quick { margin-bottom:16px; justify-content:space-between; flex-wrap:wrap; }
+.vn-connect-quick p { margin:2px 0 0; color:var(--muted); font-size:12px; }

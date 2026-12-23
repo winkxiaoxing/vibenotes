@@ -1,0 +1,16 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "CAMPAIGN",
+    "color.accent": "#BA3016",
+    "color.text": "#10276B",
+    "color.paper": "#F9F7F0",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false
+  }
+}

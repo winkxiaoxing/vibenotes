@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VibeNotes · 模板样册</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          14px/1.45 "Inter",
+          "Noto Sans CJK SC",
+          "Microsoft YaHei",
+          sans-serif;
+        background: #f4f4f1;
+        color: #1a2123;
+        --line: #d8dbd6;
+        --tint: #146254;
+        --muted: #576561;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+      button,
+      a,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        cursor: pointer;
+        background: none;
+        border: 0;
+        text-decoration: none;
+        padding: 0;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #458cda;
+        outline-offset: 2px;
+      }
+      a:hover,
+      button:hover {
+        color: var(--tint);
+      }
+      header,
+      .actions,
+      nav,
+      .toolbar,
+      .bottom,
+      .controls,
+      .caption {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        padding: 0 24px;
+        height: 68px;
+        justify-content: space-between;
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        letter-spacing: 0.04em;
+      }
+      .brand strong {
+        font:
+          italic 700 26px/1 Georgia,
+          serif;
+        letter-spacing: -1px;
+        color: #164d44;
+      }
+      .brand span {
+        font-weight: 600;
+      }
+      nav {
+        gap: 26px;
+        height: 100%;
+      }
+      nav button {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        height: 100%;
+        border-top: 3px solid transparent;
+        border-bottom: 3px solid transparent;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      nav button[aria-pressed="true"] {
+        color: var(--tint);
+        border-bottom-color: currentColor;
+      }
+      nav small {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      #archive {
+        color: var(--tint);
+        font-weight: 600;
+      }
+      main {
+        display: grid;
+        grid-template-columns: clamp(258px, 21vw, 344px) minmax(0, 1fr);
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        background: #fafaf8;
+        padding: 20px 12px 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      #find {
+        background: white;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        width: calc(100% - 12px);
+        margin: 0 6px 15px;
+      }
+      #list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        overflow: auto;
+        padding: 1px 0 12px;
+      }
+      #list button {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        padding: 11px 9px;
+        border-radius: 6px;
+        text-align: left;
+        border: 1px solid transparent;
+      }
+      #list button[aria-pressed="true"] {
+        background: #e6f0eb;
+        border-color: #b1d1c5;
+        color: #114a40;
+      }
+      #list button:hover {
+        background: #edf0ed;
+      }
+      #list img {
+        width: 37%;
+        max-width: 100px;
+        aspect-ratio: 16/9;
+        object-fit: contain;
+        flex: none;
+        background: #e9e9e5;
+        box-shadow: 0 1px 5px #121b1d18;
+      }
+      #list img.pdf {
+        width: 20%;
+        aspect-ratio: 1/1.414;
+      }
+      #list b {
+        font-size: 14px;
+        font-weight: 600;
+        display: block;
+      }
+      small,
+      #info,
+      .caption {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #list small {
+        margin-top: 4px;
+        display: block;
+      }
+      section {
+        min-width: 0;
+        min-height: 0;
+        padding: 18px 26px;
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
+        gap: 12px;
+      }
+      .toolbar,
+      .bottom {
+        justify-content: space-between;
+        gap: 18px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+        line-height: 1.35;
+      }
+      #info {
+        margin: 0;
+        max-width: 66em;
+        font-size: 13px;
+      }
+      .actions {
+        gap: 11px;
+        flex-shrink: 0;
+      }
+      .actions a,
+      .controls button {
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #c9cfcb;
+        background: white;
+        padding: 7px 14px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .actions #document {
+        color: white;
+        border-color: var(--tint);
+        background: var(--tint);
+      }
+      .actions a:hover,
+      .controls button:hover {
+        filter: brightness(0.955);
+      }
+      #stage {
+        position: relative;
+        min-height: 0;
+      }
+      #frame {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-in;
+      }
+      #page {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        box-shadow:
+          0 4px 17px #15221e17,
+          0 0 1px #1518154a;
+      }
+      .controls {
+        gap: 10px;
+      }
+      .controls button {
+        padding: 3px 11px;
+        font-size: 17px;
+      }
+      button:disabled {
+        opacity: 0.33;
+        cursor: default;
+      }
+      .caption {
+        gap: 14px;
+        min-width: 0;
+        font-size: 13px;
+      }
+      #title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #counter {
+        font-weight: 700;
+        color: var(--tint);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      #strip {
+        display: flex;
+        align-items: center;
+        justify-content: safe center;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 1px 7px;
+        scrollbar-width: thin;
+      }
+      #strip button {
+        position: relative;
+        flex: none;
+        border: 2px solid transparent;
+        padding: 2px;
+        border-radius: 3px;
+      }
+      #strip img {
+        height: clamp(42px, 6.1vh, 64px);
+        width: auto;
+        display: block;
+        border: 1px solid var(--line);
+      }
+      #strip button[aria-current="page"] {
+        border-color: var(--tint);
+      }
+      #strip span {
+        position: absolute;
+        right: 3px;
+        bottom: 3px;
+        background: #222d2be0;
+        color: white;
+        font: 11px/1.3 system-ui;
+        padding: 1px 4px;
+      }
+      @media (max-width: 1050px) {
+        #info,
+        .brand span {
+          display: none;
+        }
+        section {
+          padding: 16px;
+        }
+        nav {
+          gap: 16px;
+        }
+        .actions a {
+          padding: 6px 10px;
+        }
+      }
+      @media (max-width: 840px) {
+        header {
+          flex-wrap: wrap;
+          height: auto;
+          padding: 12px 16px 0;
+        }
+        .brand strong {
+          font-size: 22px;
+        }
+        nav {
+          width: 100%;
+          height: 45px;
+          order: 3;
+          justify-content: space-evenly;
+          gap: 8px;
+          font-size: 13px;
+        }
+        main {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto minmax(0, 1fr);
+          min-width: 0;
+        }
+        aside {
+          min-width: 0;
+          border: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 5px 9px;
+        }
+        #find,
+        .controls small {
+          display: none;
+        }
+        #list {
+          flex-direction: row;
+          padding: 1px;
+          scrollbar-width: thin;
+        }
+        #list button {
+          gap: 8px;
+          padding: 7px;
+          flex: none;
+          max-width: 200px;
+        }
+        #list img {
+          width: 57px;
+        }
+        #list img.pdf {
+          width: 28px;
+        }
+        #list b {
+          font-size: 12px;
+        }
+        #list small {
+          display: none;
+        }
+        h1 {
+          font-size: clamp(14px, 3vw, 18px);
+          margin: 0;
+        }
+        .actions {
+          gap: 5px;
+          font-size: 12px;
+        }
+        .actions a {
+          padding: 6px;
+        }
+        section {
+          gap: 7px;
+          padding: 12px 12px 3px;
+        }
+        #strip img {
+          height: 37px;
+        }
+        .caption {
+          gap: 9px;
+        }
+        .toolbar {
+          gap: 6px;
+        }
+      }
+      @media (max-height: 550px) {
+        #info,
+        #strip,
+        .brand span {
+          display: none;
+        }
+        header {
+          height: 44px;
+        }
+        section {
+          padding: 7px 12px;
+          gap: 6px;
+        }
+        h1 {
+          font-size: 15px;
+        }
+        .actions a {
+          padding: 4px 10px;
+        }
+      }
+      body,
+      section {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .toolbar > div:first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .controls {
+        flex: none;
+      }
+      @media (max-width: 550px) and (min-height: 611px) {
+        section[data-type="pptx"] {
+          grid-template-rows: auto auto auto minmax(0, 1fr);
+        }
+        section[data-type="pptx"] .toolbar {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        section[data-type="pptx"] .toolbar > div:first-child {
+          display: contents;
+        }
+        section[data-type="pptx"] h1 {
+          overflow-wrap: anywhere;
+        }
+        section[data-type="pptx"] #info {
+          display: block;
+          grid-column: 1/-1;
+          grid-row: 2;
+          font-size: 12px;
+          line-height: 1.65;
+          margin-bottom: 4px;
+        }
+        section[data-type="pptx"] #stage {
+          width: 100%;
+          aspect-ratio: 16/9;
+        }
+        section[data-type="pptx"] #strip {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          align-content: start;
+          gap: 5px;
+          overflow: auto;
+        }
+        section[data-type="pptx"] #strip img {
+          width: 100%;
+          height: auto;
+        }
+      }
+      @media (max-height: 550px) and (max-width: 840px) {
+        header {
+          padding: 0 7px;
+          height: 39px;
+        }
+        nav {
+          order: 0;
+          width: auto;
+          height: 39px;
+        }
+        .brand strong {
+          font-size: 18px;
+        }
+        aside {
+          padding: 1px 6px;
+        }
+        #list button {
+          padding: 4px;
+        }
+        #list img,
+        .brand strong {
+          display: none;
+        }
+        #list b {
+          white-space: nowrap;
+          font-size: 11px;
+        }
+        #archive {
+          font-size: 12px;
+        }
+        .actions a {
+          padding: 3px 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><strong>VibeNotes</strong><span>模板样册</span></div>
+      <nav aria-label="模板分组"></nav>
+      <a id="archive" download></a>
+    </header>
+    <main>
+      <aside aria-label="模板列表">
+        <input
+          id="find"
+          type="search"
+          aria-label="搜索本组"
+          placeholder="按名称、用途或图表搜索"
+        />
+        <div id="list"></div>
+      </aside>
+      <section aria-label="逐页预览">
+        <div class="toolbar">
+          <div>
+            <h1></h1>
+            <p id="info"></p>
+          </div>
+          <div class="actions">
+            <a id="single" download>模板包</a>
+            <a id="document" download></a>
+          </div>
+        </div>
+        <div id="stage">
+          <a id="frame" target="_blank" rel="noopener" title="在新窗口查看原图"
+            ><img id="page" alt=""
+          /></a>
+        </div>
+        <div class="bottom">
+          <div class="caption" aria-live="polite">
+            <span id="counter"></span><span id="title"></span>
+          </div>
+          <div class="controls">
+            <small>用左右方向键翻页</small
+            ><button id="prev" aria-label="上一页">←</button
+            ><button id="next" aria-label="下一页">→</button>
+          </div>
+        </div>
+        <div id="strip" aria-label="缩略图"></div>
+      </section>
+    </main>
+    <script>
+      "use strict";
+      const { entries, groups } = "__SELECTION__";
+      const $ = (s) => document.querySelector(s);
+      const make = (tag, text) => {
+        const el = document.createElement(tag);
+        if (text) el.textContent = text;
+        return el;
+      };
+      const thumb = (p) => {
+        const img = make("img");
+        img.alt = "";
+        img.src = "thumbs/" + p.file + ".jpg";
+        return img;
+      };
+      const go = (id, p = 1) => {
+        location.hash = id + "/" + p;
+      };
+      const groupEntries = (k) => entries.filter((e) => e.group === k);
+      let deck, at;
+      groups.forEach((label, k) => {
+        const b = make("button", label);
+        b.append(make("small", groupEntries(k).length));
+        b.onclick = () => go(groupEntries(k)[0].id);
+        $("nav").append(b);
+      });
+      function items() {
+        const list = $("#list"),
+          q = $("#find").value.trim().toLowerCase();
+        list.replaceChildren();
+        for (const item of groupEntries(deck.group)) {
+          if (
+            ![item.name, item.description, ...item.pages.map((p) => p.title)]
+              .join(" ")
+              .toLowerCase()
+              .includes(q)
+          )
+            continue;
+          const b = make("button"),
+            img = thumb(item.pages[0]),
+            text = make("span");
+          img.className = item.type;
+          text.append(
+            make("b", item.name.split(" · ")[0]),
+            make(
+              "small",
+              [
+                ...item.name.split(" · ").slice(1),
+                item.pages.length + " 页",
+              ].join("  /  "),
+            ),
+          );
+          b.setAttribute("aria-pressed", item === deck);
+          b.setAttribute("aria-label", item.name);
+          b.onclick = () => go(item.id);
+          b.append(img, text);
+          list.append(b);
+        }
+        if (!list.children.length)
+          list.append(make("p", "本组没有匹配的模板。"));
+      }
+      function select(item) {
+        if (item.group !== deck?.group) $("#find").value = "";
+        deck = item;
+        $("section").dataset.type = deck.type;
+        Array.from($("nav").children).forEach((b, i) =>
+          b.setAttribute("aria-pressed", i === deck.group),
+        );
+        $("#archive").href = deck.archive;
+        $("#archive").textContent =
+          (deck.group ? "下载学术 17 套" : "下载 PPTX 8 套") + " ↓";
+        $("h1").textContent = deck.name;
+        $("#info").textContent = deck.description;
+        $("#document").textContent = "下载 " + deck.type.toUpperCase();
+        $("#document").href = "../verified/" + deck.id + "." + deck.type;
+        $("#document").download = deck.name + "." + deck.type;
+        $("#single").href = "../verified/" + deck.id + "-template.zip";
+        $("#single").download = deck.name + ".zip";
+        items();
+        $('#list [aria-pressed="true"]')?.scrollIntoView({
+          block: "nearest",
+          inline: "nearest",
+        });
+        $("#strip").replaceChildren(
+          ...deck.pages.map((p, i) => {
+            const b = make("button");
+            b.title = p.title;
+            b.setAttribute("aria-label", "第 " + (i + 1) + " 页 " + p.title);
+            b.append(thumb(p), make("span", String(i + 1)));
+            b.onclick = () => go(item.id, i + 1);
+            return b;
+          }),
+        );
+      }
+      function show() {
+        const [id, page] = location.hash.slice(1).split("/");
+        const item = entries.find((e) => e.id === id) || entries[0];
+        if (deck !== item) select(item);
+        at = Math.max(1, Math.min(deck.pages.length, parseInt(page, 10) || 1));
+        const p = deck.pages[at - 1];
+        $("#page").src = $("#frame").href = "../verified/" + p.file + ".png";
+        $("#page").alt = deck.name + " 第 " + at + " 页 " + p.title;
+        $("#counter").textContent =
+          String(at).padStart(2, "0") +
+          " / " +
+          String(deck.pages.length).padStart(2, "0");
+        $("#title").textContent = p.title;
+        $("#prev").disabled = at === 1;
+        $("#next").disabled = at === deck.pages.length;
+        Array.from($("#strip").children).forEach((b, i) => {
+          if (i + 1 === at) {
+            b.setAttribute("aria-current", "page");
+            b.scrollIntoView({ block: "nearest", inline: "nearest" });
+          } else b.removeAttribute("aria-current");
+        });
+        document.title =
+          deck.name + " · " + at + " / " + deck.pages.length + " · VibeNotes";
+      }
+      $("#prev").onclick = () => go(deck.id, at - 1);
+      $("#next").onclick = () => go(deck.id, at + 1);
+      $("#find").oninput = items;
+      addEventListener("keydown", (e) => {
+        if (
+          e.target.tagName === "INPUT" ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey ||
+          e.shiftKey
+        )
+          return;
+        const step = { ArrowLeft: "#prev", ArrowRight: "#next" }[e.key];
+        if (step) {
+          e.preventDefault();
+          $(step).click();
+        }
+      });
+      addEventListener("hashchange", show);
+      show();
+    </script>
+  </body>
+</html>

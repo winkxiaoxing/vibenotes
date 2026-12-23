@@ -1,3 +1,7 @@
+import { drawStudio } from "./studio-slides.js";
+import { studioLayouts } from "./studio-layouts.js";
+import { researchLayouts } from "./research-layouts.js";
+import { drawResearch } from "./research-spread.js";
 import sharp from "sharp";
 import { chartSpec } from "./charts.js";
 import { mix } from "./theme.js";
@@ -10,9 +14,12 @@ export const briefingLayouts = new Set([
   "briefing-figure",
   "briefing-lanes",
   "briefing-results",
+  ...researchLayouts,
+  ...studioLayouts,
 ]);
 
 export async function drawBriefing(ppt, slide, parts, layout, options) {
+  if (studioLayouts.has(layout)) return drawStudio(ppt,slide,parts,layout,options);
   const {
     W,
     H,
@@ -59,6 +66,8 @@ export async function drawBriefing(ppt, slide, parts, layout, options) {
   )
     issue("密集简报需要 2 至 4 个有内容的分栏，页首最多两段导语");
 
+  if (researchLayouts.has(layout))
+    return drawResearch(ppt,slide,parts,layout,options,{sections,intro,closingTitle,closing,issue});
   const M = 0.46,
     figure = layout === "briefing-figure",
     thesis = layout === "briefing-thesis",

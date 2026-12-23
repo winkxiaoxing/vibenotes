@@ -1,0 +1,45 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "style-daily",
+  "layoutId": "report",
+  "mode": "flexible",
+  "numbering": {
+    "figures": false,
+    "tables": false
+  },
+  "paperFlow": "balanced",
+  "overrides": {
+    "chrome.header.left": "听见谁在唱",
+    "chrome.header.right": "{title}",
+    "chrome.showOnFirstPage": false,
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.pageNumbers.enabled": false,
+    "chrome.footer.left": "{version}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "paper.margin.left": 12,
+    "paper.margin.right": 12,
+    "paper.margin.top": 12,
+    "paper.margin.bottom": 12,
+    "space.heading.before": 13.5,
+    "space.heading.after": 6,
+    "space.paragraph.after": 7.5,
+    "type.size.title": 29,
+    "type.size.h1": 22,
+    "type.size.h2": 14.4,
+    "type.size.body": 11.5,
+    "type.lineHeight.body": 1.64,
+    "table.fontSize": 10.6,
+    "type.size.caption": 9.5,
+    "type.size.note": 9.5,
+    "space.figure.block": 11,
+    "color.accent": "#153158",
+    "color.text": "#10202d",
+    "color.paper": "#ffdd00",
+    "data.palette.categorical": [
+      "#153158",
+      "#10202d"
+    ]
+  }
+}

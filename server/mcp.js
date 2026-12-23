@@ -4,21 +4,26 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-const configuredUrl = new URL(
-  process.env.VIBENOTES_URL || "http://127.0.0.1:4173",
-);
+const link = process.env.VIBENOTES_LINK;
+let configuredUrl;
+try {
+  configuredUrl = new URL(link || process.env.VIBENOTES_URL || "http://127.0.0.1:4173");
+} catch {
+  throw new Error("Invalid VibeNotes local address");
+}
 if (
   configuredUrl.protocol !== "http:" ||
   !["127.0.0.1", "localhost", "[::1]"].includes(configuredUrl.hostname) ||
   configuredUrl.username ||
   configuredUrl.password ||
-  configuredUrl.pathname !== "/" ||
   configuredUrl.search ||
-  configuredUrl.hash
+  (link ? (!/^\/api\/agent-links\/b_[a-f0-9]{24}$/.test(configuredUrl.pathname) ||
+    !/^#vn1_[a-f0-9]{64}$/.test(configuredUrl.hash)) :
+    (configuredUrl.pathname !== "/" || configuredUrl.hash))
 )
-  throw new Error("VIBENOTES_URL must be the local VibeNotes HTTP origin");
+  throw new Error("Use a complete local VIBENOTES_LINK or the local VIBENOTES_URL origin");
 const base = configuredUrl.origin,
-  token = process.env.VIBENOTES_TOKEN;
+  token = link ? configuredUrl.hash.slice(1) : process.env.VIBENOTES_TOKEN;
 if (!token) {
   console.error(
     "VIBENOTES_TOKEN is required; create a scoped binding in the local workspace.",
@@ -27,6 +32,14 @@ if (!token) {
 }
 const client =
   "VibeNotes MCP SDK / " + (process.env.VIBENOTES_CLIENT_NAME || "external");
+if (link) {
+  const entry = await fetch(base + configuredUrl.pathname, {
+    headers: { Authorization: "Bearer " + token },
+    redirect: "error", signal: AbortSignal.timeout(10000),
+  });
+  if (!entry.ok || (await entry.json()).protocol !== "vibenotes.link/1")
+    throw new Error("VibeNotes link is no longer available. Request a new link.");
+}
 const call = async (route, { method = "GET", body, raw = false } = {}) => {
   const r = await fetch(base + "/api" + route, {
     redirect: "error",
@@ -113,6 +126,37 @@ const builder = (name, description, kind) => [
 ];
 const defs = [
   [
+    "design_properties",
+    "Read validated design properties, units, constraints, effective defaults and renderer mappings. For Markdown HTML use target vnote.",
+    {
+      target: { ...str, enum: ["pdf", "pptx", "html", "vnote"] },
+      key: str,
+      system: { ...str, enum: ["S01", "S02", "S03", "S04"] },
+      mode: { ...str, enum: ["standard", "flexible", "creative"] },
+    },
+    [],
+    (a) => call("/design/properties?" + new URLSearchParams(a)),
+  ],
+  [
+    "design_patch",
+    "Validate a Note-only design change. Keys use dot notation. Set save=true only with allowDesign write authorization. Reset keys or all to restore inherited settings. Does not change the mode or human guidance.",
+    {
+      projectId: pid,
+      noteId: nid,
+      expectedRevision: rev,
+      expectedContext: contextHash,
+      set: { type: "object", additionalProperties: true },
+      reset: { oneOf: [{ type: "array", items: str }, { const: "all" }] },
+      save: { type: "boolean", default: false },
+    },
+    ["projectId", "noteId", "expectedRevision", "expectedContext"],
+    ({ projectId, noteId, save, ...body }) =>
+      call(note({ projectId, noteId }) + "/design", {
+        method: save ? "PATCH" : "POST",
+        body,
+      }),
+  ],
+  [
     "design_resolve",
     "Read the saved Note's resolved design, restrictions, targets and relevant authoring guides.",
     { projectId: pid, noteId: nid },
@@ -135,8 +179,8 @@ const defs = [
   ],
   [
     "describe_expression",
-    "Get the declarative component schema, variants, targets, examples and fallback. For direct manipulation use asset-scene.",
-    { id: { ...str, pattern: "^[a-z0-9-]+$" } },
+    "Get a schema, structure, presets, media limits and working examples by C01–C12, expression id or case id.",
+    { id: { ...str, pattern: "^(?:C(?:0[1-9]|1[0-2])|[a-z0-9-]+)$" } },
     ["id"],
     (a) => call("/expressions/" + a.id),
   ],
@@ -194,10 +238,10 @@ const defs = [
   ],
   [
     "list_notes",
-    "List authorized PDF, PPTX and HTML notes.",
-    { projectId: pid },
+    "List authorized notes. Prefer summary=true for discovery, then get_note for current content and rules.",
+    { projectId: pid, summary: { type: "boolean" } },
     ["projectId"],
-    (a) => call("/projects/" + a.projectId + "/notes"),
+    (a) => call("/projects/" + a.projectId + "/notes" + (a.summary ? "?summary=1" : "")),
   ],
   [
     "get_note",
@@ -208,10 +252,10 @@ const defs = [
   ],
   [
     "list_templates",
-    "Discover templates with separate clean starters and complete synthetic examples.",
-    {},
+    "Prefer summary=true to discover templates without large manuscripts. Use get_template for the chosen ID. view=samples lists the research documents.",
+    { view: { type: "string", enum: ["samples", "templates"] }, summary: { type: "boolean" } },
     [],
-    () => call("/templates"),
+    (a) => call("/templates?view=" + (a.view || "templates") + (a.summary ? "&summary=1" : "")),
   ],
   [
     "get_template",
@@ -222,10 +266,10 @@ const defs = [
   ],
   [
     "list_components",
-    "Discover expression families and their variants. Pass a specific variant ID to get_component to read or insert that example.",
-    {},
+    "Use view=foundation for the twelve core components and ready-to-insert cases. The default lists the original expression families.",
+    {view:{type:"string",enum:["foundation","catalog"]}},
     [],
-    () => call("/components"),
+    (a) => call(a.view==="foundation"?"/components?view=foundation":"/components"),
   ],
   [
     "get_component",
@@ -481,6 +525,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         "build_expression_asset",
         "create_note",
         "update_note",
+        "design_patch",
         "render_note",
         "cancel_render",
       ].includes(name),
@@ -491,6 +536,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         "build_expression_asset",
         "create_note",
         "update_note",
+        "design_patch",
         "render_note",
         "cancel_render",
       ].includes(name),

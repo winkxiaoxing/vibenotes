@@ -1,0 +1,39 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "business",
+  "layoutId": "report",
+  "mode": "flexible",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  },
+  "overrides": {
+    "chrome.header.left": "研究报告",
+    "chrome.header.right": "{title}",
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{chapter}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "chrome.showOnFirstPage": false,
+    "space.figure.block": 11,
+    "space.paragraph.after": 5.5,
+    "space.heading.before": 15,
+    "space.heading.after": 6,
+    "type.size.caption": 9.4,
+    "type.size.note": 9.2,
+    "type.size.title": 38,
+    "type.size.h1": 23,
+    "type.size.body": 11.3,
+    "type.lineHeight.body": 1.67,
+    "type.size.subtitle": 16,
+    "data.palette.categorical": [
+      "#174e65",
+      "#b04a25",
+      "#376f61",
+      "#785481"
+    ],
+    "table.fontSize": 10,
+    "chrome.header.rule": 0.7
+  },
+  "paperFlow": "balanced"
+}

@@ -1,25 +1,21 @@
 {
   "id": "style-clarity",
-  "name": "澄明",
-  "english": "Clarity",
+  "name": "澄明 · 产品介绍",
+  "english": "Clarity · Product Story",
   "type": "pptx",
-  "description": "极简产品 · 发布说明与功能介绍",
-  "version": "2.0.0",
+  "description": "用一份真实的模板库更新说明，串起工作台、Agent 链接、组件和多格式交付。",
+  "version": "4.0.0",
   "category": "ppt",
   "builtin": true,
-  "exampleIsSynthetic": true,
+  "exampleIsSynthetic": false,
   "examplePages": 10,
   "capabilities": [
-    "Cover",
-    "Statement",
-    "Metrics",
-    "Comparison",
-    "Architecture",
-    "Process",
-    "Timeline",
-    "Evidence",
-    "Showcase",
-    "Summary"
+    "实机画面",
+    "演示备注",
+    "摄影封面",
+    "原生文字",
+    "定格图",
+    "对照与流程"
   ],
   "order": 14,
   "motionExamples": [
@@ -28,8 +24,30 @@
       "title": "一次任务的产品责任层"
     }
   ],
-  "audience": "评审与项目相关方",
+  "audience": "产品作者、技术布道者、评审团队和试用者",
   "targets": [
     "pptx"
-  ]
+  ],
+  "showcase": {
+    "code": "P01",
+    "section": "showcase",
+    "title": "VibeNotes 协作出版导览",
+    "summary": "模板扩充、文档链接、Agent 编写、表达组件与成品核对。",
+    "scenarios": [
+      "产品介绍",
+      "技术发布",
+      "开源项目演示"
+    ],
+    "components": [
+      "C05",
+      "C07",
+      "C10",
+      "C12"
+    ],
+    "boundary": "实机截图与图形示意分开标示。独立交互使用 HTML 文档。",
+    "recommendedFormat": "pptx",
+    "previousName": "澄明",
+    "previousVersion": "2.0.0"
+  },
+  "editionTitle": "一份更新说明的旅程"
 }

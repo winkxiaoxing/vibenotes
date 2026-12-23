@@ -119,6 +119,8 @@ export async function interactionCheck(html) {
           ok,
         });
       }
+      for (const host of await page.locator("[data-vn-program]").all())
+        checks.push(await checkProgram(host));
       if (!checks.length) fail("SCENE_ABSENT", "该版本没有直接交互场景", 422);
       return {
         status:
@@ -133,4 +135,106 @@ export async function interactionCheck(html) {
       await browser?.close();
     }
   });
+}
+
+// Exercise only the document's own trusted reader. A time-invariant layer is
+// legal, so expose pixel changes separately from state/transport correctness.
+async function checkProgram(host) {
+  await host.scrollIntoViewIfNeeded();
+  await host.locator("canvas").waitFor({ state: "visible" });
+  const read = () =>
+    host.evaluate(async (el) => {
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const canvas = el.querySelector("canvas"),
+        ctl = el.sceneController;
+      const small = document.createElement("canvas");
+      small.width = 80;
+      small.height = 48;
+      const ctx = small.getContext("2d");
+      ctx.drawImage(canvas, 0, 0, 80, 48);
+      const bytes = ctx.getImageData(0, 0, 80, 48).data;
+      let signature = 2166136261;
+      for (const byte of bytes)
+        signature = Math.imul(signature ^ byte, 16777619);
+      return {
+        state: ctl.snapshot(),
+        signature: signature >>> 0,
+        ...ctl.diagnostics(),
+      };
+    });
+  const clock = host.locator("[data-clock]"),
+    control = host.locator("[data-variable]"),
+    reset = host.locator("[data-reset]");
+  const duration = Number(await clock.getAttribute("max"));
+  await reset.click();
+  const before = await read();
+  const target = before.state.time > duration / 2 ? 0.29 : 0.71;
+  await clock.fill((duration * target).toFixed(2));
+  const time = Number(await clock.inputValue());
+  let parameter = true,
+    pointer = true,
+    cue = true;
+  if (await control.count()) {
+    await control.press(
+      before.state.value === Number(await control.getAttribute("min"))
+        ? "End"
+        : "Home",
+    );
+    const current = Number(await control.inputValue());
+    parameter =
+      current !== before.state.value && current === (await read()).state.value;
+  }
+  const stage = host.locator("[data-touch]");
+  if (await stage.count()) {
+    await stage.press(before.state.px > 0.5 ? "ArrowLeft" : "ArrowRight");
+    pointer = (await read()).state.px !== before.state.px;
+  }
+  const after = await read();
+  const jump = host.locator("[data-jump]").last();
+  if (await jump.count()) {
+    await jump.click();
+    cue =
+      (await read()).state.time ===
+      Number(await jump.getAttribute("data-jump"));
+  }
+  await reset.click();
+  const restored = await read();
+  const { id, released } = await host.evaluate((el) => {
+    const c = el.sceneController,
+      id = el.closest("figure")?.id;
+    c.dispose();
+    return {
+      id,
+      released:
+        !c.diagnostics().pixels &&
+        !el.querySelector("canvas") &&
+        !el.sceneController,
+    };
+  });
+  const ok =
+    before.pixels > 0 &&
+    after.frames > before.frames &&
+    parameter &&
+    pointer &&
+    cue &&
+    released &&
+    !after.state.playing &&
+    !after.state.follow &&
+    after.state.time === time &&
+    JSON.stringify(before.state) === JSON.stringify(restored.state) &&
+    before.signature === restored.signature;
+  return {
+    nodeId: id,
+    kind: "composition",
+    before,
+    after,
+    parameter,
+    pointer,
+    cue,
+    released,
+    pixelsChanged: before.signature !== after.signature,
+    ok,
+  };
 }

@@ -1,0 +1,26 @@
+{
+  "id": "deck-boundary",
+  "name": "光影边界 · 钴蓝摄影志",
+  "english": "PHOTOGRAPHY    /    LIGHT & SPACE",
+  "type": "pptx",
+  "description": "黑白街景与钴蓝标线交错。四幅光影研究在窄幅、整幅、错位组三种裁切之间切换，用直方分布和规格表看清画面取舍。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "摄影排版",
+    "影调分布",
+    "双联画",
+    "图版尺寸表"
+  ],
+  "order": 420,
+  "audience": "摄影师、艺术院校和独立出版人",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "光影边界 · 钴蓝摄影志"
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" font-family="Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr16333e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#16333e"/></marker><marker id="arr00766d" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#00766d"/></marker><marker id="arrb54b2c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b54b2c"/></marker><marker id="arr235581" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#235581"/></marker><marker id="arr4d6570" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#4d6570"/></marker><marker id="arrb8c8c9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b8c8c9"/></marker><marker id="arrffffff" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#ffffff"/></marker></defs>
+<rect x="0" y="0" width="800" height="428" fill="white" stroke="none" stroke-width="1"/>
+<path d="M71 248 L484.3066792001457 72.56172330831609 M71 248 L484.3066792001457 423.4382766916839 M71 248 H520" stroke="#16333e" stroke-width="2" fill="none" />
+<path d="M484.3066792001457 423.4382766916839 A449 449 0 0 0 484.3066792001457 72.56172330831609" stroke="#00766d" stroke-width="3" fill="none" />
+<path d="M520 44 V423.4382766916839" stroke="#4d6570" stroke-width="1.7" fill="none" stroke-dasharray="5 5"/>
+<path d="M484.3066792001457 423.4382766916839 V72.56172330831609" stroke="#b54b2c" stroke-width="3.5" fill="none" marker-end="url(#arrb54b2c)"/>
+<path d="M520 248 V52" stroke="#00766d" stroke-width="4" fill="none" marker-end="url(#arr00766d)"/>
+<path d="M177 293 A115 115 0 0 0 177 203" stroke="#4d6570" stroke-width="2" fill="none" />
+<circle cx="71" cy="248" r="6" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="520" cy="248" r="6" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="484.307" cy="72.562" r="6" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="484.307" cy="423.438" r="6" fill="#16333e" stroke="none" stroke-width="2"/>
+<text x="42" y="280" fill="#16333e" text-anchor="start" font-size="27" font-weight="400">O</text>
+<text x="195" y="234" fill="#16333e" text-anchor="start" font-size="25" font-weight="400">h</text>
+<text x="195" y="279" fill="#16333e" text-anchor="start" font-size="25" font-weight="400">h</text>
+<text x="468.307" y="72.56172330831609" fill="#16333e" text-anchor="end" font-size="27" font-weight="400">p₊</text>
+<text x="468.307" y="413.4382766916839" fill="#16333e" text-anchor="end" font-size="27" font-weight="400">p₋</text>
+<text x="537" y="251" fill="#16333e" text-anchor="start" font-size="27" font-weight="400">p</text>
+<text x="545" y="76" fill="#00766d" text-anchor="start" font-size="25" font-weight="400">切向</text>
+<text x="574" y="346" fill="#b54b2c" text-anchor="start" font-size="25" font-weight="400">弦方向</text>
+<path d="M565 339H523L485 315" stroke="#b54b2c" stroke-width="2" fill="none" />
+<text x="38" y="48" fill="#4d6570" text-anchor="start" font-size="24" font-weight="400">q₂ 固定</text>
+</svg>

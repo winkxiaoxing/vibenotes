@@ -1,0 +1,16 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "PANTHEON",
+    "color.accent": "#984420",
+    "color.text": "#302C26",
+    "color.paper": "#F8F5ED",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false
+  }
+}

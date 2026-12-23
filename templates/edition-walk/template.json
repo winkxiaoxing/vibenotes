@@ -1,0 +1,23 @@
+{
+  "id": "edition-walk",
+  "name": "建筑解析 · 万神殿穹顶",
+  "english": "Inside the Pantheon",
+  "type": "pptx",
+  "description": "用六页讲清罗马万神殿的开口、环带和高径比。仰视图与剖面按同一组公开尺寸绘制。",
+  "version": "4.0.0",
+  "category": "ppt",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 6,
+  "capabilities": [
+    "建筑解析",
+    "平剖对读",
+    "尺度核验"
+  ],
+  "order": 44,
+  "audience": "建筑设计师、空间策划与方案评审团队",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "圆厅里的完整球体"
+}

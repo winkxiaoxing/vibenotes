@@ -1,6 +1,283 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>研发验证观测台</title><style>:root{--accent:#61dfc9;--bg:#14263a;--ink:#e1edf2;--line:color-mix(in srgb,var(--ink) 16%,transparent);--muted:color-mix(in srgb,var(--ink) 65%,transparent)}*{box-sizing:border-box}body{margin:0;padding:30px;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}main{max-width:1050px;margin:auto}header{padding:0 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}header small{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:800}h1{font-size:32px;line-height:1.2;letter-spacing:-1px;margin:11px 0 5px}h2{font-size:18px;line-height:1.4;margin:0 0 14px}p{margin:6px 0 13px}.sub,small,footer{color:var(--muted)}.sub{font-size:12px}section{margin:18px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric,.panel{border:1px solid var(--line);padding:16px;border-radius:7px;background:color-mix(in srgb,var(--bg) 92%,var(--ink))}.metric strong{display:block;font-size:32px;line-height:1.3;color:var(--accent);font-weight:700}.metric span{font-size:12px;color:var(--muted)}button,select,input{font:inherit;accent-color:var(--accent)}select,button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:7px 10px}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent)}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}svg{width:100%;height:auto;display:block}footer{font-size:11px;border-top:1px solid var(--line);padding-top:15px;margin-top:24px}label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media(max-width:550px){body{padding:16px}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}h1{font-size:25px}}.bar{display:grid;grid-template-columns:80px 1fr 24px;align-items:center;gap:10px;margin:13px 0}.bar i{height:12px;border-radius:3px;background:var(--accent)}.bar strong{font-size:12px}</style><style data-vn-production="1.2">body{font-family:'Noto Sans CJK SC',sans-serif}.hero{border-top-width:2px}.panel{background:#172e43;border-color:#294358;border-radius:5px}.metric{background:#1b3449;border-color:#5dd9cc}.metric strong,output{font-family:'Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}.controls{padding-bottom:14px;border-bottom:1px solid var(--rule)}.kicker{color:#6ae0d0}.toc a{background:transparent}.m-chart figcaption{padding-bottom:12px}
-.production-chart{font-family:'Noto Sans CJK SC',sans-serif}.mermaid{margin:10px 0;background:transparent!important;white-space:normal!important}.mermaid svg{width:100%;height:auto;max-height:360px}.katex-display{overflow-x:auto;overflow-y:hidden}.panel:has(.production-chart){position:relative}button,input,select{min-height:34px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}@media(max-width:600px){main{padding:18px}.hero h1{font-size:32px}.m-compare{grid-template-columns:1fr}.production-chart{height:240px!important}}.panel img,figure img{max-width:100%;height:auto;object-fit:contain}
-/* Compact document figures retain room for the method, data and reading notes. */
-body{font-size:14px;line-height:1.6}.panel{padding:14px}.metric{padding:13px;gap:4px}.metric strong{font-size:32px;line-height:1.15}.grid,.split{gap:12px}.m-chart{margin:8px 0}.m-chart figcaption{font-size:12px;line-height:1.4;gap:8px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{font-size:11px}.m-source{margin-top:7px;padding-top:5px;line-height:1.5}.production-chart{height:220px!important}.m-chart svg,.m-diagram svg,.m-illustration svg,.mermaid svg{max-height:250px}.viz{max-height:260px}.m-formula{font-size:20px;padding:14px 8px}.panel label{margin:10px 0;font-size:13px}.controls{gap:8px;margin:9px 0}.state{margin:11px 0}.state span{padding:8px 10px}th,td{padding-top:8px;padding-bottom:8px}details{padding:9px 0}.vn-motion-study{padding-top:16px!important;margin-top:20px!important}.vn-motion-study figcaption{margin-bottom:10px!important}.vn-motion-study .vn-motion svg{max-height:330px}.vn-motion-study .vn-motion-controls{margin:10px 0}.vn-motion-study .vn-motion-note{font-size:11px;line-height:1.5}.study-reading{margin:10px 0 14px;padding:8px 11px;line-height:1.6}
-@media(max-width:620px){.production-chart{height:220px!important}.viz{max-height:240px}.vn-motion-study .vn-motion svg{max-height:300px}}
-</style></head><body><main><header><small>OBSERVATORY / 待填充</small><h1>研发验证观测台</h1><p class="sub">填写授权事项与状态；总数、筛选结果和下一步以同一份记录为准。</p></header><div class="grid"><div class="metric"><span>全部事项</span><strong id="total">0</strong></div><div class="metric"><span>已验证</span><strong id="verified">0</strong></div><div class="metric"><span>待处理 / 阻塞</span><strong id="pending">0</strong></div></div><section class="panel"><h2>验证状态分布</h2><div id="bars"></div></section><section><label>筛选状态 <select id="filter"><option value="">全部</option><option>待验证</option><option>已验证</option><option>阻塞</option></select></label><table><thead><tr><th>ID</th><th>模块</th><th>状态</th><th>下一步</th></tr></thead><tbody id="rows"></tbody></table><p id="empty" class="sub">暂无匹配记录。</p></section><footer>VibeNotes · 本地交互模板 · 数据以用户授权材料为准</footer></main><script>const rows=[];const sel=document.querySelector('#filter');function render(){let a=rows.filter(r=>!sel.value||r.status===sel.value);document.querySelector('#total').textContent=rows.length;document.querySelector('#verified').textContent=rows.filter(r=>r.status==='已验证').length;document.querySelector('#pending').textContent=rows.filter(r=>r.status!=='已验证').length;let body=document.querySelector('#rows');body.replaceChildren(...a.map(r=>{let tr=document.createElement('tr');[r.id,r.module,r.status,r.next].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.append(td)});return tr}));document.querySelector('#empty').hidden=a.length>0;const s=document.querySelector('#bars');s.replaceChildren(...['已验证','待验证','阻塞'].map(k=>{let n=rows.filter(r=>r.status===k).length;let d=document.createElement('div');d.className='bar';let l=document.createElement('span');l.textContent=k;let b=document.createElement('i');b.style.width=(rows.length?n/rows.length*100:0)+'%';let c=document.createElement('strong');c.textContent=n;d.append(l,b,c);return d}))}sel.addEventListener('change',render);render();</script><script>(()=>{const data=[];const previous=Promise.resolve(window.__VIBENOTES_READY__);window.__VIBENOTES_READY__=previous.then(async()=>{const charts=[];for(const item of data){const element=document.getElementById(item.id),chart=echarts.init(element,null,{renderer:'svg'});chart.setOption({...item.option,animation:false,tooltip:{trigger:'item'}});charts.push(chart);const observer=new ResizeObserver(()=>{if(element.clientWidth>0)chart.resize()});observer.observe(element)}window.addEventListener('resize',()=>charts.forEach(chart=>chart.resize()));})})();</script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>采样帧与时间 · VibeNotes</title>
+<style data-publication="audio">
+
+html{scroll-behavior:smooth}
+body:has(.stage){margin:0}
+body main.vn-raw-flow:has(.stage){max-width:none;padding:0;column-count:1}
+body .stage,body .spread{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;
+  width:100%;aspect-ratio:16 / 9;min-height:520px;margin:0;padding:2.75vw 4.5vw 2.25vw;gap:1.6vw;
+  color:var(--ink-on);background:var(--ground);box-sizing:border-box;
+  font:450 clamp(14px,1.42vw,24px)/1.67 "Noto Sans CJK SC",sans-serif;
+  font-variant-numeric:tabular-nums;--hair:color-mix(in srgb,currentColor 34%,transparent)}
+body :is(.stage,.spread) *{box-sizing:border-box}
+body :is(.stage,.spread) :is(p,figure,h1,h2,h3,figcaption,blockquote){margin:0;max-width:none;color:inherit;border:0;padding:0}
+body :is(.stage,.spread) :is(h1,h2,h3){letter-spacing:-.048em;line-height:1.13;text-wrap:balance}
+body :is(.stage,.spread) :is(h1,h2){font-family:inherit;font-size:4.1vw;font-weight:800}
+body :is(.stage,.spread) h3{font-size:1.65vw;font-weight:700;line-height:1.32}
+body :is(.stage,.spread) p{text-wrap:pretty}
+body :is(.stage,.spread) canvas{width:100%;height:100%;display:block;min-width:0;object-fit:contain}
+body :is(.stage,.spread) :is(img,svg){display:block;max-width:100%}
+body :is(.stage,.spread) :is(button,a,input){cursor:pointer;touch-action:manipulation}
+body :is(.stage,.spread) :is(button,a){display:inline-flex;align-items:center;justify-content:center;
+  font:600 clamp(12px,1.16vw,23px)/1.5 "Noto Sans CJK SC",sans-serif;letter-spacing:0;white-space:nowrap;border:1px solid currentColor;
+  background:transparent;color:inherit;border-radius:0;padding:.53em 1.1em;text-decoration:none;min-height:34px;transition:background-color .2s,color .2s}
+body :is(.stage,.spread) :is(button:hover,button[aria-pressed=true]:not([data-play]),a:hover){color:var(--ground);background:var(--ink-on);border-color:var(--ink-on)}
+body :is(.stage,.spread) :focus-visible{outline:.2rem solid currentColor;outline-offset:4px}
+body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{display:flex;align-items:center;gap:2.18vw;min-width:0;
+  font:600 clamp(11px,1.03vw,23px)/1.45 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.065em;position:relative;z-index:3}
+body :is(.stage,.spread) .folio-top{border-bottom:1px solid var(--hair);padding-bottom:.83vw}
+body :is(.stage,.spread) .folio-top b{font:800 1.7em/1.1 "DejaVu Sans","Noto Sans CJK SC",sans-serif;letter-spacing:-.065em}
+body :is(.stage,.spread) .folio-end{border-top:1px solid var(--hair);padding-top:.91vw;justify-content:space-between}
+body :is(.stage,.spread) .folio-top button,body :is(.stage,.spread) .folio-end a{font-size:inherit;letter-spacing:.02em;border:0;padding:3px 0;min-height:28px;margin-left:auto}
+body :is(.stage,.spread) .folio-top button:hover,body :is(.stage,.spread) .folio-end a:hover{color:inherit;background:none;text-decoration:underline;text-underline-offset:.35em}
+body .stage button[data-play]:before{content:"▶";font-size:.8em;margin-right:.7em}
+body .stage button[data-play][aria-pressed=true]:before{content:"Ⅱ"}
+body :is(.stage,.spread) .micro{font:600 1.02vw/1.4 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.08em}
+body :is(.stage,.spread) .slider{display:grid;grid-template-columns:1fr auto;gap:.36em 1em;align-items:center;font-weight:600;font-size:clamp(13px,1.2vw,22px)}
+body :is(.stage,.spread) .slider output{font:700 1.15em/1 "Liberation Mono","Noto Sans CJK SC",monospace;font-variant-numeric:tabular-nums}
+body :is(.stage,.spread) input[type=range]{accent-color:var(--hot,currentColor);width:100%;min-width:0;margin:0;grid-column:1/-1;height:1.4em;padding:0}
+body :is(.stage,.spread) .columns{display:grid;min-height:0;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center}
+body :is(.stage,.spread) .columns>*{min-width:0;min-height:0}
+body :is(.stage,.spread) .copy{display:grid;align-content:center;gap:1.6vw}
+body :is(.stage,.spread) .switches{display:flex;gap:.64em;align-items:center;flex-wrap:wrap}
+body :is(.stage,.spread) .key{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);padding-top:1.4vw;gap:1em}
+body :is(.stage,.spread) .key strong{font-size:2.2em;line-height:1.14}
+body .spread{--ground:#f8f6f1;--ink-on:#1a252d}
+body .spread figcaption{font-size:.8em;line-height:1.55;margin-top:.7em}
+@media(max-width:880px){
+ body .stage,body .spread{aspect-ratio:auto;display:flex;flex-direction:column;gap:24px;padding:24px clamp(20px,5vw,42px);min-height:0;font-size:16px}
+ body :is(.stage,.spread) .columns{display:flex;flex-direction:column;align-items:stretch;gap:26px}
+ body :is(.stage,.spread) .copy{gap:18px}
+ body :is(.stage,.spread) :is(h1,h2){font-size:clamp(32px,7vw,55px)}
+ body :is(.stage,.spread) h3{font-size:20px}
+ body :is(.stage,.spread) .micro{font-size:12px}
+ body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{gap:12px;letter-spacing:0;font-size:11px}
+ body :is(.stage,.spread) .folio-top{padding-bottom:12px}body :is(.stage,.spread) .folio-end{padding-top:12px}
+ body :is(.stage,.spread) .folio-top b{font-size:16px}
+ body :is(.stage,.spread) .key{padding-top:15px}
+ body :is(.stage,.spread) .switches button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body :is(.stage,.spread) *{transition:none!important;animation:none!important}}
+@media print{body .stage,body .spread{break-inside:avoid}body :is(.stage,.spread) .folio-top button{display:none}}
+
+
+body .stage.sound{--ground:#071a24;--ink-on:#e4fbff;--hot:#77e7ee;background:radial-gradient(ellipse at 76% 56%,#113f48,transparent 69%),var(--ground)}
+body .sound .columns{grid-template-columns:32% 1fr;gap:6.7vw}
+body .sound h1{font-weight:600;font-size:4.8vw}
+.sound #gain,.sound i{color:var(--hot);font:500 7.7vw/.98 "Liberation Sans",sans-serif;letter-spacing:-.08em}
+.sound i{font-size:3.6vw;letter-spacing:-.03em}
+.sound .scope{display:grid;grid-template-rows:auto 12vw auto 12vw auto;gap:1.1vw}
+.sound .scope .micro{font-size:1.28vw;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #89abb244;padding-top:.62em}
+.sound .scope b{font:600 1.45em/1 monospace;color:#ff9965}
+.sound .scope .micro:nth-child(3) b{color:#87e9ed}
+.sound .scope figcaption{font-size:.8em;color:#b6d6db}
+body .spread.handoff{--ground:#e1eaeb;--ink-on:#0c2b34;--hot:#006874}
+body .handoff .columns{grid-template-columns:46% 1fr;gap:6vw}
+body .handoff h2{font-size:3.7vw;margin-top:1.4vw}
+.speaker{position:relative;overflow:hidden;height:24.5vw;background:#0f2a34}
+.speaker img{height:100%;width:100%;object-fit:cover}
+.speaker strong{position:absolute;bottom:-.055em;left:.075em;color:#e1eaeb;font:700 7vw/1 "Liberation Sans",sans-serif;letter-spacing:-.09em;text-shadow:0 0 1.7vw #02141c}
+body .handoff #route{height:13vw}
+body .handoff #decision{min-height:3.34em}
+@media(max-width:880px){
+ body .sound h1{font-size:11vw}.sound #gain{font-size:19vw}.sound i{font-size:7vw}
+ .sound .scope{grid-template-rows:auto 22vw auto 22vw auto;gap:14px}
+ .sound .scope .micro{font-size:14px}.speaker{height:50vw}.speaker strong{font-size:19vw}
+ body .handoff h2{font-size:8vw;margin-top:15px}
+ body .handoff #route{height:29vw}
+}
+
+</style>
+</head><body>
+<main>
+<header class="stage sound" id="opening" data-edition-cover data-vn-page="sound" data-vn-title="渲染量子">
+ <div class="folio-top"><b>VibeNotes</b><span>WEB AUDIO　/　01</span><button type="button" data-play aria-pressed="true">暂停动态</button></div>
+ <div class="columns">
+  <div class="copy">
+    <h1>采样帧与时间</h1>
+    <p>调节采样率。一个渲染量子始终是 128 帧，它覆盖的音频有多长？</p>
+    <div><div class="micro">单个量子的时长</div><strong id="gain" aria-live="polite">2.667</strong><i> ms</i></div>
+    <label class="slider" for="load"><span>采样率</span><output id="loadValue" for="load">3</output><input type="range" id="load" min="0" max="4" step="1" value="3"></label>
+  </div>
+  <figure class="scope">
+    <div class="micro">A　/　128 帧 <b id="batchTime"></b></div>
+    <canvas id="batchWave" aria-label="一个渲染量子的时长"></canvas>
+    <div class="micro">B　/　256 帧 <b id="streamTime"></b></div>
+    <canvas id="streamWave" aria-label="两个渲染量子的时长"></canvas>
+    <figcaption>相同横轴　/　0 – 12 ms　　竖线标出量子边界</figcaption>
+  </figure>
+ </div>
+ <div class="folio-end"><span>W3C Web Audio API 1.0　/　按帧推算，未测量设备延迟。</span><a href="#detail">逐帧复核 ↓</a></div>
+</header>
+<section class="spread handoff" id="detail" data-edition-body data-vn-page="handoff" data-vn-title="逐帧复核">
+ <div class="folio-top"><b>VibeNotes</b><span>FRAME INDEX　/　02</span></div>
+ <div class="columns">
+  <figure>
+    <div class="speaker"><img src="assets/edition-acoustic.webp" alt="声音设备概念图"><strong id="tasks">48 kHz</strong></div>
+    <h2>声道数翻倍呢？</h2>
+    <figcaption>切换单声道和双声道。每帧里的采样值个数变了，同样帧数的音频时长保持不变。</figcaption>
+  </figure>
+  <div class="copy">
+   <div class="switches"><button type="button" value="1" data-isolate>单声道</button><button type="button" value="2" data-isolate>双声道</button></div>
+   <canvas id="route" aria-label="两个量子的帧位置与声道对照"></canvas>
+   <label class="slider" for="moment"><span>累计帧数</span><output id="momentValue" for="moment">128</output><input type="range" id="moment" min="0" max="256" step="1" value="128"></label>
+   <p id="decision" aria-live="polite"></p>
+   <div class="switches"><button id="late" type="button">128 帧</button><button id="fresh" type="button">256 帧</button></div>
+  </div>
+ </div>
+ <div class="folio-end"><span>时长（毫秒）＝ 1,000 × 帧数 ÷ 每秒采样帧数</span><a href="#opening">切换采样率 ↑</a></div>
+</section>
+</main>
+<script data-publication="audio">
+(function reader(study, data) {
+  const $ = (s) => document.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)];
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== String(v)) el.textContent = v;
+  };
+  const group = (selector, value) =>
+    $$(selector).forEach((el) =>
+      el.setAttribute("aria-pressed", String(el.value === String(value))),
+    );
+  const animations = [],
+    button = $(".stage [data-play]"),
+    preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !preference.matches,
+    visible = true,
+    clock = 0,
+    last = 0,
+    frame = 0;
+  const draw = () => animations.forEach((fn) => fn(clock));
+  function step(now) {
+    frame = 0;
+    if (!playing || document.hidden || !visible) return;
+    if (!last || now - last >= 32) {
+      clock += last ? Math.min((now - last) / 1000, 0.066) : 0;
+      last = now;
+      draw();
+    }
+    frame = requestAnimationFrame(step);
+  }
+  function sync() {
+    button.setAttribute("aria-pressed", String(playing));
+    button.textContent = playing ? "暂停动态" : "播放动态";
+    if (frame) cancelAnimationFrame(frame);
+    last = frame = 0;
+    if (playing && visible && !document.hidden)
+      frame = requestAnimationFrame(step);
+  }
+  function play(state) {
+    playing = state;
+    sync();
+    draw();
+  }
+  function animate(fn) {
+    animations.push(fn);
+    fn(clock);
+  }
+  function canvas(selector, w, h, fn, live = true) {
+    const el = $(selector),
+      ctx = el.getContext("2d");
+    function paint(t = clock) {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const scale = Math.min(
+        2,
+        Math.max(0.4, Math.ceil(el.clientWidth * ratio) / w),
+      );
+      const width = Math.round(w * scale),
+        height = Math.round(h * scale);
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
+      ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      fn(ctx, t, w, h);
+      ctx.restore();
+    }
+    new ResizeObserver(() => paint()).observe(el);
+    if (live) animate(paint);
+    else paint();
+    return () => paint();
+  }
+  button.addEventListener("click", () => play(!playing));
+  preference.addEventListener("change", () => play(!preference.matches));
+  document.addEventListener("visibilitychange", sync);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    sync();
+  }).observe($(".stage"));
+  study(
+    {
+      $,
+      $$,
+      group,
+      set,
+      canvas,
+      draw,
+      animate,
+      play,
+      playing: () => playing,
+      now: () => clock,
+    },
+    data,
+  );
+  document.fonts.ready.then(draw);
+  sync();
+})(function ({$, $$, set, canvas, group, draw}, m) {
+    const picker=$("#load"),cursor=$("#moment");
+    picker.max=m.rates.length-1;
+    let channels=1;
+    const rate=()=>m.rates[+picker.value];
+    const duration=frames=>1000*frames/rate();
+    const pretty=frames=>duration(frames).toFixed(3)+" ms";
+    for(const [k,id] of ["batch","stream"].entries()){
+      canvas("#"+id+"Wave",690,150,(c,t)=>{
+        const n=(k+1)*m.frames,width=duration(n)*54;
+        c.font="18px monospace";c.textAlign="center";c.fillStyle="#b2ccc9";
+        for(let i=0;i<=12;i+=2){
+          c.fillText(i+"",20+54*i,139);
+          c.fillRect(20+54*i,104,1,9);
+        }
+        c.fillStyle="#56767b";c.fillRect(20,105,648,1);
+        c.fillStyle=k?"#86eaea":"#ff9c64";
+        c.fillRect(20,25,width,62);
+        c.fillStyle="#0c2e38";
+        if(k)c.fillRect(20+width/2,18,3,78);
+        for(let j=0;j<=n;j+=8)c.fillRect(20+width*j/n,65,1,22);
+        c.fillStyle="white";c.fillRect(20+width,13,2,84);
+        c.globalAlpha=.4;c.fillRect(20+width*((t*.35)%1),24,3,65);
+      });
+    }
+    const redraw=canvas("#route",660,188,(c)=>{
+      const x=+cursor.value/256*628+16;
+      c.font="21px sans-serif";c.textAlign="center";c.fillStyle="#173c46";
+      for(let k=0;k<channels;k++){
+        c.fillStyle="#aec8c6";c.fillRect(16,15+k*56,628,45);
+        c.fillStyle=k?"#a84416":"#075b67";c.fillRect(16,15+k*56,x-16,45);
+        c.fillStyle="#e1eaeb";for(let i=1;i<64;i++) c.fillRect(16+628*i/64,15+k*56,1,45);
+      }
+      c.fillStyle="#143e42";c.fillRect(x-1,4,3,132);c.fillText("128",330,174);
+      c.fillText("0",16,174);c.fillText("256",627,174);
+    },false);
+    function update(){
+      set("tasks",rate()/1000+" kHz");set("loadValue",rate()/1000+" kHz");
+      picker.setAttribute("aria-valuetext",rate()+" Hz");
+      set("batchTime",pretty(m.frames));set("streamTime",pretty(2*m.frames));
+      set("gain",duration(m.frames).toFixed(3));
+      set("momentValue",cursor.value+" 帧");
+      set("decision",cursor.value+" 帧 × "+channels+" 声道，共 "+(+cursor.value*channels)+" 个采样值。音频时长为 "+pretty(+cursor.value)+"。");
+      group("[data-isolate]",channels);redraw();draw();
+    }
+    $$("[data-isolate]").forEach(b=>b.onclick=()=>{channels=+b.value;update()});
+    $("#late").onclick=()=>{cursor.value=m.frames;update()};
+    $("#fresh").onclick=()=>{cursor.value=m.frames*2;update()};
+    cursor.oninput=picker.oninput=update;update();
+  },{"frames":128,"rates":[22050,32000,44100,48000,96000]});
+</script>
+</body></html>

@@ -1,36 +1,24 @@
 {
   "id": "style-observatory",
-  "name": "观测",
-  "english": "Observatory",
+  "name": "Web Audio · 帧时钟",
+  "english": "Audio clock",
   "type": "html",
-  "description": "深色仪表 · 研发验证状态与数据探索",
-  "version": "2.0.0",
+  "description": "切换采样率，对照 128 帧和 256 帧的音频时长。逐帧移动游标，查看双声道采样值和时间。",
+  "version": "4.0.0",
   "category": "html",
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 5,
+  "exampleIsSynthetic": false,
+  "examplePages": 2,
+  "exampleSections": 2,
   "capabilities": [
-    "指标",
-    "交互图表",
-    "数据筛选",
-    "事件回放",
-    "三维旋转",
-    "参数计算",
-    "章节"
+    "采样率扫描",
+    "量子对照",
+    "帧时间换算"
   ],
-  "order": 17,
-  "motionExamples": [
-    {
-      "componentId": "motion-factory",
-      "title": "观察工序瓶颈如何形成"
-    },
-    {
-      "componentId": "motion-exploded",
-      "title": "装配结构与观察角度"
-    }
-  ],
-  "audience": "需要自行核对数据和模型的读者",
+  "order": 56,
+  "audience": "音频工程师、开发者和测试团队",
   "targets": [
     "html"
-  ]
+  ],
+  "editionTitle": "一帧有多长？"
 }

@@ -1,0 +1,23 @@
+{
+  "id": "poster-synth",
+  "name": "音乐 · Song Maker",
+  "english": "Song Maker",
+  "type": "pdf",
+  "description": "用整条蓝色横切面安放乐器意象。下方的浅灰信息区留给任务和入口。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "高对比切片",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 61,
+  "audience": "音乐教育与在线工具",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "在格子里作曲"
+}

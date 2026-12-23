@@ -1,0 +1,23 @@
+{
+  "id": "edition-dispatch",
+  "name": "项目快报",
+  "english": "Dispatch",
+  "type": "pdf",
+  "description": "在一页内读完当天变更、证据与下一步。",
+  "version": "2.4.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 2,
+  "capabilities": [
+    "变更摘要",
+    "交付清单",
+    "决策与回执"
+  ],
+  "order": 33,
+  "audience": "交付负责人、项目团队和值班同事",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "交稿前的最后一改"
+}

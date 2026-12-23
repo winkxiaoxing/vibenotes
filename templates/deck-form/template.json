@@ -1,0 +1,26 @@
+{
+  "id": "deck-form",
+  "name": "秩序 · 瑞士网格",
+  "english": "EXHIBITION DESIGN     /     CONCRETE AND LIGHT",
+  "type": "pptx",
+  "description": "朱红日期块、四分区封面和黑白建筑图。用十二栏栅格、动线、比较柱图和施工甘特表说明一场小型建筑展。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "建筑提案",
+    "瑞士国际主义",
+    "模数图",
+    "甘特表"
+  ],
+  "order": 422,
+  "audience": "建筑设计、展览策划和设计答辩",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "秩序 · 瑞士网格"
+}

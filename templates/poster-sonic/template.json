@@ -1,0 +1,23 @@
+{
+  "id": "poster-sonic",
+  "name": "音乐 · Sonic Pi",
+  "english": "Sonic Pi",
+  "type": "pdf",
+  "description": "荧光色标题和等宽代码对照。让波形穿过左右两边，用可运行的短句邀请读者试听。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "相位叠线",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 49,
+  "audience": "声音艺术与编程教育",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "写一行，听一声"
+}
