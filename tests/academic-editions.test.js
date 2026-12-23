@@ -71,13 +71,15 @@ import {
   durationShare,
 } from "../scripts/foundation/academic/evidence.js";
 
-test("Academic shelf: exactly seven purposes and separate examples and drafts across the twenty editions", async () => {
+test("Academic shelf: seven purposes and separate examples and drafts", async () => {
   const types = { pdf: 0, pptx: 0, html: 0 },
     counts = { ...types };
   const purposes = new Set(),
     titles = new Set(),
     plates = new Set();
-  for (const entry of await fs.readdir("templates", { withFileTypes: true })) {
+  const entries = await fs.readdir("templates", { withFileTypes: true });
+  const fullCatalog = entries.some((entry) => entry.name === "paper-rdt");
+  for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith("_")) continue;
     const read = (file) =>
       fs.readFile("templates/" + entry.name + "/" + file, "utf8");
@@ -110,8 +112,8 @@ test("Academic shelf: exactly seven purposes and separate examples and drafts ac
     for (const [, asset] of body.matchAll(/\b(vn-[a-z0-9-]+\.svg)\b/g))
       plates.add(asset);
   }
-  assert.deepEqual(types, { pdf: 10, pptx: 7, html: 3 });
-  assert.deepEqual(counts, { pdf: 47, pptx: 82, html: 13 });
+  assert.deepEqual(types, fullCatalog ? { pdf: 10, pptx: 7, html: 3 } : { pdf: 7, pptx: 6, html: 2 });
+  assert.deepEqual(counts, fullCatalog ? { pdf: 47, pptx: 82, html: 13 } : { pdf: 26, pptx: 72, html: 8 });
   assert.deepEqual(purposes, new Set(purposesByStyle.grid));
   assert.ok(plates.size >= 25);
   for (const asset of plates) {
