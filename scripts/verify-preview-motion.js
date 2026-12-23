@@ -11,12 +11,12 @@ let page;
 try{
   const p=await h.store.createProject({name:"Preview geometry regression"});
   for(const name of ["image-lab.js"])
-    await h.store.uploadAsset(p.id,name,await fs.readFile("examples/research-studio/"+name));
-  const {ImageLab}=vm.runInNewContext((await fs.readFile("examples/research-studio/image-lab.js","utf8"))+"\n;({ImageLab})");
+    await h.store.uploadAsset(p.id,name,await fs.readFile("tests/fixtures/render-lab/"+name));
+  const {ImageLab}=vm.runInNewContext((await fs.readFile("tests/fixtures/render-lab/image-lab.js","utf8"))+"\n;({ImageLab})");
   const sample=ImageLab.render(950,400,Math.PI/10),pixels=ImageLab.combine(950,400,sample.rgb,sample.depth,"split",.54);
   await h.store.uploadAsset(p.id,"render-plate.png",await sharp(Buffer.from(pixels),{raw:{width:950,height:400,channels:4}}).png().toBuffer());
   // Other illustrative pictures are not needed for this canvas-based document.
-  const html=await fs.readFile("examples/research-studio/optics.html","utf8");
+  const html=await fs.readFile("tests/fixtures/render-lab/optics.html","utf8");
   const n=await h.store.createNote(p.id,{title:"成像实验室缩放回归",templateId:"style-observatory",content:html});
   const r=await h.renderer.render(p.id,n.id,{expectedRevision:n.revision});
   page=await (await getBrowser()).newPage({viewport:{width:1600,height:1000}});

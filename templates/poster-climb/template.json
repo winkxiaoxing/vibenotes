@@ -1,0 +1,23 @@
+{
+  "id": "poster-climb",
+  "name": "运动 · 巴黎攀岩赛制",
+  "english": "UP!",
+  "type": "pdf",
+  "description": "借上升的斜线表现攀爬方向，底部以年份和两项赛制建立对照。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "倾斜大字",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 57,
+  "audience": "体育赛事与公众教育",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "攀岩两项"
+}

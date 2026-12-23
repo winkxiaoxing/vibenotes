@@ -8,5 +8,38 @@
   "numbering": {
     "tables": true,
     "figures": true
-  }
+  },
+  "overrides": {
+    "color.accent": "#244b89",
+    "chrome.header.left": "研究论文　 /　 文献再分析",
+    "chrome.header.right": "{title}",
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{version}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "chrome.showOnFirstPage": false,
+    "space.figure.block": 8,
+    "space.paragraph.after": 5.5,
+    "space.heading.before": 12,
+    "space.heading.after": 6,
+    "type.size.caption": 9.4,
+    "type.size.note": 9.2,
+    "type.size.body": 10.3,
+    "type.size.title": 23,
+    "type.size.h1": 15,
+    "type.size.h2": 12,
+    "type.lineHeight.body": 1.54,
+    "type.paragraph.indent": 2,
+    "type.align.body": "justify",
+    "table.fontSize": 9.4,
+    "numbering.headings": true,
+    "bibliography.style": "numeric",
+    "color.text": "#14243f",
+    "color.paper": "#ffffff",
+    "data.palette.categorical": [
+      "#244b89",
+      "#784497"
+    ]
+  },
+  "paperFlow": "balanced"
 }

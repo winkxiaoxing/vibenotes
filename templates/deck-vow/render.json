@@ -1,0 +1,22 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "ROSEWOOD",
+    "color.accent": "#7E425C",
+    "color.text": "#281C29",
+    "color.paper": "#FBF2EE",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#7E425C",
+      "#281C29",
+      "#896748",
+      "#E9D2DB"
+    ]
+  }
+}

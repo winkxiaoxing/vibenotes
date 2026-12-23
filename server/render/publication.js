@@ -1,9 +1,10 @@
+import { applyBlocks, decorateFigure } from "./block-layout.js";
 import { parseHTML } from "linkedom";
 import { fail } from "../core/utils.js";
 import { tableAlignments } from "./markdown.js";
 
 // Ordinary Markdown headings/links remain the authoring contract. Numbering is opt-in.
-export function publication(html, config = {}) {
+export function publication(html, config = {}, model, values = {}) {
   const { document } = parseHTML(html),
     v2 = config.designVersion === "2.0.0" || config.syntax === "markdown",
     options = v2
@@ -12,6 +13,7 @@ export function publication(html, config = {}) {
     used = new Set(),
     counters = [0, 0, 0, 0, 0, 0],
     headings = [];
+  const nodes = applyBlocks(document, model, values);
   const slug = (text) => text.trim().replace(/\s+/g, "-");
   const unique = (base) => {
     let candidate = base || "section",
@@ -24,29 +26,43 @@ export function publication(html, config = {}) {
     ".m-paper-title h1,.m-paper-body h1,.m-paper-body h2,.m-paper-body h3,.m-paper-body h4,.m-paper-body h5,.m-paper-body h6",
   )) {
     const article = heading.closest("article"),
-      excluded = ["book-cover", "toc"].includes(article?.dataset.layout),
+      excluded = ["book-cover", "cover", "toc"].includes(
+        article?.dataset.layout,
+      ),
       original = heading.textContent,
       level = Number(heading.localName.slice(1)) - 1;
     heading.id = unique(heading.id || slug(original));
-    if (options.headings && !excluded) {
+    if (
+      options.headings &&
+      !excluded &&
+      (!heading.dataset.vnNode || heading.dataset.vnSection)
+    ) {
       for (let i = 0; i < level; i++) if (!counters[i]) counters[i] = 1;
       counters[level]++;
       counters.fill(0, level + 1);
       const span = document.createElement("span");
       span.className = "vn-section-number";
-      span.textContent = counters.slice(0, level + 1).join(".") + " ";
+      span.textContent =
+        (heading.dataset.vnSection || counters.slice(0, level + 1).join(".")) +
+        " ";
       heading.prepend(span);
     }
     heading.dataset.vnReference = heading.textContent;
-    if (!excluded)
+    if (
+      !excluded &&
+      heading.dataset.vnRole !== "title" &&
+      heading.dataset.vnToc !== "false" &&
+      (!v2 || level <= (values["nav.toc.depth"] ?? 3))
+    )
       headings.push({
         text: heading.textContent,
         id: heading.id,
+        nodeId: heading.dataset.vnNode,
         level: heading.localName,
       });
   }
   const manuscript = ["iclr", "robotics"].includes(config.publicationStyle);
-  if (options.figures || manuscript)
+  if (options.figures || manuscript || v2)
     for (const paragraph of document.querySelectorAll(".m-paper-body p")) {
       if (
         !paragraph.children.length ||
@@ -72,17 +88,22 @@ export function publication(html, config = {}) {
         const width = image.getAttribute("title")?.match(/^width=(\d{1,2})%$/);
         if (width && +width[1] >= 10) image.style.width = width[1] + "%";
       }
+      for (const a of paragraph.attributes)
+        figure.setAttribute(a.name, a.value);
       figure.append(...images);
       if (caption.textContent) figure.append(caption);
       paragraph.replaceWith(figure);
     }
   for (const [selector, label, enabled, prefix] of [
     [".m-paper-body figure", "图", options.figures, "figure"],
-    [".m-paper-body table", "表", options.tables, "table"],
+    [".m-paper-body table:not(.vn-matrix)", "表", options.tables, "table"],
   ]) {
     let count = 0;
     for (const element of document.querySelectorAll(selector)) {
-      const number = ++count;
+      const number = Number(element.dataset.vnNumber) || count + 1;
+      count = Math.max(count, number);
+      if (prefix === "figure")
+        decorateFigure(element, nodes.get(element.dataset.vnNode), document);
       element.id = unique(element.id || prefix + "-" + number);
       element.dataset.vnReference = label + " " + number;
       if (enabled) {
@@ -108,15 +129,47 @@ export function publication(html, config = {}) {
       }
     }
   }
-  for (const table of document.querySelectorAll(".m-paper-body table")) {
+  if (values["figure.caption.position"] === "top") {
+    for (const f of document.querySelectorAll("figure")) {
+      const cap = f.querySelector("figcaption");
+      if (cap) f.prepend(cap);
+    }
+  }
+  for (const table of document.querySelectorAll(".m-paper-body table:not(.vn-matrix)")) {
     const heads = [...table.querySelectorAll("thead th")],
-      rows = [...table.querySelectorAll("tbody tr")];
+      rows = [...table.querySelectorAll("tbody tr:not(.vn-table-note)")];
+    // Keep the last data row and its notes together without repeating the
+    // notes as a tfoot. A row group must never cut across a merged cell.
+    const noteRow = table.querySelector("tbody > tr.vn-table-note");
+    if (noteRow && rows.length) {
+      let first = rows.length - 1;
+      for (let i = first - 1; i >= 0; i--) {
+        if (
+          [...rows[i].children].some(
+            (cell) => i + Number(cell.getAttribute("rowspan") || 1) > first,
+          )
+        )
+          first = i;
+      }
+      const tail = document.createElement("tbody");
+      tail.className = "vn-table-tail";
+      const body = noteRow.parentElement;
+      body.after(tail);
+      tail.append(...rows.slice(first), noteRow);
+      if (!body.childElementCount) body.remove();
+    }
+    // Structured headers can have a different cell count in each row. Use the
+    // column indices already validated by the data adapter, not flattened headers.
+    if(table.hasAttribute("data-table-preset"))continue;
     const alignments = tableAlignments(
       [heads, ...rows.map((row) => [...row.children])].map((row) =>
         row.map((cell) => cell.textContent),
       ),
       heads.map((head) => head.style.textAlign),
     );
+    for (const [i, a] of alignments.entries())
+      if (a === "right" && !heads[i].style.textAlign)
+        alignments[i] = values["table.numeric.align"] || a;
     for (let column = 0; column < heads.length; column++)
       for (const cell of [
         heads[column],
@@ -133,14 +186,18 @@ export function publication(html, config = {}) {
       ".m-paper-body section > eqn",
     )) {
       const section = eqn.parentElement;
-      number++;
+      number = Number(section.dataset.vnNumber) || number + 1;
       section.id = unique(section.id || "equation-" + number);
       section.classList.add("vn-equation");
       section.dataset.vnReference = "式 " + number;
       section.style.cssText =
         "display:flex;align-items:center;gap:.65em;break-inside:avoid";
       eqn.style.cssText = "flex:1;min-width:0";
-      if (!section.querySelector("eqno") && !eqn.querySelector(".tag")) {
+      if (
+        options.equations !== false &&
+        !section.querySelector("eqno") &&
+        !eqn.querySelector(".tag")
+      ) {
         const span = document.createElement("span");
         span.className = "vn-equation-number";
         span.textContent = "(" + number + ")";
@@ -164,7 +221,7 @@ export function publication(html, config = {}) {
         const n =
           item.localName === "p" && item.textContent.match(/^\[(\d+)\]\s/)?.[1];
         if (!n) continue;
-        item.id = unique("ref-" + n);
+        item.id = unique(item.id || "ref-" + n);
         item.dataset.vnReference = "[" + n + "]";
       }
     }
@@ -174,9 +231,20 @@ export function publication(html, config = {}) {
     for (const h of headings) {
       const link = document.createElement("a");
       link.setAttribute("href", "#" + encodeURIComponent(h.id));
-      link.textContent = h.text;
-      link.style.cssText =
-        "display:block;padding:.2em 0 .2em " + (+h.level[1] - 1) + "em";
+      const text = document.createElement("span");
+      text.textContent = h.text;
+      link.append(text);
+      if (
+        config.designVersion &&
+        config.syntax !== "markdown" &&
+        values["nav.toc.pageNumber"] !== false
+      ) {
+        const page = document.createElement("span");
+        page.className = "vn-toc-page";
+        page.textContent = " ";
+        link.append(page);
+      }
+      link.style.paddingLeft = +h.level[1] - 1 + "em";
       toc.append(link);
     }
   }
@@ -199,6 +267,15 @@ export function publication(html, config = {}) {
     if (!link.textContent.trim())
       link.textContent =
         target.dataset.vnReference || target.textContent.slice(0, 100);
+  }
+  for (const [i, item] of [
+    ...document.querySelectorAll(".footnote-item"),
+  ].entries()) {
+    const id = item.id;
+    item.setAttribute("value", String(i + 1));
+    for (const a of document.querySelectorAll(".footnote-ref a"))
+      if (a.getAttribute("href") === "#" + id)
+        a.textContent = "[" + (i + 1) + "]";
   }
   return { html: document.toString(), headings };
 }

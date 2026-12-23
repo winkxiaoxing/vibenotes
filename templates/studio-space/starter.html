@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圆厅的高径比 · VibeNotes</title>
+<style data-publication="pavilion">
+
+html{scroll-behavior:smooth}
+body:has(.stage){margin:0}
+body main.vn-raw-flow:has(.stage){max-width:none;padding:0;column-count:1}
+body .stage,body .spread{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;
+  width:100%;aspect-ratio:16 / 9;min-height:520px;margin:0;padding:2.75vw 4.5vw 2.25vw;gap:1.6vw;
+  color:var(--ink-on);background:var(--ground);box-sizing:border-box;
+  font:450 clamp(14px,1.42vw,24px)/1.67 "Noto Sans CJK SC",sans-serif;
+  font-variant-numeric:tabular-nums;--hair:color-mix(in srgb,currentColor 34%,transparent)}
+body :is(.stage,.spread) *{box-sizing:border-box}
+body :is(.stage,.spread) :is(p,figure,h1,h2,h3,figcaption,blockquote){margin:0;max-width:none;color:inherit;border:0;padding:0}
+body :is(.stage,.spread) :is(h1,h2,h3){letter-spacing:-.048em;line-height:1.13;text-wrap:balance}
+body :is(.stage,.spread) :is(h1,h2){font-family:inherit;font-size:4.1vw;font-weight:800}
+body :is(.stage,.spread) h3{font-size:1.65vw;font-weight:700;line-height:1.32}
+body :is(.stage,.spread) p{text-wrap:pretty}
+body :is(.stage,.spread) canvas{width:100%;height:100%;display:block;min-width:0;object-fit:contain}
+body :is(.stage,.spread) :is(img,svg){display:block;max-width:100%}
+body :is(.stage,.spread) :is(button,a,input){cursor:pointer;touch-action:manipulation}
+body :is(.stage,.spread) :is(button,a){display:inline-flex;align-items:center;justify-content:center;
+  font:600 clamp(12px,1.16vw,23px)/1.5 "Noto Sans CJK SC",sans-serif;letter-spacing:0;white-space:nowrap;border:1px solid currentColor;
+  background:transparent;color:inherit;border-radius:0;padding:.53em 1.1em;text-decoration:none;min-height:34px;transition:background-color .2s,color .2s}
+body :is(.stage,.spread) :is(button:hover,button[aria-pressed=true]:not([data-play]),a:hover){color:var(--ground);background:var(--ink-on);border-color:var(--ink-on)}
+body :is(.stage,.spread) :focus-visible{outline:.2rem solid currentColor;outline-offset:4px}
+body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{display:flex;align-items:center;gap:2.18vw;min-width:0;
+  font:600 clamp(11px,1.03vw,23px)/1.45 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.065em;position:relative;z-index:3}
+body :is(.stage,.spread) .folio-top{border-bottom:1px solid var(--hair);padding-bottom:.83vw}
+body :is(.stage,.spread) .folio-top b{font:800 1.7em/1.1 "DejaVu Sans","Noto Sans CJK SC",sans-serif;letter-spacing:-.065em}
+body :is(.stage,.spread) .folio-end{border-top:1px solid var(--hair);padding-top:.91vw;justify-content:space-between}
+body :is(.stage,.spread) .folio-top button,body :is(.stage,.spread) .folio-end a{font-size:inherit;letter-spacing:.02em;border:0;padding:3px 0;min-height:28px;margin-left:auto}
+body :is(.stage,.spread) .folio-top button:hover,body :is(.stage,.spread) .folio-end a:hover{color:inherit;background:none;text-decoration:underline;text-underline-offset:.35em}
+body .stage button[data-play]:before{content:"▶";font-size:.8em;margin-right:.7em}
+body .stage button[data-play][aria-pressed=true]:before{content:"Ⅱ"}
+body :is(.stage,.spread) .micro{font:600 1.02vw/1.4 "Liberation Mono","Noto Sans CJK SC",monospace;letter-spacing:.08em}
+body :is(.stage,.spread) .slider{display:grid;grid-template-columns:1fr auto;gap:.36em 1em;align-items:center;font-weight:600;font-size:clamp(13px,1.2vw,22px)}
+body :is(.stage,.spread) .slider output{font:700 1.15em/1 "Liberation Mono","Noto Sans CJK SC",monospace;font-variant-numeric:tabular-nums}
+body :is(.stage,.spread) input[type=range]{accent-color:var(--hot,currentColor);width:100%;min-width:0;margin:0;grid-column:1/-1;height:1.4em;padding:0}
+body :is(.stage,.spread) .columns{display:grid;min-height:0;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center}
+body :is(.stage,.spread) .columns>*{min-width:0;min-height:0}
+body :is(.stage,.spread) .copy{display:grid;align-content:center;gap:1.6vw}
+body :is(.stage,.spread) .switches{display:flex;gap:.64em;align-items:center;flex-wrap:wrap}
+body :is(.stage,.spread) .key{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);padding-top:1.4vw;gap:1em}
+body :is(.stage,.spread) .key strong{font-size:2.2em;line-height:1.14}
+body .spread{--ground:#f8f6f1;--ink-on:#1a252d}
+body .spread figcaption{font-size:.8em;line-height:1.55;margin-top:.7em}
+@media(max-width:880px){
+ body .stage,body .spread{aspect-ratio:auto;display:flex;flex-direction:column;gap:24px;padding:24px clamp(20px,5vw,42px);min-height:0;font-size:16px}
+ body :is(.stage,.spread) .columns{display:flex;flex-direction:column;align-items:stretch;gap:26px}
+ body :is(.stage,.spread) .copy{gap:18px}
+ body :is(.stage,.spread) :is(h1,h2){font-size:clamp(32px,7vw,55px)}
+ body :is(.stage,.spread) h3{font-size:20px}
+ body :is(.stage,.spread) .micro{font-size:12px}
+ body :is(.stage,.spread) .folio-top,body :is(.stage,.spread) .folio-end{gap:12px;letter-spacing:0;font-size:11px}
+ body :is(.stage,.spread) .folio-top{padding-bottom:12px}body :is(.stage,.spread) .folio-end{padding-top:12px}
+ body :is(.stage,.spread) .folio-top b{font-size:16px}
+ body :is(.stage,.spread) .key{padding-top:15px}
+ body :is(.stage,.spread) .switches button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body :is(.stage,.spread) *{transition:none!important;animation:none!important}}
+@media print{body .stage,body .spread{break-inside:avoid}body :is(.stage,.spread) .folio-top button{display:none}}
+
+
+body .pavilion{--ground:#f1ece2;--ink-on:#30291e;--hot:#a23b15;background:radial-gradient(ellipse at 70% 39%,#fffdf6,#e8e2d5)}
+body .pavilion .columns{grid-template-columns:1fr 2.28fr;gap:.8vw}
+body .pavilion .copy{gap:1vw}
+body .pavilion h1,body .plans h2{font:650 3.9vw/1.32 "Noto Serif CJK SC",serif;letter-spacing:-.06em}
+.pavilion .area{font:italic 6.4vw/1 "Nimbus Roman","Liberation Serif",serif;color:#a33b17;letter-spacing:-.045em}
+.pavilion .area span{font-size:.51em;margin-left:.13em}
+.pavilion .drawing{display:grid;grid-template-rows:minmax(0,1fr) auto;align-self:stretch;gap:.35vw}
+.pavilion .drawing .micro{text-align:right;color:#903713}
+body .pavilion #model3d{cursor:grab;touch-action:pan-y;min-height:0}
+body .pavilion #model3d:active{cursor:grabbing}
+body .pavilion .switches button,body .plans .switches button{font-size:1.13vw}
+body .plans{--ground:#28241f;--ink-on:#fff6df}
+body .plans .columns{grid-template-columns:1.33fr 1fr}
+body .plans h2{font-size:3vw}body .plans img{width:100%}body .plans .copy>img{max-height:21vw;object-fit:cover}body .plans [hidden]{display:none!important}body .plans figure{margin:0}
+body .plans figcaption{color:#f0d29e}
+@media(max-width:880px){
+ body .plans .copy>img{max-height:none} body .pavilion .drawing{order:-1}body .pavilion #model3d{aspect-ratio:1.45;height:auto}
+ body .pavilion .copy{gap:14px}body .pavilion .area{font-size:58px}
+ body .pavilion h1,body .plans h2{font-size:34px}
+ body .pavilion .switches button,body .plans .switches button{font-size:14px}
+}
+
+</style>
+</head><body>
+<main>
+<header class="stage pavilion" data-edition-cover data-vn-page="model" data-vn-title="圆厅分解" id="opening">
+  <div class="folio-top"><b>VibeNotes</b><span>PANTHEON  /  AXONOMETRIC</span><button type="button" data-play aria-pressed="true">暂停动态</button></div>
+  <div class="columns">
+    <div class="copy">
+      <div class="micro">A01　　/　　ROMA</div><h1>圆厅的高径比</h1>
+      <p>旋转剖开的圆厅。合上穹顶，观察内切球如何贴住地坪。</p>
+      <div class="area">43.44<span>m</span></div>
+      <label class="slider" for="azimuth"><span>旋转视角</span><output id="azimuthValue" for="azimuth">32°</output><input type="range" id="azimuth" min="-180" max="180" step="1" value="32"></label>
+      <label class="slider" for="roof"><span>穹顶分解</span><output id="roofValue" for="roof">73%</output><input type="range" id="roof" min="0" max="100" step="1" value="73"></label>
+      <div class="switches"><button type="button" id="route" aria-pressed="true">内切球</button><button id="homeModel" type="button">回到初始</button></div>
+    </div>
+    <div class="drawing">
+       <canvas id="model3d" aria-label="可拖动的万神殿圆厅几何剖面。键盘可通过旋转滑块调整角度。"></canvas>
+       <div class="micro">←　拖动旋转　→　　　　内径与总高之比　1 ∶ 1</div>
+    </div>
+  </div>
+  <div class="folio-end"><span>01　/　内轮廓示意　　省略四分之一圆壳以露出内部</span><a href="#detail">看仰视图与剖面 ↓</a></div>
+  </header>
+  <section class="spread plans" id="detail" data-vn-page="drawing" data-vn-title="仰视与剖面" data-edition-body>
+  <div class="folio-top"><b>Pantheon</b><span>02　/　PLAN &amp; SECTION</span></div>
+  <div class="columns">
+   <div class="copy">
+    <div class="switches"><button class="cut" type="button" value="0" aria-pressed="true">A01　仰视</button><button class="cut" type="button" value="1" aria-pressed="false">A02　剖面</button></div>
+    <figure id="floor"><img src="assets/studio-rotunda.svg" alt="穹顶五圈凹格与圆形天眼"><figcaption>图 01　五圈各 28 格。红色圆面标出天眼。</figcaption></figure>
+    <figure id="sectionAA" hidden><img src="assets/studio-rotunda-cut.svg" alt="经过天眼的内径剖面"><figcaption>图 02　虚线补出内切球的下半部。</figcaption></figure>
+   </div>
+   <div class="copy"><img src="assets/studio-rotunda.webp" alt="从圆厅仰望穹顶的艺术插画">
+    <h2 id="viewTitle">一百四十格</h2><p id="viewCopy">五圈凹格，每圈 28 格，等分以后每格占约 12.86°。环带宽度为示意。</p></div>
+  </div>
+  <div class="folio-end"><span>02　/　Turismo Roma　·　Mysterious Rome　　尺寸取导览口径</span><a href="#opening">回到轴测 ↑</a></div>
+  </section>
+</main>
+<script data-publication="pavilion">
+(function reader(study, data) {
+  const $ = (s) => document.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)];
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== String(v)) el.textContent = v;
+  };
+  const group = (selector, value) =>
+    $$(selector).forEach((el) =>
+      el.setAttribute("aria-pressed", String(el.value === String(value))),
+    );
+  const animations = [],
+    button = $(".stage [data-play]"),
+    preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !preference.matches,
+    visible = true,
+    clock = 0,
+    last = 0,
+    frame = 0;
+  const draw = () => animations.forEach((fn) => fn(clock));
+  function step(now) {
+    frame = 0;
+    if (!playing || document.hidden || !visible) return;
+    if (!last || now - last >= 32) {
+      clock += last ? Math.min((now - last) / 1000, 0.066) : 0;
+      last = now;
+      draw();
+    }
+    frame = requestAnimationFrame(step);
+  }
+  function sync() {
+    button.setAttribute("aria-pressed", String(playing));
+    button.textContent = playing ? "暂停动态" : "播放动态";
+    if (frame) cancelAnimationFrame(frame);
+    last = frame = 0;
+    if (playing && visible && !document.hidden)
+      frame = requestAnimationFrame(step);
+  }
+  function play(state) {
+    playing = state;
+    sync();
+    draw();
+  }
+  function animate(fn) {
+    animations.push(fn);
+    fn(clock);
+  }
+  function canvas(selector, w, h, fn, live = true) {
+    const el = $(selector),
+      ctx = el.getContext("2d");
+    function paint(t = clock) {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const scale = Math.min(
+        2,
+        Math.max(0.4, Math.ceil(el.clientWidth * ratio) / w),
+      );
+      const width = Math.round(w * scale),
+        height = Math.round(h * scale);
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
+      ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      fn(ctx, t, w, h);
+      ctx.restore();
+    }
+    new ResizeObserver(() => paint()).observe(el);
+    if (live) animate(paint);
+    else paint();
+    return () => paint();
+  }
+  button.addEventListener("click", () => play(!playing));
+  preference.addEventListener("change", () => play(!preference.matches));
+  document.addEventListener("visibilitychange", sync);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    sync();
+  }).observe($(".stage"));
+  study(
+    {
+      $,
+      $$,
+      group,
+      set,
+      canvas,
+      draw,
+      animate,
+      play,
+      playing: () => playing,
+      now: () => clock,
+    },
+    data,
+  );
+  document.fonts.ready.then(draw);
+  sync();
+})(function ({ $, $$, set, group, canvas, draw }, site) {
+    let drag,
+      show = true,
+      locked = false;
+    const angle = $("#azimuth"),
+      roof = $("#roof"),
+      el = $("#model3d");
+    function sync() {
+      set("azimuthValue", angle.value + "°");
+      set("roofValue", roof.value + "%");
+      $("#route").setAttribute("aria-pressed", String(show));
+      draw();
+    }
+    $("#route").onclick = () => {
+      show = !show;
+      sync();
+    };
+    $("#homeModel").onclick = () => {
+      locked = false;
+      angle.value = 32;
+      roof.value = 73;
+      show = true;
+      sync();
+    };
+    angle.oninput = () => {
+      locked = true;
+      sync();
+    };
+    roof.oninput = sync;
+    el.onpointerdown = (e) => {
+      locked = true;
+      drag = [e.clientX, +angle.value];
+      el.setPointerCapture(e.pointerId);
+    };
+    el.onpointermove = (e) => {
+      if (!drag) return;
+      const degrees = drag[1] + ((e.clientX - drag[0]) * 265) / el.clientWidth;
+      angle.value = Math.round((degrees + 900) % 360) - 180;
+      sync();
+    };
+    el.onlostpointercapture =
+      el.onpointercancel =
+      el.onpointerup =
+        () => (drag = null);
+    $$(".cut").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const section = b.value === "1";
+          group(".cut", b.value);
+          $("#sectionAA").hidden = !section;
+          $("#floor").hidden = section;
+          set("viewTitle", section ? "一比一的高径比" : "一百四十格");
+          set("viewCopy", section ? "室内总高与内径相等。按 43.44 米取值，内切球半径为 21.72 米。":"五圈凹格，每圈 28 格，等分以后每格占约 12.86°。环带宽度为示意。");
+        }),
+    );
+    canvas("#model3d",920,620,(c,t)=>{
+      const {cos,sin,PI}=Math, r=site.diameter/2;
+      const spin=(+angle.value+(locked?0:5*sin(t*.5)))*PI/180;
+      const lift=+roof.value*.108;
+      const eye=Math.asin(site.oculus/site.diameter);
+      const gap=PI/2, arc=PI*2/site.segments;
+      const project=(a,rad,z)=>[456+cos(a+spin)*rad*9.8,497+sin(a+spin)*rad*4.1-z*8.9,cos(.43)*sin(a+spin)*rad+sin(.43)*z];
+      function path(points,fill,stroke,width=1.35,closed=true){
+        c.beginPath();
+        for(let i=0;i<points.length;i++){const [x,y]=points[i];i?c.lineTo(x,y):c.moveTo(x,y)}
+        if(closed)c.closePath();
+        if(fill){c.fillStyle=fill;c.fill()}
+        if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+      }
+      const around=(rad,z)=>Array.from({length:113},(_,i)=>project(i*PI/56,rad,z));
+      const ink="#382f25", rust="#af401d";
+      path(around(r,0),"#f7eddb",ink,2);
+      for(let i=1;i<6;i++)path(around(i*r/6,0),null,"#c6b9a3",.8);
+      for(let j=0;j<site.segments;j++) path([project(0,0,0),project(j*arc,r,0)],null,"#bba88e",.76,false);
+      const faces=[];
+      function face(p,fill,stroke,w=1.25) {
+        faces.push({p,fill,stroke,w,d:p.reduce((a,b)=>a+b[2],0)/p.length});
+      }
+      // Analytic cylinder and sphere. Separate the shell vertically in metres.
+      const sphere=(a,b)=>project(a,r*sin(b),r+r*cos(b)+lift);
+      const theta=i=>.42+(PI/2-.48)*i/site.tiers;
+      for(let j=0;j<site.segments*.75;j++){
+        const a=j*arc+gap, b=a+arc;
+        const light=cos(a+spin+1);
+        const color=(v,k=.92)=>"hsla(34,39%,"+(v+light*6)+"%,"+k+")";
+        face([project(a,r,0),project(b,r,0),project(b,r,r),project(a,r,r)],color(78,.87),ink);
+        for(const z of [.08,.74,.94])face([project(a,r,z*r),project(b,r,z*r),project(b,r,(z+.035)*r),project(a,r,(z+.035)*r)],color(57),ink,.9);
+        const tile=(u,v,p,q)=>[sphere(p,u),sphere(q,u),sphere(q,v),sphere(p,v)];
+        face(tile(eye,theta(0),a,b),color(85),ink);
+        for(let i=0;i<site.tiers;i++){
+          const u=theta(i),v=theta(i+1);
+          const inset=(v-u)*.13;
+          face(tile(u,v,a,b),color(84),ink);
+          face(tile(u+inset,v-inset,a+.026,b-.026),color(66),"#8f7455",1);
+        }
+        face(tile(theta(site.tiers),PI/2,a,b),color(61),ink);
+      }
+      for(const f of faces.sort((a,b)=>a.d-b.d))path(f.p,f.fill,f.stroke,f.w);
+      path(around(site.oculus/2,r+r*cos(eye)+lift),null,ink,2);
+      c.setLineDash([8,6]);
+      for(const a of [gap,2*PI])path([project(a,r,r),project(a,r,r+lift)],null,rust,1.6,false);
+      if(show) {
+        c.setLineDash([6,5]);
+        for(let i=0;i<4;i++){
+          const meridian=Array.from({length:97},(_,j)=>{
+            const b=j*PI/48;return project(i*PI/4,r*sin(b),r+r*cos(b))
+          });
+          path(meridian,null,rust,1.55);
+        }
+        path(around(r,r),null,rust,1.6);
+      }
+      c.setLineDash([]);
+      path([[222,591],[690,591]],null,ink,1.6,false);
+      c.font="600 19px monospace";c.fillStyle=rust;c.fillText("Ø "+site.diameter+" m",400,615);
+      c.fillStyle=ink;c.fillText("OCULUS",709,85); c.fillText("Ø ≈ "+site.oculus+" m",709,110);
+      path([[693,95],[636,95],project(-spin,site.oculus/2,r+r*cos(eye)+lift)],null,ink,1.2,false);
+    });
+    sync();
+  },{"diameter":43.44,"oculus":9,"tiers":5,"segments":28});
+</script>
+</body></html>

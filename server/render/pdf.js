@@ -1,3 +1,5 @@
+import { printExhibits } from "./print-exhibits.js";
+import { worklogCSS, worklogLayouts, articleLayouts } from "./worklog.js";
 import fs from "node:fs/promises";
 import { PDFDocument, rgb } from "pdf-lib";
 import { execFile } from "node:child_process";
@@ -20,8 +22,13 @@ import {
 import { escape, fail } from "../core/utils.js";
 import { loadDocumentFonts } from "./fonts.js";
 import { isFixedPaper, renderFixedPaper } from "./paper-layout.js";
+import { metadataMarkup } from "./block-layout.js";
+import { attachPageFurniture, pageLabel } from "./page-furniture.js";
 import { paperCSS } from "./design.js";
 import { fitPaper, inspectPrint } from "./layout-audit.js";
+import { balancePaper } from "./page-balance.js";
+import { composeEdition } from "./edition.js";
+import { publishJournal } from "./journal.js";
 import { attachPDFMotion } from "./motion-export.js";
 
 const exec = promisify(execFile);
@@ -36,7 +43,9 @@ const token = (
     (_, key) =>
       ({
         project: escape(input.project.name),
-        title: escape(input.documentModel?.metadata?.shortTitle||input.note.title),
+        title: escape(
+          input.documentModel?.metadata?.shortTitle || input.note.title,
+        ),
         page,
         pages,
       })[key],
@@ -45,11 +54,12 @@ function printChrome(input, part) {
   const ch = input.note.renderConfig.chrome || {},
     c = ch[part] || {},
     number = part === "footer" && ch.pageNumbers?.enabled;
-  if(input.design?.tokens){
-    const {left,right}=input.design.layout.marginMm;
-    const side="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0";
-    const color=input.design.tokens.color.muted;
-    return `<div style="box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10pt;padding:0 ${right}mm 0 ${left}mm;color:${color};font:9pt/1.35 'Noto Sans CJK SC',sans-serif"><span style="${side};flex:1">${c.enabled?token(c.left,input):""}</span><span style="${side};flex:1;text-align:right">${c.enabled?token(c.right,input):""}</span>${number?'<span style="white-space:nowrap"><span class="pageNumber"></span> / <span class="totalPages"></span></span>':""}</div>`;
+  if (input.design?.tokens) {
+    const { left, right } = input.design.layout.marginMm;
+    const side =
+      "overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0";
+    const color = input.design.tokens.color.muted;
+    return `<div style="box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10pt;padding:0 ${right}mm 0 ${left}mm;color:${color};font:9pt/1.35 'Noto Sans CJK SC',sans-serif"><span style="${side};flex:1">${c.enabled ? token(c.left, input) : ""}</span><span style="${side};flex:1;text-align:right">${c.enabled ? token(c.right, input) : ""}</span>${number ? '<span style="white-space:nowrap"><span class="pageNumber"></span> / <span class="totalPages"></span></span>' : ""}</div>`;
   }
   return `<div style="font:9px 'Noto Sans CJK SC',sans-serif;display:flex;width:100%;padding:0 7%;color:#566578;justify-content:space-between;gap:15px"><span>${c.enabled ? token(c.left, input) : ""}</span><span>${c.enabled ? token(c.right, input) : ""}${number ? '　<span class="pageNumber"></span> / <span class="totalPages"></span>' : ""}</span></div>`;
 }
@@ -57,12 +67,35 @@ export async function renderPDF(input, outDir, ctx) {
   if (isFixedPaper(input.note.content))
     return renderFixedPaper(input, outDir, ctx);
   ctx.diagram = (source) =>
-    diagram(source, { ...ctx, design: input.note.renderConfig });
+    diagram(source, {
+      ...ctx,
+      design: input.note.renderConfig,
+      tokens: input.design?.tokens,
+    });
   const c = input.note.renderConfig,
-    design=input.design?.tokens ? input.design : null,
-    hasCover=design && c.themeId==="style-monograph" && c.appearance!=="custom" && hint(input.note.content)==="book-cover",
+    design = input.design?.tokens ? input.design : null,
+    v = design?.tokens.semantic,
+    autoCover =
+      v?.["paper.cover.enabled"] &&
+      !["book-cover", "cover"].includes(hint(input.note.content)),
+    cover =
+      autoCover || ["book-cover", "cover"].includes(hint(input.note.content)),
+    hasCover =
+      design &&
+      c.themeId === "style-monograph" &&
+      c.appearance !== "custom" &&
+      hint(input.note.content) === "book-cover",
     manuscript = ["iclr", "robotics"].includes(c.publicationStyle),
-    paperBox = manuscript ? { size: "Letter", top: 17, bottom: 15 } : design ? {size:"A4",...design.layout.marginMm} : null,
+    paperBox = manuscript
+      ? { size: "Letter", top: 17, bottom: 15 }
+      : design
+        ? {
+            size: design.layout.size,
+            widthMm: design.layout.widthMm,
+            heightMm: design.layout.heightMm,
+            ...design.layout.marginMm,
+          }
+        : null,
     parts = splitPages(input.note.content, "pdf"),
     css = await fs.readFile("shared/design.css", "utf8"),
     mathCSS = await katexCSS(),
@@ -72,15 +105,18 @@ export async function renderPDF(input, outDir, ctx) {
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i],
       layout = hint(p.source) || "article";
+    ctx.startLine = p.line;
     let html = await markdown(
       withFootnoteDefinitions(p.source, definitions),
       input,
       ctx,
     );
-    const { title, body, plain } = bodyTitle(html);
+    const { title, body, plain, sourceId } = bodyTitle(html);
     html =
       layout === "toc"
-        ? '<div class="vn-auto-toc"></div>'
+        ? design
+          ? '<nav class="vn-inline-toc"></nav>'
+          : '<div class="vn-auto-toc"></div>'
         : transformBody(body, layout);
     if (layout !== "toc" && title)
       headings.push({ text: plain, page: i + 1, level: "h1" });
@@ -113,13 +149,49 @@ export async function renderPDF(input, outDir, ctx) {
           : c.accent || "#315d8c",
       columns =
         layout === "research" ||
+        layout === "two-column" ||
         ((manuscript ? c.publicationStyle === "robotics" : c.columns === 2) &&
-          !["research-wide", "book-cover", "toc"].includes(layout));
-    if(design){
-      const metadata=input.documentModel?.metadata || {};
-      const byline=[Array.isArray(metadata.author)?metadata.author.join("、"):metadata.author,metadata.date,metadata.version].filter(x=>x!==undefined).map(v=>escape(String(v))).join("　·　");
-      const titleBlock=title?`<div class="m-paper-title"><h1>${title}</h1>${!i&&byline?`<div class="m-paper-meta">${byline}</div>`:""}</div>`:"";
-      articles.push(`<article class="paper m-paper m-layout-${layout}" data-layout="${layout}" data-vn-appearance="${c.appearance||"original"}" data-mature-style="${style}" style="--m-bg:${bg};--m-ink:${ink};--m-accent:${accent};--m-rule:color-mix(in srgb,${ink} 24%,${bg});--m-wash:color-mix(in srgb,${accent} 8%,${bg})">${titleBlock}<div class="m-paper-body ${columns?"m-columns":""}">${html}</div></article>`);
+          !["research-wide", "book-cover", "cover", "toc", ...articleLayouts].includes(layout));
+    if (design) {
+      const metadata = input.documentModel?.metadata || {};
+      const attrs = `data-vn-appearance="${c.appearance || "original"}" data-mature-style="${style}" style="--m-bg:${bg};--m-ink:${ink};--m-accent:${accent};--m-rule:${design.tokens.color.rule};--m-wash:${design.tokens.color.wash}"`;
+      const titleText =
+        title || (!i && layout !== "toc" ? escape(input.note.title) : "");
+      const h1 = titleText
+        ? `<h1${sourceId ? ' data-vn-node="' + escape(sourceId) + '"' : ""}>${titleText}</h1>`
+        : "";
+      if (!i && autoCover) {
+        articles.push(
+          `<article class="paper m-paper vn-cover" data-layout="cover" ${attrs}><div class="m-paper-title">${h1 || "<h1>" + escape(input.note.title) + "</h1>"}${metadataMarkup(metadata, { cover: true })}</div></article>`,
+        );
+      }
+      const titleBlock =
+        !i && autoCover
+          ? ""
+          : h1
+            ? `<div class="m-paper-title">${h1}${!i ? metadataMarkup(metadata) : ""}</div>`
+            : "";
+      if (!i && autoCover)
+        html =
+          metadataMarkup({
+            abstract: metadata.abstract,
+            keywords: metadata.keywords,
+          }) + html;
+      if (
+        !i &&
+        v["nav.toc.enabled"] &&
+        input.documentModel.nodes.some(
+          (n) => n.kind === "heading" && n.role !== "title",
+        ) &&
+        !input.documentModel.nodes.some((n) => n.kind === "toc") &&
+        !parts.some((p) => hint(p.source) === "toc")
+      ) {
+        html = '<nav class="vn-inline-toc"></nav>' + html;
+      }
+      if (titleBlock || html.trim() || !autoCover)
+        articles.push(
+          `<article class="paper m-paper m-layout-${layout}" data-layout="${layout}" ${attrs}>${titleBlock}<div class="m-paper-body ${columns ? "m-columns" : ""}">${html}</div></article>`,
+        );
       continue;
     }
     articles.push(
@@ -188,15 +260,21 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
 .m-paper .m-paper-body .m-formula{margin:3pt 0!important;padding:3pt 0!important;background:none!important}
 `
     : "";
-  let html = `<!doctype html><html lang="${manuscript ? "en" : "zh-CN"}"><head><meta charset="utf-8"><title>${escape(input.note.title)}</title><style>${css}\n${mathCSS}\n${printCSS}\n${tableCSS}\n${manuscriptCSS}\n${paperCSS(design,{cover:hasCover})}</style></head><body><main class="m-doc-stack">${articles.join("")}</main></body></html>`;
-  const published = publication(html, c);
+  let html = `<!doctype html><html lang="${manuscript ? "en" : input.documentModel?.metadata.language || "zh-CN"}"><head><meta charset="utf-8"><title>${escape(input.note.title)}</title><style>${css}\n${mathCSS}\n${printCSS}\n${tableCSS}\n${manuscriptCSS}\n${paperCSS(design, { cover: hasCover })}${design && parts.some(p => [...worklogLayouts, ...articleLayouts].includes(hint(p.source))) ? worklogCSS : ""}</style></head><body><main class="m-doc-stack">${articles.join("")}</main></body></html>`;
+  const published = publication(html, c, input.documentModel, v);
   html = published.html;
   headings.splice(0, headings.length, ...published.headings);
   const browserContext = await context(ctx);
   try {
     const page = await browserContext.newPage();
     await page.setContent(html, { waitUntil: "load" });
-    await loadDocumentFonts(page, { serif: c.font === "serif" || manuscript || design?.tokens.typography.headingRole === "serif" });
+    await loadDocumentFonts(page, {
+      serif:
+        c.font === "serif" ||
+        manuscript || (cover && input.note.content.includes("edition-")) ||
+        design?.tokens.typography.headingRole === "serif" ||
+        parts.some(p => ["log-ledger","log-field"].includes(hint(p.source))),
+    });
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all(
@@ -205,19 +283,31 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
       // Fit playback controls into the snapshot's existing footprint. A blank
       // controls strip added below a dense article can otherwise create a
       // continuation page containing only chrome.
-      for (const image of document.querySelectorAll('.vn-export-motion>img')) {
-        const width=image.offsetWidth,height=image.offsetHeight,strip=22*96/72;
-        if (height>strip+90) {
-          image.style.width=(width*(height-strip)/height)+'px';
-          image.style.height=(height-strip)+'px';
+      for (const image of document.querySelectorAll(".vn-export-motion>img")) {
+        const width = image.offsetWidth,
+          height = image.offsetHeight,
+          strip = (22 * 96) / 72;
+        if (height > strip + 90) {
+          image.style.width = (width * (height - strip)) / height + "px";
+          image.style.height = height - strip + "px";
         }
       }
     });
-    const overflow = design ? [] : await page.evaluate(() =>
-      [...document.querySelectorAll(".m-paper-body>*")]
-        .filter((e) => e.scrollWidth > e.clientWidth + 3 && e.clientWidth > 0)
-        .map((e) => ({ text: e.textContent.slice(0, 80), tag: e.tagName })),
-    );
+    if (manuscript && c.paperFlow === "journal") {
+      return await publishJournal(page, outDir, input, ctx);
+    }
+    const edition = design && cover && input.note.content.includes("edition-")
+      ? await composeEdition(page, design, ctx.diagnostics)
+      : undefined;
+    const overflow = design
+      ? []
+      : await page.evaluate(() =>
+          [...document.querySelectorAll(".m-paper-body>*")]
+            .filter(
+              (e) => e.scrollWidth > e.clientWidth + 3 && e.clientWidth > 0,
+            )
+            .map((e) => ({ text: e.textContent.slice(0, 80), tag: e.tagName })),
+        );
     if (overflow.length)
       fail("CONTENT_WIDTH", "部分元素超出排版宽度；未登记成功成品", 422, {
         code: "CONTENT_WIDTH",
@@ -230,7 +320,7 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
       options = {
         printBackground: true,
         preferCSSPageSize: true,
-        displayHeaderFooter: !!hasChrome,
+        displayHeaderFooter: !!hasChrome && !design,
         headerTemplate: printChrome(chromeInput, "header"),
         footerTemplate: printChrome(chromeInput, "footer"),
       };
@@ -239,8 +329,14 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
       hasChrome,
       paperBox,
     });
-    if(design)await fitPaper(page,design,footnotes?.reserve||0,ctx.diagnostics);
-    let bytes = !design || articles.some(x=>x.includes("vn-auto-toc")) ? await page.pdf(options) : null;
+    const balance=design&&c.paperFlow==="balanced"
+      ?await balancePaper(page,design,footnotes?.reserve||0):undefined;
+    if (design)
+      await fitPaper(page, design, footnotes?.reserve || 0, ctx.diagnostics);
+    let bytes =
+      !design || articles.some((x) => x.includes("vn-auto-toc"))
+        ? await page.pdf(options)
+        : null;
     if (articles.some((x) => x.includes("vn-auto-toc"))) {
       await fs.writeFile(pdfFile, bytes);
       let physical = [];
@@ -273,24 +369,79 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
         toc,
       );
       // Keep input/debug HTML compact; the PDF already contains embedded glyph subsets.
-      if(!design)bytes = await page.pdf(options);
+      if (!design) bytes = await page.pdf(options);
     }
-    if(design){
-      const proof=await inspectPrint(page,options,design,footnotes?.reserve||0,ctx.diagnostics);
-      if(articles.some(x=>x.includes("vn-auto-toc"))){
-        const positions=new Map(proof.nodes.filter(n=>/^h[1-4]$/.test(n.tag)).map(n=>[n.nodeId,n.start?.page]));
-        await page.evaluate(pages=>{
-          for(const table of document.querySelectorAll(".vn-auto-toc tbody"))
-            [...table.rows].forEach((row,index)=>{if(pages[index])row.lastElementChild.textContent=pages[index]});
-        },headings.map(h=>positions.get(h.id)));
+    let proof;
+    if (design) {
+      proof = await inspectPrint(
+        page,
+        options,
+        design,
+        footnotes?.reserve || 0,
+        ctx.diagnostics,
+      );
+      if (
+        v["nav.toc.pageNumber"] &&
+        (await page.locator(".vn-toc-page").count())
+      ) {
+        const positions = new Map(
+          proof.nodes.map((n) => [n.nodeId, n.start?.page]),
+        );
+        const labels = Object.fromEntries(
+          headings.map((h, i) => {
+            const p = positions.get(h.nodeId || h.id);
+            const numbers = c.chrome.pageNumbers;
+            return [
+              h.id,
+              p
+                ? pageLabel(
+                    {
+                      ...numbers,
+                      format:
+                        numbers.format === "fraction"
+                          ? "arabic"
+                          : numbers.format,
+                    },
+                    p,
+                    proof.pages.length,
+                    i + 1,
+                  )
+                : "",
+            ];
+          }),
+        );
+        await page.evaluate((labels) => {
+          for (const el of document.querySelectorAll(".vn-toc-page")) {
+            el.textContent =
+              labels[el.parentElement.getAttribute("href").slice(1)] || "";
+          }
+        }, labels);
       }
-      bytes=await page.pdf(options);
-      if((await PDFDocument.load(bytes)).getPageCount()!==proof.pages.length)
-        fail("LAYOUT_UNSTABLE","印刷测量与成品页数不一致",422,{rule:"S04-R07",suggestion:"检查过长目录、公式和图片"});
-      await fs.writeFile(outDir+"/layout.json",JSON.stringify(proof,null,2));
-      ctx.diagnostics.push({code:"LAYOUT_MEASURED",severity:"info",rule:"S04-R07",message:"已测量印刷页与正文块边界",actual:{pages:proof.pages.length,blocks:proof.nodes.length,occupancy:proof.pages.map(p=>p.occupancy)}});
+      bytes = await page.pdf(options);
+      if ((await PDFDocument.load(bytes)).getPageCount() !== proof.pages.length)
+        fail("LAYOUT_UNSTABLE", "印刷测量与成品页数不一致", 422, {
+          rule: "S04-R07",
+          suggestion: "检查过长目录、公式和图片",
+        });
+      if (balance) proof.balance=balance;
+      if (c.paperFlow === "balanced") proof.exhibits = await printExhibits(page);
+      await fs.writeFile(
+        outDir + "/layout.json",
+        JSON.stringify(proof, null, 2),
+      );
+      ctx.diagnostics.push({
+        code: "LAYOUT_MEASURED",
+        severity: "info",
+        rule: "S04-R07",
+        message: "已测量印刷页与正文块边界",
+        actual: {
+          pages: proof.pages.length,
+          blocks: proof.nodes.length,
+          occupancy: proof.pages.map((p) => p.occupancy),
+        },
+      });
     }
-    if (hasChrome && chrome.showOnFirstPage === false) {
+    if (!design && hasChrome && chrome.showOnFirstPage === false) {
       const plain = await page.pdf({
           ...options,
           pageRanges: "1",
@@ -322,7 +473,9 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
         width: page.getWidth(),
         // Printing reserves footnote space on every physical page. Continue
         // the cover through that entire safe zone before placing any notes.
-        height: (((design?paperBox.bottom:10) + (footnotes?.reserve || 0)) * 72) / 25.4,
+        height:
+          (((design ? paperBox.bottom : 10) + (footnotes?.reserve || 0)) * 72) /
+          25.4,
         color: rgb(0x17 / 255, 0x3b / 255, 0x34 / 255),
       });
       bytes = await cover.save();
@@ -340,16 +493,58 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
       input,
       ctx.diagnostics,
     );
+    if (design) {
+      const count = (await PDFDocument.load(bytes)).getPageCount();
+      while (proof.pages.length < count) {
+        const { width, height } = proof.pages[0];
+        proof.pages.push({
+          page: proof.pages.length + 1,
+          width,
+          height,
+          role: "footnote-continuation",
+          occupancy: null,
+          contentBottom: 0,
+        });
+      }
+      if (footnotes) {
+        for (const strip of footnotes.placements)
+          proof.pages[strip.page - 1].footnotes = strip.fragments;
+        await fs.writeFile(
+          outDir + "/layout.json",
+          JSON.stringify(proof, null, 2),
+        );
+      }
+      bytes = await attachPageFurniture(
+        bytes,
+        browserContext,
+        input,
+        proof,
+        headings,
+        cover,
+        ctx.diagnostics,
+        edition,
+      );
+    }
     if (footnotes)
       await fs.writeFile(
         outDir + "/footnotes.json",
         JSON.stringify(footnotes, null, 2),
       );
-    const placements = await page.evaluate((motions) => motions.map((motion) => {
-      const image = document.querySelector(`[data-vn-motion="${motion.id}"] img`);
-      const rect = image.getBoundingClientRect();
-      return {...motion,width:rect.width*.75,height:rect.height*.75};
-    }), ctx.motions || []);
+    const placements = await page.evaluate(
+      (motions) =>
+        motions.map((motion) => {
+          const image = document.querySelector(
+            `[data-vn-motion="${motion.id}"] img`,
+          );
+          const rect = image.getBoundingClientRect();
+          return {
+            ...motion,
+            width: rect.width * 0.75,
+            height: rect.height * 0.75,
+          };
+        }),
+      ctx.motions || [],
+    );
     const animated = await attachPDFMotion(bytes, placements, outDir, ctx);
     bytes = animated.bytes;
     await fs.writeFile(pdfFile, bytes);
@@ -365,11 +560,57 @@ html body .m-doc-stack article.m-paper[data-mature-style][data-vn-publication=ro
       extension: "pdf",
       pages: doc.getPageCount(),
       motion: animated.motion,
-      textClip: footnotes ? {width:doc.getPage(0).getWidth(),height:doc.getPage(0).getHeight()-(footnotes.bottomBase+footnotes.reserve)*72/25.4} : undefined,
-      textColumns: c.publicationStyle === "robotics" ? [
-        {x:36,width:264,height:doc.getPage(0).getHeight()-(footnotes ? footnotes.bottomBase+footnotes.reserve : paperBox.bottom)*72/25.4},
-        {x:312,width:264,height:doc.getPage(0).getHeight()-(footnotes ? footnotes.bottomBase+footnotes.reserve : paperBox.bottom)*72/25.4},
-      ] : undefined,
+      textClip:
+        footnotes || design
+          ? {
+              width: doc.getPage(0).getWidth(),
+              top: ((paperBox?.top || 0) * 72) / 25.4,
+              height:
+                doc.getPage(0).getHeight() -
+                (((paperBox?.top || 0) +
+                  (footnotes?.bottomBase ?? paperBox?.bottom ?? 0) +
+                  (footnotes?.reserve || 0)) *
+                  72) /
+                  25.4,
+            }
+          : undefined,
+      noteClip: footnotes
+        ? {
+            bodyPages: footnotes.bodyPages,
+            width: doc.getPage(0).getWidth(),
+            height: (footnotes.reserve * 72) / 25.4,
+            top:
+              doc.getPage(0).getHeight() -
+              ((footnotes.bottomBase + footnotes.reserve) * 72) / 25.4,
+          }
+        : undefined,
+      textColumns:
+        c.publicationStyle === "robotics"
+          ? [
+              {
+                x: 36,
+                width: 264,
+                height:
+                  doc.getPage(0).getHeight() -
+                  ((footnotes
+                    ? footnotes.bottomBase + footnotes.reserve
+                    : paperBox.bottom) *
+                    72) /
+                    25.4,
+              },
+              {
+                x: 312,
+                width: 264,
+                height:
+                  doc.getPage(0).getHeight() -
+                  ((footnotes
+                    ? footnotes.bottomBase + footnotes.reserve
+                    : paperBox.bottom) *
+                    72) /
+                    25.4,
+              },
+            ]
+          : undefined,
     };
   } finally {
     await browserContext.close();

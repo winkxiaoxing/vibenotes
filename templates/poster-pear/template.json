@@ -1,0 +1,23 @@
+{
+  "id": "poster-pear",
+  "name": "饮品 · 梨香柠檬水",
+  "english": "Pear",
+  "type": "pdf",
+  "description": "亮绿背景和酒红底栏平衡色彩。把原料数量放进倾斜封签，底部引向食谱。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "亮色封签",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 60,
+  "audience": "食谱出版与饮品推广",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "梨香柠檬水"
+}

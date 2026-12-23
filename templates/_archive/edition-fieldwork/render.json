@@ -1,0 +1,45 @@
+{
+  "style": "balance",
+  "revision": 3,
+  "designVersion": "2.0.0",
+  "themeId": "style-brief",
+  "layoutId": "report",
+  "mode": "flexible",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  },
+  "overrides": {
+    "chrome.header.left": "VibeNotes　 /　 动态图版图解",
+    "chrome.header.right": "{title}",
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{version}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "chrome.showOnFirstPage": false,
+    "space.figure.block": 13,
+    "space.paragraph.after": 5.5,
+    "space.heading.before": 12,
+    "space.heading.after": 6,
+    "type.size.caption": 9.4,
+    "type.size.note": 9.2,
+    "type.size.title": 30,
+    "type.size.h1": 20,
+    "type.size.h2": 14,
+    "type.size.body": 11.35,
+    "type.lineHeight.body": 1.6,
+    "table.fontSize": 10.45,
+    "paper.margin.left": 18,
+    "paper.margin.right": 18,
+    "paper.margin.top": 17,
+    "paper.margin.bottom": 17,
+    "color.accent": "#005e66",
+    "color.text": "#152f39",
+    "color.paper": "#fcfbf7",
+    "data.palette.categorical": [
+      "#005e66",
+      "#e56222"
+    ]
+  },
+  "paperFlow": "balanced"
+}

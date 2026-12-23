@@ -1,0 +1,4 @@
+interface:
+  display_name: "VibeNotes 文档设计"
+  short_description: "从参考图提炼版式，完成学术与商业文稿、演示、海报及交互页面"
+  default_prompt: "请用 $vibenotes-design 读取已有模板与资料，为指定受众完成封面、证据内页和成品检查。"

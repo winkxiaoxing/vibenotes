@@ -1,3 +1,4 @@
+import { readLayoutGuide } from "./core/layout-guide.js";
 import { authoringImport } from "./core/authoring-import.js";
 import { importPackage } from "./core/packages.js";
 import { schemas } from "./authoring-schemas.js";
@@ -6,15 +7,37 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import express from "express";
 import { admin, allow } from "./core/auth.js";
-import { isArticle, skillsFor, outputs } from "./core/contracts.js";
+import {
+  isArticle,
+  skillsFor,
+  outputs,
+  changeDesign,
+} from "./core/contracts.js";
 import { buildVisual, previewAsset } from "./core/visual-assets.js";
-import { fail, hash, readJSON, name, safeId } from "./core/utils.js";
-import { resolveDesign, themes, layouts } from "./render/design.js";
+import {
+  fail,
+  hash,
+  readJSON,
+  name,
+  safeId,
+  revision,
+  whitelist,
+} from "./core/utils.js";
+import {
+  resolveDesign,
+  themes,
+  layouts,
+  properties,
+  listDesignProperties,
+} from "./render/design.js";
 import { componentManifests } from "./render/content.js";
 import { buildVNote, readVNote } from "./render/vnote.js";
 import { interactionCheck } from "./render/interaction-check.js";
 
+import {caseSummary,caseById,foundation} from "./foundation-catalog.js";
+export const designReferences = ["composition.md", "formats.md", "handoff.md"];
 const skills = [
+  "vibenotes-design",
   "document-design",
   "writing",
   "presentation",
@@ -32,12 +55,23 @@ export const registry = {
   layouts,
   skills,
   components: definitions,
+  foundation:caseSummary,
   schemas: Object.keys(schemas),
+  properties: {
+    url: "/api/design/properties",
+    count: Object.keys(properties).length,
+    schema: "DesignOverrides",
+    read: "GET …/design",
+    preview: "POST …/design",
+    apply: "PATCH …/design",
+    reset: "reset: [key] | all",
+  },
 };
 
 export function describe(note) {
   return {
     design: resolveDesign(note.renderConfig, note.type),
+    layoutGuide: readLayoutGuide(note.format),
     skills: skillsFor(note),
     targets: outputs(note),
   };
@@ -53,7 +87,7 @@ async function publication(store, eid) {
   return { bytes, dir, receipt };
 }
 
-async function authoringBundle(dir, bytes) {
+export async function authoringBundle(dir, bytes) {
   const { html, cover, manifest } = await readVNote(bytes);
   const snapshot = await readJSON(path.join(dir, "input.json"));
   if (snapshot.note.id !== manifest.id || !isArticle(snapshot.note))
@@ -82,6 +116,10 @@ async function authoringBundle(dir, bytes) {
 
 export function registerAuthoring(api, store, exportScope) {
   api.get("/design", (_req, res) => res.json(registry));
+  api.get("/design/properties", (req, res) => {
+    const properties = listDesignProperties(req.query);
+    res.json({ count: properties.length, properties });
+  });
   api.get("/design/schemas/:id", (req, res) => {
     if (!Object.hasOwn(schemas, req.params.id))
       fail("SCHEMA_MISSING", "未注册的契约", 404);
@@ -90,6 +128,17 @@ export function registerAuthoring(api, store, exportScope) {
   api.get("/skills/:id", async (req, res) => {
     const { id } = req.params;
     if (!skills.includes(id)) fail("SKILL_MISSING", "未注册的创作指南", 404);
+    if (id === "vibenotes-design") {
+      const root = new URL("../agent-skills/vibenotes-design/",import.meta.url);
+      const content = await fs.readFile(new URL("SKILL.md",root),"utf8");
+      const references = {};
+      for (const file of designReferences) {
+        const key = "references/"+file;
+        references[key] = await fs.readFile(new URL(key,root),"utf8");
+      }
+      res.json({id,content,references});
+      return;
+    }
     res.json({
       id,
       content: await fs.readFile(
@@ -102,13 +151,15 @@ export function registerAuthoring(api, store, exportScope) {
     });
   });
   api.get("/expressions/:id", (req, res) => {
+    const key=caseById.get(req.params.id)?.expressionId??foundation.find(f=>f.code===req.params.id)?.id??req.params.id;
     const manifest = componentManifests.find(
-      (m) => m.id === req.params.id || m.examples.includes(req.params.id),
+      (m) => m.id === key || m.examples.includes(key),
     );
     if (!manifest) fail("COMPONENT_MISSING", "未注册的组件或示例", 404);
     res.json({
       ...manifest,
-      exampleDeclaration: exampleDeclaration(req.params.id),
+      foundation:foundation.find(f=>f.id===manifest.id),
+      exampleDeclaration: exampleDeclaration(req.params.id)??exampleDeclaration(caseSummary[manifest.id]?.examples[0]),
     });
   });
   const base = "/projects/:pid";
@@ -117,8 +168,54 @@ export function registerAuthoring(api, store, exportScope) {
     const { pid, nid } = req.params;
     allow(req, pid, nid);
     const note = store.note(pid, nid);
-    res.json({ ...describe(note), context: store.agentContext(pid, nid) });
+    res.json({
+      ...describe(note),
+      revision: note.revision,
+      canWriteDesign: req.auth.admin || !!req.auth.binding.allowDesign,
+      context: store.agentContext(pid, nid),
+    });
   });
+  const patchDesign = async (req, res) => {
+    const { pid, nid } = req.params,
+      save = req.method === "PATCH";
+    allow(req, pid, nid, save);
+    if (save && !req.auth.admin && !req.auth.binding.allowDesign)
+      fail("SCOPE_DENIED", "当前绑定没有文档设计写入权限", 403);
+    whitelist(req.body, [
+      "expectedRevision",
+      "expectedContext",
+      "set",
+      "reset",
+    ]);
+    const { expectedRevision, expectedContext } = req.body,
+      note = store.note(pid, nid);
+    revision(note, expectedRevision);
+    if (!req.auth.admin || expectedContext !== undefined)
+      store.assertAgentContext(pid, nid, expectedContext);
+    const candidate = changeDesign(note, req.body);
+    const changed =
+      JSON.stringify(note.renderConfig) !==
+      JSON.stringify(candidate.renderConfig);
+    const result =
+      save && changed
+        ? await store.updateNote(pid, nid, {
+            expectedRevision,
+            expectedContext,
+            renderConfig: candidate.renderConfig,
+          })
+        : candidate;
+    res.json({
+      saved: save && changed,
+      changed,
+      revision: result.revision,
+      format: result.format,
+      renderConfig: result.renderConfig,
+      ...describe(result),
+      context: store.agentContext(pid, nid),
+    });
+  };
+  api.post(notePath + "/design", patchDesign);
+  api.patch(notePath + "/design", patchDesign);
   api.get(notePath + "/template-plan/:tid", async (req, res) => {
     const { pid, nid, tid } = req.params;
     allow(req, pid, nid);
@@ -179,7 +276,7 @@ export function registerAuthoring(api, store, exportScope) {
     const author = req.query.kind === "authoring";
     if (author) admin(req);
     const { bytes, dir } = await publication(store, eid);
-    const title = store.note(e.projectId, e.noteId, true).title;
+    const title = store.exportTitle(e);
     res
       .attachment(title + (author ? "-authoring" : "") + ".vnote")
       .type("application/vnd.vibenotes.document+zip")

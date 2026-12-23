@@ -98,7 +98,6 @@ test("S07 local VNOTE compatibility package retains its original runtime", async
     throw error;
   });
   if (fixture === null) return t.skip("Local VNOTE compatibility package was not supplied");
-
   const previous = await readVNote(fixture);
   assert.equal(previous.manifest.runtimeVersion, "1.0.0");
   assert.ok(previous.html.includes(sceneRuntime));

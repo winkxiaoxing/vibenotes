@@ -1,0 +1,26 @@
+{
+  "id": "deck-vow",
+  "name": "玫瑰之约 · 古典花册",
+  "english": "AN EVENING IN THE ROSE ROOM",
+  "type": "pptx",
+  "description": "梅紫蕾丝、古典花卉与浅粉纸张穿插。以仪式邀请为线索，衔接节目顺序、宾客席位、用花比例和印件清单。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "仪式手册",
+    "花卉",
+    "席位表",
+    "环形图"
+  ],
+  "order": 426,
+  "audience": "婚礼与典礼策划、场地提案和仪式手册",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "玫瑰之约 · 古典花册"
+}

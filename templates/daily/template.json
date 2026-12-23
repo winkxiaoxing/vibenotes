@@ -1,18 +1,27 @@
 {
   "id": "daily",
-  "name": "工作日报",
-  "english": "",
+  "name": "阅读工作日志 · 松绿手记",
+  "english": "Field notes on long contexts",
   "type": "pdf",
-  "description": "每日研发进展、技术成果与后续计划",
-  "version": "2.0.0",
-  "category": "legacy",
+  "description": "移动同一段证据，核对六组闭卷与单段问答结果，再用键值检索检查重复提问的适用范围。",
+  "version": "5.1.0",
+  "category": "pdf",
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 1,
-  "capabilities": [],
-  "order": 0,
-  "audience": "负责协作与交接的团队成员",
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "一天一页",
+    "工作日志",
+    "位置干预图",
+    "镜像条形图",
+    "同心进度环",
+    "逐题核查",
+    "输入排列"
+  ],
+  "order": 5,
+  "audience": "语言模型评测、检索团队与论文研读小组",
   "targets": [
     "pdf"
-  ]
+  ],
+  "editionTitle": "阅读工作日志 · 长上下文与提问位置"
 }

@@ -2,5 +2,19 @@
   "designVersion": "2.0.0",
   "themeId": "modern",
   "layoutId": "presentation",
-  "mode": "standard"
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "GROUPED",
+    "color.accent": "#006778",
+    "color.text": "#112F48",
+    "color.paper": "#FBFDFE",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#006778",
+      "#B34718"
+    ]
+  }
 }

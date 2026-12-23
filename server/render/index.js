@@ -21,7 +21,8 @@ import { config } from "../core/utils.js";
 import { md, splitPages, hint, layouts, markdown } from "./markdown.js";
 import { chartSpec } from "./charts.js";
 import { diagram, context } from "./browser.js";
-import { missingText, missingTextAcross } from "./semantics.js";
+import { normalizeText, missingTextAcross } from "./semantics.js";
+import { journalReadingOrder } from "./journal.js";
 import { renderPDF } from "./pdf.js";
 import { renderPPTX } from "./pptx.js";
 import { renderHTML, packageHTML } from "./html.js";
@@ -40,7 +41,12 @@ export const engineInfo = {
     Buffer.concat(
       await Promise.all([
         ...engineFiles.map((f) => fs.readFile(new URL(f, import.meta.url))),
+        fs.readFile("server/core/visual-assets.js"),
         fs.readFile("shared/design.css"),
+        fs.readFile("shared/academic-masters.js"),
+        fs.readFile("shared/folio-layouts.js"),
+        fs.readFile("vendor/lettering/manifest.json"),
+        fs.readFile("shared/composition-contract.js"),
         fs.readFile("shared/motion.js"),
         fs.readFile("shared/motion-lab.js"),
         fs.readFile("shared/motion-research.js"),
@@ -92,6 +98,7 @@ export async function validate(input, { deep = false, receive } = {}) {
     receive?.(input);
     const n = input.note;
     ctx.design = n.renderConfig;
+    ctx.tokens = input.design?.tokens;
     ctx.diagram = (source) => diagram(source, ctx);
     if (n.type !== "pdf" && n.renderConfig.publicationStyle)
       fail("CONFIG_FORMAT_UNSUPPORTED", "论文样式只用于 PDF", 422);
@@ -609,28 +616,49 @@ export class Renderer {
           receipt.textLength = stdout.length;
           if (rawText.status === "rejected") throw rawText.reason;
           const plain = rawText.value.stdout;
-          let bodyText;
-          if (output.textClip) {
-            bodyText = (
+          const clipped = async (box, mode = "-layout") =>
+            (
               await exec(
                 tools.text,
                 [
-                  "-layout",
+                  mode,
                   "-x",
                   "0",
                   "-y",
-                  "0",
+                  String(Math.floor(box.top || 0)),
                   "-W",
-                  String(Math.ceil(output.textClip.width)),
+                  String(Math.ceil(box.width)),
                   "-H",
-                  String(Math.floor(output.textClip.height)),
+                  String(Math.ceil(box.height)),
                   output.previewPath,
                   "-",
                 ],
                 { timeout: 10000, maxBuffer: 16 * 1024 * 1024, signal },
               )
             ).stdout;
+          let bodyText, noteText;
+          if (output.textClip) {
+            bodyText = await clipped(output.textClip);
             await fs.writeFile(outDir + "/text-body.txt", bodyText);
+          }
+          if (output.noteClip) {
+            const { bodyPages } = output.noteClip;
+            let raw = (await clipped(output.noteClip, "-raw"))
+              .split("\f")
+              .slice(0, bodyPages)
+              .join("\f");
+            if (receipt.pages > bodyPages) {
+              const extra = await clipped(
+                {
+                  ...output.textClip,
+                  height: output.textClip.height + output.noteClip.height,
+                },
+                "-raw",
+              );
+              raw += "\n" + extra.split("\f").slice(bodyPages).join("\f");
+            }
+            await fs.writeFile(outDir + "/text-footnotes.txt", raw);
+            noteText = raw.replace(/^\s*\[\d+\s*续?\]\s*/gm, "");
           }
           let columnText;
           if (output.textColumns) {
@@ -662,6 +690,14 @@ export class Renderer {
               .join("\n");
             await fs.writeFile(outDir + "/text-columns.txt", columnText);
           }
+          let flowingText;
+          if (output.journal?.pages.some(p=>p.fragments.length)) {
+            const bbox = await exec(tools.text, ["-raw","-bbox",output.previewPath,"-"], {
+              timeout:10000, maxBuffer:16*1024*1024, signal,
+            });
+            flowingText = journalReadingOrder(bbox.stdout,output.journal);
+            await fs.writeFile(outDir+"/text-continuations.txt",flowingText);
+          }
           const missing = missingTextAcross(
             prepared.note.content,
             prepared.note.type,
@@ -669,17 +705,46 @@ export class Renderer {
               plain,
               stdout,
               ...(bodyText ? [bodyText] : []),
+              ...(noteText ? [noteText] : []),
               ...(columnText ? [columnText] : []),
+              ...(flowingText ? [flowingText] : []),
             ],
             prepared.instances,
           );
           await fs.writeFile(outDir + "/text-plain.txt", plain);
-          if (missing.length)
+          if (missing.length) {
+            const source = frozen.note.content.split(/\r?\n/);
+            const at =
+              source.findIndex((l) => normalizeText(l).includes(missing[0])) +
+              1;
+            const node = prepared.documentModel?.nodes.findLast(
+              (n) => at && n.line <= at && n.endLine >= at,
+            );
+            const printed =
+              output.extension === "pdf" && prepared.design?.tokens
+                ? JSON.parse(await fs.readFile(outDir + "/layout.json", "utf8"))
+                : null;
+            const pos = printed?.nodes.find((n) => n.nodeId === node?.id);
+            let page = pos?.start?.page;
+            if (node?.kind === "footnote") {
+              const notes = await fs
+                .readFile(outDir + "/footnotes.json", "utf8")
+                .then(JSON.parse)
+                .catch(() => null);
+              page = notes?.notes.find((n) => n.nodeId === node.id)?.page;
+            }
             fail("CONTENT_MISSING", "实际文件缺少源文本文字", 422, {
+              rule: "S04-R07",
+              file: "content.md",
+              line: at || node?.line,
+              nodeId: node?.id,
+              page,
+              actual: missing[0],
               fragments: missing.slice(0, 20),
               count: missing.length,
               suggestion: "检查文本盒容量、分页与可编辑对象的实际转换结果",
             });
+          }
         } catch (e) {
           signal.throwIfAborted();
           if (["OUTPUT_TEXT_MISSING", "CONTENT_MISSING"].includes(e.code))

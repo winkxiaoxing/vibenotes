@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="326" viewBox="0 0 1200 326"><title>模板库目录卡与方形图标的应用试样</title>
+<rect x="0" y="0" width="837" height="326" fill="#192741" stroke="none" stroke-width="1"/><g transform="translate(15 6) scale(2.2)"><path fill="#f4eeff" d="M13 44V22a6 6 0 0 1 10-4.5l8.8 7.7-6 6.5-4.4-3.8V43l-5.2 5.1A1.9 1.9 0 0 1 13 46.7Z"/>
+  <path fill="#ac9aff" d="M23 17.5 42 34v10.7L21.4 27.9Z"/>
+  <path fill="#69eed4" d="m42 34 8-7.5V42a7 7 0 0 1-11.5 5.4l-5-4.2Z"/>
+  <path fill="#69eed4" d="m43 21.5 5.3-4.7a1.9 1.9 0 0 1 3.1 1.5v5.5l-5.8 4.9A1.3 1.3 0 0 1 43 27.3Z"/>
+</g><text x="170" y="95" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="48" fill="#F4EEFF" text-anchor="start">VibeNotes</text><text x="34" y="241" font-family="Noto Sans CJK SC,sans-serif" font-weight="700" font-size="63" fill="#69EED4" text-anchor="start">文档模板</text><text x="36" y="292" font-family="Liberation Mono,sans-serif" font-weight="500" font-size="24" fill="#F4EEFF" text-anchor="start">T E M P L A T E S</text><path d="M610 0V326" stroke="#69EED4" fill="none" stroke-width="2" stroke-dasharray="6 6"/><text x="645" y="113" font-family="Noto Sans CJK SC,sans-serif" font-weight="600" font-size="26" fill="#69EED4" text-anchor="start">内置模板</text><text x="641" y="225" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="93" fill="#F4EEFF" text-anchor="start">57</text><text x="645" y="292" font-family="Liberation Mono,sans-serif" font-weight="500" font-size="23" fill="#F4EEFF" text-anchor="start">IN LIBRARY</text><rect x="874" y="0" width="326" height="326" fill="#AC9AFF" stroke="none" stroke-width="1"/><g transform="translate(933 59) scale(3.25)"><defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#392c61"/>
+      <stop offset="1" stop-color="#192741"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="63" height="63" rx="16.5" fill="url(#ground)" stroke="#8e7fbc" stroke-opacity=".4"/>
+  <path fill="#f4eeff" d="M13 44V22a6 6 0 0 1 10-4.5l8.8 7.7-6 6.5-4.4-3.8V43l-5.2 5.1A1.9 1.9 0 0 1 13 46.7Z"/>
+  <path fill="#ac9aff" d="M23 17.5 42 34v10.7L21.4 27.9Z"/>
+  <path fill="#69eed4" d="m42 34 8-7.5V42a7 7 0 0 1-11.5 5.4l-5-4.2Z"/>
+  <path fill="#69eed4" d="m43 21.5 5.3-4.7a1.9 1.9 0 0 1 3.1 1.5v5.5l-5.8 4.9A1.3 1.3 0 0 1 43 27.3Z"/>
+</g>
+</svg>

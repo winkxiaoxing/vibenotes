@@ -1,43 +1,42 @@
 {
   "id": "style-signal",
-  "name": "见微",
-  "english": "Signal",
+  "name": "分组查询 · 交互成果展",
+  "english": "Attention",
   "type": "html",
-  "description": "学术数据图 · 统计图与原始数据并列",
-  "version": "2.0.0",
+  "description": "切换 GQA、MHA 与 MQA 的键值共享结构。在 T5 实测表中逐项对照，再按 Llama 3.1 的三种规模计算 KV 缓存。",
+  "version": "4.1.0",
   "category": "html",
   "builtin": true,
-  "exampleIsSynthetic": true,
+  "exampleIsSynthetic": false,
   "examplePages": 5,
+  "exampleSections": 5,
   "capabilities": [
-    "数据筛选",
-    "折线",
-    "箱线",
-    "直方",
-    "散点",
-    "热力",
-    "表格",
-    "方法说明"
+    "分组图",
+    "实测对照",
+    "KV 计算器",
+    "因果掩码",
+    "离线交互"
   ],
   "order": 16,
+  "audience": "模型研究人员、推理工程师与系统课程读者",
+  "targets": [
+    "html"
+  ],
+  "editionTitle": "分组查询注意力的实测与缓存预算",
   "motionExamples": [
     {
-      "componentId": "motion-blueprint",
-      "title": "数据核对链"
+      "componentId": "motion-attention",
+      "title": "共享键值时，查询仍可各自加权"
     },
     {
-      "componentId": "motion-filter",
-      "title": "平滑会留下什么"
+      "componentId": "motion-mask",
+      "title": "因果掩码与可见前缀"
     }
   ],
   "studyExamples": [
     {
-      "componentId": "lab-threshold",
-      "title": "分类阈值实验"
+      "componentId": "lab-scheduling",
+      "title": "推理批处理时序"
     }
-  ],
-  "audience": "需要自行核对数据和模型的读者",
-  "targets": [
-    "html"
   ]
 }

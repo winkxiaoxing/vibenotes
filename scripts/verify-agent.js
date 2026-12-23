@@ -53,11 +53,12 @@ try {
     const logs = [];
     const code = await new Promise((resolve, reject) => {
       const child = spawn(
-        process.env.CODEX_CLI_PATH || "/usr/lib/chatgpt/resources/codex",
+        process.env.CODEX_CLI_PATH || "codex",
         [...args, prompts[i]],
         {
           env: {
             ...process.env,
+            VIBENOTES_LINK: "",
             VIBENOTES_URL: h.url,
             VIBENOTES_TOKEN: b.token,
             VIBENOTES_CLIENT_NAME: "Codex CLI real acceptance",
@@ -66,11 +67,11 @@ try {
         },
       );
       const timer = setTimeout(() => child.kill("SIGTERM"), 180000);
-      for (const stream of [child.stdout, child.stderr])
-        stream.on("data", (data) => {
-          const clean = data.toString().replaceAll(b.token, "[REDACTED]");
-          logs.push(clean);
-        });
+      for (const stream of [child.stdout, child.stderr]) {
+        const chunks = [];
+        stream.on("data", data => chunks.push(data));
+        stream.on("end", () => logs.push(Buffer.concat(chunks).toString("utf8").replaceAll(b.token, "[REDACTED]")));
+      }
       child.on("error", reject);
       child.on("close", (code) => {
         clearTimeout(timer);

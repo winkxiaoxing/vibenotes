@@ -1,3 +1,6 @@
+import { studioLayouts } from "./studio-layouts.js";
+import { worklogLayouts, articleLayouts } from "./worklog.js";
+import { researchLayouts } from "./research-layouts.js";
 import { renderBindings } from "./bindings.js";
 import MarkdownIt from "markdown-it";
 import texmath from "markdown-it-texmath";
@@ -19,6 +22,8 @@ import { tableSpec, tableMarkup } from "./tables.js";
 import { RenderCache } from "./render-cache.js";
 
 export const layouts = new Set([
+  ...worklogLayouts,
+  ...articleLayouts,
   "article",
   "journal",
   "book-cover",
@@ -37,6 +42,15 @@ export const layouts = new Set([
   "showcase",
   "summary",
   "content",
+  "section",
+  "columns",
+  "two-column",
+  "three-column",
+  "visual",
+  "image-text",
+  "preface",
+  "appendix",
+  "references",
   "chart",
   "briefing",
   "briefing-flow",
@@ -44,39 +58,11 @@ export const layouts = new Set([
   "briefing-figure",
   "briefing-lanes",
   "briefing-results",
+  ...researchLayouts,
+  ...studioLayouts,
 ]);
-export function splitPages(source, type) {
-  const lines = source.replace(/\r\n/g, "\n").split("\n"),
-    parts = [];
-  let block = [],
-    fence = null;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i],
-      m = l.match(/^(`{3,}|~{3,})/);
-    if (m) {
-      if (!fence) fence = { char: m[1][0], len: m[1].length };
-      else if (m[1][0] === fence.char && m[1].length >= fence.len) fence = null;
-    }
-    if (
-      !fence &&
-      (type === "pptx"
-        ? /^---\s*$/.test(l)
-        : /^<!--\s*pagebreak\s*-->\s*$/.test(l))
-    ) {
-      parts.push({ source: block.join("\n"), line: i - block.length + 1 });
-      block = [];
-    } else block.push(l);
-  }
-  if (block.length || !parts.length)
-    parts.push({
-      source: block.join("\n"),
-      line: lines.length - block.length + 1,
-    });
-  return parts;
-}
-export function hint(source) {
-  return source.match(/^\s*<!--\s*layout:\s*([a-z-]+)\s*-->/m)?.[1] || null;
-}
+import { splitPages, hint } from "./page-sections.js";
+export { splitPages, hint };
 export function parser() {
   const md = new MarkdownIt({
     html: false,
@@ -113,7 +99,7 @@ export function parser() {
         state.eMarks[start],
       );
       if (
-        !/^<!--\s*(?:layout:\s*[a-z-]+|vn-instance:[A-Za-z][\w.-]{0,79}|pagebreak|(?:notes|section|citation):[\s\S]*|toc)\s*-->\s*$/.test(
+        !/^<!--\s*(?:layout:\s*[a-z-]+|vn-instance:[A-Za-z][\w.-]{0,79}|pagebreak|(?:notes|section|chapter|citation|motion|block|group):[\s\S]*|\/group|toc)\s*-->\s*$/.test(
           s,
         )
       )
@@ -190,6 +176,8 @@ export async function markdown(source, input, ctx) {
         input.note.type,
         input.note.renderConfig,
         ctx.design,
+        ctx.startLine,
+        input.locations && [...input.locations],
       ]),
     );
     let part = sections.get(key);
@@ -389,6 +377,19 @@ async function compileMarkdown(source, input, ctx) {
     };
     check(token);
   }
+  if (input.locations && input.design?.tokens && input.note.type !== "pptx") {
+    const placed = new Set();
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (t.level || !t.map) continue;
+      const id = input.locations.get((ctx.startLine || 1) + t.map[0]);
+      if (!id || placed.has(id)) continue;
+      const marker = new t.constructor("html_block", "", 0);
+      marker.content = '<vn-source data-node="' + escape(id) + '"></vn-source>';
+      tokens.splice(i++, 0, marker);
+      placed.add(id);
+    }
+  }
   return md.renderer
     .render(tokens, md.options, {})
     .replace(/<table>/g, '<table class="m-table">')
@@ -481,6 +482,10 @@ export function bodyTitle(html, selector = "h1") {
     h = root.querySelector(selector),
     title = h?.innerHTML || "",
     plain = h?.textContent || "";
+  const marker = h?.previousElementSibling;
+  const sourceId =
+    marker?.localName === "vn-source" ? marker.getAttribute("data-node") : null;
+  if (sourceId) marker.remove();
   h?.remove();
-  return { title, plain, body: root.innerHTML };
+  return { title, plain, body: root.innerHTML, sourceId };
 }

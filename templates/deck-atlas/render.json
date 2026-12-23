@@ -1,0 +1,22 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "ARCANA",
+    "color.accent": "#932626",
+    "color.text": "#181617",
+    "color.paper": "#F7F5F0",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#932626",
+      "#181617",
+      "#8F7056",
+      "#DCCEC4"
+    ]
+  }
+}

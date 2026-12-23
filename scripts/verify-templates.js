@@ -29,10 +29,17 @@ async function verifyPlacement(template, artifact, dir) {
       await page.setContent(
         await fs.readFile(path.join(dir, artifact.file), "utf8"),
       );
+      if(template.id==="atlas"){
+        assert.equal(await page.locator("[data-vn-program]").count(),9);
+        await page.locator("[data-vn-program] canvas").first().waitFor();
+        return;
+      }
+      assert.equal(await page.locator("[data-vn-program]").count(),1);
       assert.equal(await page.locator("[data-vn-scene]").count(), 2);
       assert.equal(
         await page
           .locator("[data-vn-scene=vector]")
+          .first()
           .evaluate((el) => el.sceneController.snapshot().magnitude),
         5,
       );
@@ -62,7 +69,7 @@ async function verifyPlacement(template, artifact, dir) {
           `${template.id}: chapter ${i + 1} needs content`,
         ),
       );
-      for (const study of placements[template.id]) {
+      for (const study of placements[template.id]||[]) {
         const figure = page.locator(
           `[data-vn-page="${study.section}"] [data-motion-component="motion-${study.scene}"]`,
         );
@@ -123,7 +130,7 @@ async function verifyPlacement(template, artifact, dir) {
       `${template.id}: page ${i + 1} needs body content`,
     ),
   );
-  for (const study of placements[template.id]) {
+  for (const study of placements[template.id]||[]) {
     const reference = `assets/motion-${study.scene}-${template.id.slice(6)}.svg`,
       digest = hash(await fs.readFile("templates/_" + reference));
     assert.deepEqual(

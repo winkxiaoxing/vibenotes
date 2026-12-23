@@ -30,6 +30,8 @@ for asset in \
   web/vendor/mermaid.js \
   web/vendor/pdf.mjs \
   web/vendor/pdf.worker.mjs \
+  library-previews/plates/index.html \
+  library-previews/plates/graphics.zip \
   shared/catalog.json; do
   if [[ ! -f "$asset" ]]; then
     needs_build=1

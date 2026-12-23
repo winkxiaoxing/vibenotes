@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="884" height="860" viewBox="0 0 884 860" font-family="Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr16333e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#16333e"/></marker><marker id="arr00766d" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#00766d"/></marker><marker id="arrb54b2c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b54b2c"/></marker><marker id="arr235581" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#235581"/></marker><marker id="arr4d6570" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#4d6570"/></marker><marker id="arrb8c8c9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b8c8c9"/></marker><marker id="arrffffff" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#ffffff"/></marker></defs>
+<path d="M272.653 556.65L275.146 551.809L277.512 546.905L279.748 541.94L281.854 536.918L283.828 531.843L285.668 526.718L287.373 521.547L288.942 516.333L290.375 511.079L291.669 505.79L292.824 500.469L293.84 495.119L294.715 489.744L295.45 484.349L296.042 478.936L296.493 473.509L296.802 468.073L296.968 462.63L296.992 457.185L296.873 451.741L296.612 446.302L296.208 440.872L295.663 435.454L294.976 430.052L294.147 424.67L293.178 419.312L292.07 413.981L290.822 408.68L289.435 403.414L287.911 398.187L286.251 393.001L284.456 387.86L282.527 382.768L280.465 377.728L278.272 372.744L275.949 367.819L273.498 362.956L270.921 358.16L268.219 353.432L265.394 348.777L262.448 344.197L259.384 339.696L256.202 335.277L252.906 330.942L249.498 326.696L245.98 322.54L242.354 318.477L238.623 314.511L234.789 310.644L230.856 306.878L226.825 303.217L222.7 299.663L218.483 296.218L214.178 292.884L209.786 289.664L205.312 286.56L200.758 283.575L196.128 280.709L191.424 277.966L186.65 275.347" stroke="#b9d4ce" stroke-width="1.3" fill="none" stroke-dasharray="5 8"/>
+<path d="M456.306 654.3L461.293 644.618L466.024 634.809L470.497 624.88L474.708 614.836L478.656 604.686L482.336 594.436L485.746 584.094L488.885 573.665L491.749 563.158L494.338 552.58L496.649 541.937L498.68 531.238L500.431 520.489L501.899 509.698L503.085 498.872L503.987 488.019L504.604 477.146L504.937 466.26L504.984 455.37L504.747 444.482L504.224 433.604L503.417 422.743L502.326 411.907L500.952 401.104L499.295 390.34L497.357 379.623L495.139 368.961L492.643 358.36L489.87 347.829L486.823 337.373L483.503 327.001L479.912 316.72L476.054 306.535L471.93 296.456L467.544 286.488L462.898 276.638L457.997 266.913L452.842 257.319L447.438 247.864L441.788 238.554L435.897 229.394L429.767 220.392L423.404 211.554L416.812 202.885L409.996 194.391L402.959 186.079L395.707 177.954L388.245 170.022L380.578 162.288L372.711 154.757L364.65 147.434L356.4 140.326L347.966 133.435L339.355 126.768L330.572 120.328L321.624 114.12L312.517 108.149L303.256 102.418L293.848 96.932L284.3 91.694" stroke="#b9d4ce" stroke-width="1.3" fill="none" stroke-dasharray="5 8"/>
+<path d="M685.873 776.363L693.976 760.63L701.664 744.69L708.933 728.554L715.776 712.234L722.19 695.74L728.171 679.084L733.713 662.277L738.813 645.331L743.468 628.257L747.674 611.067L751.429 593.773L754.73 576.386L757.575 558.919L759.961 541.384L761.888 523.792L763.353 506.155L764.357 488.487L764.897 470.798L764.974 453.101L764.588 435.408L763.739 417.731L762.428 400.083L760.655 382.475L758.421 364.919L755.729 347.428L752.58 330.013L748.976 312.687L744.92 295.461L740.414 278.347L735.462 261.357L730.067 244.502L724.232 227.794L717.962 211.245L711.261 194.866L704.134 178.667L696.585 162.661L688.619 146.858L680.243 131.269L671.461 115.904L662.281 100.775L652.707 85.891L642.747 71.262L632.407 56.9L621.695 42.813L610.618 29.011L599.184 15.504L587.399 2.301L575.274 -10.589L562.815 -23.157L550.031 -35.395L536.931 -47.294L523.524 -58.846L509.82 -70.043L495.827 -80.878L481.555 -91.342L467.014 -101.429L452.215 -111.133L437.166 -120.445L421.878 -129.36L406.363 -137.873" stroke="#b9d4ce" stroke-width="1.3" fill="none" stroke-dasharray="5 8"/>
+<path d="M89 459L505 459L687 774.233" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="505" cy="459" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="687" cy="774.233" r="7" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L503.417 422.743L712.199 720.914" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="503.417" cy="422.743" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="712.199" cy="720.914" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L498.68 386.762L732.655 665.602" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="498.68" cy="386.762" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="732.655" cy="665.602" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L490.825 351.331L748.212 608.718" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="490.825" cy="351.331" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="748.212" cy="608.718" r="7" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L479.912 316.72L758.752 550.695" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="479.912" cy="316.72" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="758.752" cy="550.695" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L466.024 283.191L764.195 491.973" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="466.024" cy="283.191" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="764.195" cy="491.973" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L449.267 251L764.5 433" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="449.267" cy="251" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="764.5" cy="433" r="7" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L429.767 220.392L759.663 374.225" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="429.767" cy="220.392" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="759.663" cy="374.225" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L407.674 191.6L749.722 316.095" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="407.674" cy="191.6" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="749.722" cy="316.095" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L383.156 164.844L734.753 259.054" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="383.156" cy="164.844" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="734.753" cy="259.054" r="7" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L356.4 140.326L714.87 203.534" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="356.4" cy="140.326" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="714.87" cy="203.534" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L327.608 118.233L690.223 149.958" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="327.608" cy="118.233" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="690.223" cy="149.958" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L297 98.733L661 98.733" stroke="#b9d4ce" stroke-width="1.7" fill="none" />
+<circle cx="297" cy="98.733" r="4" fill="#00766d" stroke="none" stroke-width="2"/>
+<circle cx="661" cy="98.733" r="7" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M687 774.233L690.628 767.254L694.173 760.233L697.638 753.172L701.019 746.069L704.317 738.93L707.533 731.751L710.665 724.536L713.712 717.285L716.675 709.998L719.553 702.678L722.345 695.325L725.053 687.94L727.673 680.524L730.207 673.078L732.655 665.602L735.015 658.1L737.288 650.569L739.473 643.014L741.57 635.432L743.579 627.828L745.499 620.2L747.33 612.551L749.072 604.88L750.725 597.191L752.288 589.482L753.76 581.755L755.145 574.013L756.437 566.254L757.64 558.481L758.752 550.695L759.774 542.895L760.705 535.085L761.544 527.265L762.293 519.434L762.951 511.597L763.517 503.752L763.992 495.9L764.376 488.044L764.668 480.184L764.869 472.321L764.978 464.456L764.996 456.591L764.922 448.725L764.756 440.862L764.5 433L764.152 425.142L763.712 417.289L763.181 409.442L762.558 401.601L761.845 393.767L761.041 385.943L760.145 378.129L759.158 370.325L758.082 362.533L756.914 354.755L755.656 346.99L754.307 339.242L752.869 331.509L751.34 323.793L749.722 316.095L748.015 308.418L746.218 300.761L744.333 293.124L742.359 285.51L740.295 277.919L738.144 270.354L735.906 262.814L733.579 255.3L731.166 247.815L728.665 240.357L726.078 232.928L723.404 225.532L720.644 218.166L717.799 210.833L714.87 203.534L711.855 196.269L708.756 189.04L705.573 181.847L702.307 174.692L698.957 167.575L695.525 160.497L692.01 153.461L688.414 146.465L684.737 139.511L680.98 132.602L677.142 125.736L673.224 118.915L669.228 112.141L665.153 105.413L661 98.733" stroke="#00766d" stroke-width="3" fill="none" />
+<path d="M89 459L505 459" stroke="#4d6570" stroke-width="10" fill="none" />
+<path d="M505 459L687 774.233" stroke="#00766d" stroke-width="10" fill="none" />
+<circle cx="89" cy="459" r="8.5" fill="#f7fbfa" stroke="#4d6570" stroke-width="1.7000000000000002"/>
+<circle cx="89" cy="459" r="2.8000000000000003" fill="#4d6570" stroke="none" stroke-width="2"/>
+<circle cx="505" cy="459" r="8.5" fill="#f7fbfa" stroke="#4d6570" stroke-width="1.7000000000000002"/>
+<circle cx="505" cy="459" r="2.8000000000000003" fill="#4d6570" stroke="none" stroke-width="2"/>
+<circle cx="687" cy="774.233" r="8.5" fill="#f7fbfa" stroke="#00766d" stroke-width="1.7000000000000002"/>
+<circle cx="687" cy="774.233" r="2.8000000000000003" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L297 98.733" stroke="#4d6570" stroke-width="10" fill="none" />
+<path d="M297 98.733L661 98.733" stroke="#00766d" stroke-width="10" fill="none" />
+<circle cx="89" cy="459" r="8.5" fill="#f7fbfa" stroke="#4d6570" stroke-width="1.7000000000000002"/>
+<circle cx="89" cy="459" r="2.8000000000000003" fill="#4d6570" stroke="none" stroke-width="2"/>
+<circle cx="297" cy="98.733" r="8.5" fill="#f7fbfa" stroke="#4d6570" stroke-width="1.7000000000000002"/>
+<circle cx="297" cy="98.733" r="2.8000000000000003" fill="#4d6570" stroke="none" stroke-width="2"/>
+<circle cx="661" cy="98.733" r="8.5" fill="#f7fbfa" stroke="#00766d" stroke-width="1.7000000000000002"/>
+<circle cx="661" cy="98.733" r="2.8000000000000003" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M89 459L449.267 251" stroke="#16333e" stroke-width="28" fill="none" />
+<path d="M449.267 251L764.5 433" stroke="#00766d" stroke-width="28" fill="none" />
+<circle cx="89" cy="459" r="23.8" fill="#f7fbfa" stroke="#16333e" stroke-width="4.760000000000001"/>
+<circle cx="89" cy="459" r="7.840000000000001" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="449.267" cy="251" r="23.8" fill="#f7fbfa" stroke="#16333e" stroke-width="4.760000000000001"/>
+<circle cx="449.267" cy="251" r="7.840000000000001" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="764.5" cy="433" r="23.8" fill="#f7fbfa" stroke="#00766d" stroke-width="4.760000000000001"/>
+<circle cx="764.5" cy="433" r="7.840000000000001" fill="#00766d" stroke="none" stroke-width="2"/>
+<text x="735" y="112" fill="#00766d" text-anchor="start" font-size="31" font-weight="400">60°</text>
+<text x="801" y="432" fill="#00766d" text-anchor="start" font-size="31" font-weight="400">30°</text>
+<text x="735" y="790" fill="#00766d" text-anchor="start" font-size="31" font-weight="400">0°</text>
+<text x="73" y="514" fill="#4d6570" text-anchor="start" font-size="26" font-weight="400">O</text>
+<text x="430" y="167" fill="#16333e" text-anchor="start" font-size="29" font-weight="400">q₂ = −60°</text>
+</svg>

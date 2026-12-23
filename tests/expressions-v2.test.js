@@ -27,6 +27,7 @@ test("S06 numeric motion presets keep the author's dataset and respect overrides
   let count = 0;
   const input = { note: { type: "html", renderConfig: {} }, assets: [] };
   for (const definition of componentManifests) {
+    if(definition.kind!=="motion")continue;
     for (const preset of definition.presets) {
       count++;
       assert.ok(Object.values(preset.parameters).every(Number.isFinite));
@@ -158,10 +159,10 @@ test(
           '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80"><defs><linearGradient id="g"><stop stop-color="#184861"/><stop offset="1" stop-color="#1ba194"/></linearGradient></defs><rect fill="url(#g)" width="320" height="80"/></svg>',
         ),
       );
-      const note = {
-        type: "html",
-        renderConfig: h.store.template("lab").renderConfig,
-      };
+      const note = await h.store.createNote(pid, {
+        type: "vnote",
+        title: "片段配置",
+      });
       const snippet = exampleSnippet(byId.get("motion-assembly"), note);
       const content =
         "# 结构与运动\n\n" +

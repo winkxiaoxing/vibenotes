@@ -1,5 +1,8 @@
+import {caseById, foundation, caseConfig, standaloneComponentSnippet} from "./foundation-catalog.js";
+import {imageInfo} from "./core/visual-assets.js";
 import { exampleSnippet } from "./render/expressions.js";
-import { registerAuthoring, describe, registry } from "./authoring.js";
+import { registerAuthoring, describe, registry, designReferences } from "./authoring.js";
+import {readLayoutGuide} from "./core/layout-guide.js";
 import { isArticle } from "./core/contracts.js";
 import { prepareInput } from "./render/pipeline.js";
 import { libraryTaxonomy } from "../shared/library-taxonomy.js";
@@ -9,6 +12,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import JSZip from "jszip";
 import { Store } from "./core/store.js";
+import { catalogHandler, sendSnapshot, exportSummary, noteSummary, templateSummary } from "./workbench.js";
 import { restoreBackup } from "./core/backup.js";
 import {
   exportPackage,
@@ -19,6 +23,7 @@ import {
 } from "./core/packages.js";
 import { id, readJSON, safeId, textField } from "./core/utils.js";
 import { localGuard, authMiddleware, admin, allow } from "./core/auth.js";
+import { publicLinkEntry, registerAgentLinks, requireLinkTemplate } from "./agent-links.js";
 import {
   AppError,
   fail,
@@ -38,7 +43,8 @@ import {
 import { renderPDF } from "./render/pdf.js";
 import { renderPPTX } from "./render/pptx.js";
 import { renderHTML, artifactCSP } from "./render/html.js";
-import { missingText, missingTextAcross } from "./render/semantics.js";
+import { missingTextAcross } from "./render/semantics.js";
+import { journalReadingOrder } from "./render/journal.js";
 import { diagram } from "./render/browser.js";
 import { scheduledRender } from "./render/scheduler.js";
 import { componentThumbnail } from "./library-thumbnails.js";
@@ -64,13 +70,16 @@ export async function createApp({
     const renderer = new Renderer(store, url),
       app = express(),
       sessions = new Set(),
-      {
+      [{
         records: components,
         byId: componentById,
         families: componentFamilies,
-      } = await readComponentCatalog(),
-      caps = await capabilities();
-    await renderer.initJobs();
+      }, caps, previewPack, assetVersion] = await Promise.all([
+        readComponentCatalog(), capabilities(), loadPreviewPack(),
+        builtinAssetVersion(store.templatesDir),
+      ]);
+    app.locals.builtinAssetVersion = assetVersion;
+    for(const [id,item] of caseById)componentById.set(id,item);
     const registryRoot = path.resolve(dataDir),
       registryFile = path.join(registryRoot, "workspaces.json");
     let workspaceRegistry = await readJSON(registryFile, [
@@ -103,6 +112,8 @@ export async function createApp({
         throw error;
       }
     }
+    // Recover jobs only after the previously active workspace is restored.
+    await renderer.initJobs();
     await atomic(registryFile, workspaceRegistry);
     const api = express.Router();
     const cancelling = (req) =>
@@ -135,6 +146,7 @@ export async function createApp({
     }
     app.disable("x-powered-by");
     app.use(localGuard);
+    publicLinkEntry(app);
     const json = express.json({ limit: "7mb" });
     app.use((req, res, next) =>
       req.method === "POST" &&
@@ -149,6 +161,13 @@ export async function createApp({
     app.get("/api/health", (req, res) =>
       res.json({ status: "ok", capabilities: caps }),
     );
+    app.get("/standards.html", (req, res) => {
+      res.set(
+        "Content-Security-Policy",
+        "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; frame-ancestors 'self'; form-action 'none'",
+      );
+      res.sendFile("standards.html", { root: path.resolve("web") });
+    });
     app.get("/", (req, res) => {
       const cookie = crypto.randomBytes(32).toString("hex");
       sessions.add(cookie);
@@ -183,6 +202,7 @@ export async function createApp({
       },
       api,
     );
+    registerAgentLinks(api, store);
     api.get("/status", async (req, res) => {
       const b = req.auth.binding;
       if (b && req.headers["x-vibenotes-mcp-client"])
@@ -209,7 +229,7 @@ export async function createApp({
         agentContract: {
           version: "2.0.0",
           requiredContext: "expectedContext",
-          writeScope: "content-only",
+          writeScope: b?.scope === "read" ? "read-only" : b?.allowDesign ? "content-and-design" : "content-only",
           renderTimeoutSeconds: 120,
           asyncRender: true,
           persistentJobs: true,
@@ -218,27 +238,42 @@ export async function createApp({
     });
     api.get("/snapshot", (req, res) => {
       admin(req);
-      res.json({
+      const projects = store.listProjects();
+      const snapshot = {
         workspace: {
           ...store.workspace,
           dataDir: store.dir,
           mcpPath: path.resolve("server/mcp.js"),
           nodePath: process.execPath,
         },
-        projects: store.listProjects(),
-        notes: store.listProjects().flatMap((p) => store.listNotes(p.id)),
+        projects,
+        notes: store.workspaceNotes(projects),
         assets: Object.fromEntries(
-          store.listProjects().map((p) => [p.id, store.listAssets(p.id)]),
+          projects.map((p) => [p.id, store.listAssets(p.id)]),
         ),
         bindings: [...store.bindings.values()].map((b) =>
           store.publicBinding(b),
         ),
+        capabilities: caps,
+      };
+      if (req.query.view === "workbench") {
+        const changes = store.changes();
+        return sendSnapshot(req, res, {
+          ...snapshot,
+          templates: [...store.templates.values()].filter(t => !t.builtin),
+          changes,
+          latestExports: changes.exports.map(({ id }) => exportSummary(store.exports.get(id))),
+        });
+      }
+      res.json({
+        ...snapshot,
         templates: [...store.templates.values()],
+        samples: [...store.samples.values()],
         components,
         componentFamilies,
+        foundation,
         designRegistry: registry,
         libraryTaxonomy,
-        capabilities: caps,
       });
     });
     api.get("/changes", (req, res) => {
@@ -323,7 +358,7 @@ export async function createApp({
       if (req.query.deleted) admin(req);
       res.json(
         store
-          .listNotes(p, !!req.query.deleted)
+          .listNotes(p, !!req.query.deleted, req.query.summary === "1" ? noteSummary : undefined)
           .filter(
             (n) =>
               req.auth.admin ||
@@ -343,6 +378,7 @@ export async function createApp({
           fail("SCOPE_DENIED", "Agent 默认不能修改人类规范或配置", 403);
       }
       const { expectedContext, ...body } = req.body;
+      if (body.templateId) requireLinkTemplate(req, store, body.templateId);
       const created = req.auth.admin
         ? await store.createNote(req.params.pid, body)
         : await store.serial.run("workspace", async () => {
@@ -359,11 +395,11 @@ export async function createApp({
     api.get("/projects/:pid/notes/:nid", (req, res) => {
       allow(req, req.params.pid, req.params.nid);
       if (req.query.deleted) admin(req);
+      const note = store.note(req.params.pid, req.params.nid, !!req.query.deleted);
+      if (req.auth.admin && req.query.view === "workbench") return res.json(note);
       res.json({
-        ...store.note(req.params.pid, req.params.nid, !!req.query.deleted),
-        ...describe(
-          store.note(req.params.pid, req.params.nid, !!req.query.deleted),
-        ),
+        ...note,
+        ...describe(note),
         project: store.project(req.params.pid, !!req.query.deleted),
         workspaceRules: store.workspace.rules,
         context: req.query.deleted
@@ -536,14 +572,12 @@ export async function createApp({
         allow(req, req.params.pid, null, true);
         if (!req.auth.admin && req.auth.binding.noteId)
           fail("SCOPE_DENIED", "上传需要项目级授权", 403);
-        res
-          .status(201)
-          .json(
-            await store.uploadAsset(req.params.pid, req.query.name, req.body, {
-              origin: req.auth.admin ? "upload" : "agent",
-              license: textField(req.query.license ?? "", 512),
-            }),
-          );
+        res.status(201).json(
+          await store.uploadAsset(req.params.pid, req.query.name, req.body, {
+            origin: req.auth.admin ? "upload" : "agent",
+            license: textField(req.query.license ?? "", 512),
+          }),
+        );
       },
     );
     api.get("/projects/:pid/assets/:aid/content", async (req, res) => {
@@ -560,7 +594,10 @@ export async function createApp({
     });
     api.get("/projects/:pid/assets/:aid/references", async (req, res) => {
       allow(req, req.params.pid);
-      res.json(await store.references(req.params.pid, req.params.aid));
+      const refs = await store.references(req.params.pid, req.params.aid);
+      const noteId = req.auth.binding?.noteId;
+      if (noteId) refs.notes = refs.notes.filter(n => n.id === noteId);
+      res.json(refs);
     });
     api.delete("/projects/:pid/assets/:aid", async (req, res) => {
       admin(req);
@@ -570,19 +607,36 @@ export async function createApp({
       admin(req);
       res.json(await store.restoreAsset(req.params.pid, req.params.aid));
     });
-    api.get("/templates", (req, res) =>
-      res.json([...store.templates.values()].map(clone)),
-    );
+    api.get("/templates", (req, res) => {
+      const entries = req.query.view === "samples" ? store.samples : store.templates;
+      const items = [...entries.values()].filter(t =>
+        (req.auth.binding?.channel !== "link" || t.builtin) &&
+        (req.query.view !== "custom" || !t.builtin));
+      res.json(req.query.summary === "1" ? items.map(templateSummary) : items);
+    });
+    // Fixed, self-contained editions only. The reader has its own opaque
+    // origin and cannot contact the workspace API or fetch external assets.
+    api.get("/plates/reader", (req,res)=>{
+      admin(req);
+      res.set("Content-Security-Policy","sandbox allow-scripts allow-downloads; default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+      res.sendFile(path.resolve("library-previews/plates/index.html"));
+    });
+    api.get("/plates/archive", (req,res)=>{
+      admin(req);
+      res.download(path.resolve("library-previews/plates/graphics.zip"),"VibeNotes-SVG.zip");
+    });
     api.get("/agent-kit/download", async (req, res) => {
       const zip = new JSZip();
-      zip.file(
+      const guides = [
         "vibenotes-author/SKILL.md",
-        await fs.readFile("agent-skills/vibenotes-author/SKILL.md"),
-      );
-      for (const id of registry.skills) {
-        const file = "vibenotes-author/" + id + ".md";
-        zip.file(file, await fs.readFile("agent-skills/" + file));
-      }
+        ...registry.skills.filter(id => id !== "vibenotes-design")
+          .map(id => "vibenotes-author/" + id + ".md"),
+        "vibenotes-design/SKILL.md",
+        "vibenotes-design/agents/openai.yaml",
+        ...designReferences.map(file => "vibenotes-design/references/" + file),
+      ];
+      const files = await Promise.all(guides.map(file => fs.readFile("agent-skills/" + file)));
+      guides.forEach((file, index) => zip.file(file, files[index]));
       zip.file(
         "connection.example.json",
         JSON.stringify(
@@ -592,8 +646,8 @@ export async function createApp({
                 command: process.execPath,
                 args: [path.resolve("server/mcp.js")],
                 env: {
-                  VIBENOTES_URL: url,
-                  VIBENOTES_TOKEN: "REPLACE_WITH_SCOPED_BINDING_TOKEN",
+                  VIBENOTES_URL: renderer.url,
+                  VIBENOTES_TOKEN: "REPLACE_WITH_SCOPED_TOKEN",
                 },
               },
             },
@@ -604,7 +658,7 @@ export async function createApp({
       );
       zip.file(
         "README.txt",
-        "将 vibenotes-author 文件夹放到客户端的 skills 目录；将连接配置合并到客户端 MCP 设置，在工作台创建目标授权并填入令牌。保持本地服务运行。\n配置示例不含令牌。不要覆盖其它配置或更改工具审批策略。创建授权、连接验证和跨会话维护方式见工作台 Agent 连接。\n",
+        "将 vibenotes-author 和 vibenotes-design 两个文件夹放到客户端的 skills 目录。将连接配置合并到客户端 MCP 设置，在工作台创建目标授权并填入令牌。保持本地服务运行，调用 get_status 确认目标与权限。\n配置示例不含令牌。不要覆盖其它配置或更改工具审批策略。创建授权、连接验证和跨会话维护方式见工作台 Agent 连接。\n",
       );
       res.attachment("VibeNotes-agent-kit.zip").send(
         await zip.generateAsync({
@@ -613,9 +667,10 @@ export async function createApp({
         }),
       );
     });
-    api.get("/templates/:tid", (req, res) =>
-      res.json(store.template(req.params.tid)),
-    );
+    api.get("/templates/:tid", (req, res) => {
+      const t=store.template(req.params.tid);
+      res.json({...t,layoutGuide:readLayoutGuide(t.format)});
+    });
     api.post("/templates", async (req, res) => {
       admin(req);
       res.status(201).json(await store.saveTemplate(req.body));
@@ -669,7 +724,7 @@ export async function createApp({
       ...family,
     }));
     api.get("/components", (req, res) =>
-      res.json(req.query.variants === "1" ? components : componentDiscovery),
+      res.json(req.query.view==="foundation"?foundation:req.query.variants === "1" ? components : componentDiscovery),
     );
     api.get("/components/:cid/cover", (req, res) => {
       const component = componentById.get(req.params.cid);
@@ -717,21 +772,41 @@ export async function createApp({
     api.get("/components/:cid", (req, res) => {
       const c = componentById.get(req.params.cid);
       if (!c) fail("NOT_FOUND", "组件不存在", 404);
-      res.json(c);
+      res.json(c.foundation ? { ...c, standaloneHtml: standaloneComponentSnippet(c) } : c);
     });
-    const [previewPack, assetVersion] = await Promise.all([
-      loadPreviewPack(),
-      builtinAssetVersion(store.templatesDir),
-    ]);
+    const builtins = [...store.templates.values()].filter(t => t.builtin);
+    const builtinTemplates = new Map(builtins.map(t => [t.id, t]));
+    const previews = {};
+    // Resolve content addresses once. Only matching shipped previews can
+    // opt into long-lived browser caching. Never version a mutable fallback.
+    for (const [kind, items] of [["templates", builtins], ["components", componentById.values()]]) {
+      for (const item of items) {
+        for (const format of item.formats || [item.type]) {
+          const digest = libraryDigest(item, format, false, assetVersion);
+          const packed = previewPack[digest];
+          if (packed) previews[[kind, item.id, format].join("/")] = {
+            digest, bytes: packed.preview.bytes, preview: packed.preview.sha256,
+            cover: packed.cover.sha256, inside: packed.inside?.sha256,
+            animation: packed.animation?.sha256,
+          };
+        }
+      }
+    }
+    api.get("/workbench/catalog", await catalogHandler({
+      templates: builtins, components, componentFamilies, foundation,
+      designRegistry: registry, libraryTaxonomy, previews,
+    }));
     const libraryJobs = new Map();
     function libraryTarget(kind, key, format, starter) {
       const t =
-        kind === "templates" ? store.template(key) : componentById.get(key);
+        kind === "templates" ? builtinTemplates.get(key) ?? store.template(key) : componentById.get(key);
       if (!t) fail("NOT_FOUND", "资源不存在", 404);
       format = format || t.type || t.formats[0];
       if (!(t.formats || [t.type]).includes(format))
         fail("FORMAT_MISMATCH", "样例不支持该格式");
-      const digest = libraryDigest(t, format, starter, assetVersion);
+      const published = !starter && (t.builtin || kind === "components")
+        && previews[[kind, key, format].join("/")];
+      const digest = published?.digest || libraryDigest(t, format, starter, assetVersion);
       return {
         t,
         format,
@@ -788,12 +863,13 @@ export async function createApp({
               sha256: hash(data),
             });
           }
+          for(const asset of assets)if(asset.mime.startsWith("image/")&&(t.foundation||t.showcase))Object.assign(asset,await imageInfo(asset.data,asset.mime));
           let input = {
             project: { name: "Agent System" },
             workspace: { rules: "" },
             note: {
               id: "library-synthetic",
-              title: t.name,
+              title: kind==="templates"&&!starter?(t.foundation||t.showcase)?.title??t.name:t.name,
               type: format,
               content:
                 kind === "templates"
@@ -809,7 +885,7 @@ export async function createApp({
               renderConfig:
                 kind === "templates"
                   ? t.renderConfig
-                  : {
+                  : t.foundation ? caseConfig(t,format) : {
                       style:
                         format === "pptx"
                           ? "clarity"
@@ -852,7 +928,7 @@ export async function createApp({
           });
           let out;
           try {
-            if (kind === "templates")
+            if (kind === "templates"||t.foundation)
               input = await prepareInput(input, ctx.diagnostics);
             out = await Promise.race([
               { pdf: renderPDF, pptx: renderPPTX, html: renderHTML }[format](
@@ -878,7 +954,7 @@ export async function createApp({
               )
             ).stdout;
             await fs.writeFile(dir + "/text-plain.txt", actual);
-            let missing = missingText(input.note.content, format, actual);
+            let missing = missingTextAcross(input.note.content,format,[actual],input.instances);
             if (missing.length) {
               const layout = (
                 await exec(
@@ -888,10 +964,22 @@ export async function createApp({
                 )
               ).stdout;
               await fs.writeFile(dir + "/text-layout.txt", layout);
-              missing = missingTextAcross(input.note.content, format, [
-                actual,
-                layout,
-              ]);
+              const variants = [actual, layout];
+              missing = missingTextAcross(input.note.content, format, variants, input.instances);
+              // Match the Note exporter's physical reading order. A page head
+              // or the facing column can interrupt a paragraph in both plain
+              // extractions. Use only glyphs from the measured PDF fragments.
+              if (missing.length && out.journal?.pages.some(p => p.fragments.length)) {
+                const { stdout } = await exec(
+                  process.env.PDFTOTEXT_PATH || "/usr/bin/pdftotext",
+                  ["-raw", "-bbox", out.previewPath, "-"],
+                  { timeout: 10000, maxBuffer: 16 * 1024 * 1024 },
+                );
+                const continuations = journalReadingOrder(stdout, out.journal);
+                await fs.writeFile(dir + "/text-continuations.txt", continuations);
+                variants.push(continuations);
+                missing = missingTextAcross(input.note.content, format, variants, input.instances);
+              }
             }
             if (missing.length)
               fail("CONTENT_MISSING", "实际样例缺少源文本文字", 422, {
@@ -915,8 +1003,8 @@ export async function createApp({
             );
           const thumbnailCrop =
             kind === "components" &&
-            ((format === "pdf" && t.group !== "pdf") || format === "html")
-              ? await componentThumbnail(dir, format)
+            ((format === "pdf" && t.group !== "pdf" && out.pages===1) || format === "html")
+              ? await componentThumbnail(dir, format, !!t.foundation, t.collection ? out.thumbnailFrame : undefined)
               : undefined;
           const meta = {
             engine: engineInfo,
@@ -947,6 +1035,28 @@ export async function createApp({
       }
     };
     app.locals.library = library;
+    // Rehearsal sheets are precomputed from the very same native export as
+    // the download. Never serve a different revision or run Office on a GET.
+    api.get(
+      ["/templates/:key/rehearsal", "/templates/:key/rehearsal/:page"],
+      async (req, res) => {
+        const { t, digest } = libraryTarget("templates", req.params.key, "pptx", false);
+        const steps = t.builtin && previewPack[digest]?.rehearsal;
+        if (!req.params.page) {
+          res.set("Cache-Control", "private, no-cache");
+          return res.json({
+            digest,
+            slides: steps ? steps.map(({ transition, steps, actions, sheets }) => ({ transition, steps, actions, sheets })) : [],
+          });
+        }
+        const page = Number(req.params.page);
+        if (
+          !steps || req.query.digest !== digest ||
+          !Number.isInteger(page) || page < 1 || page > steps.length ||
+          !(await servePackedPreview(req, res, steps[page - 1], "strip"))
+        ) fail("NOT_FOUND", "试放画面已更新，请重新打开模板。", 404);
+      },
+    );
     api.get(["/:kind/templates-unused"], (req, res) => res.status(404).end());
     api.get(
       [
@@ -996,9 +1106,10 @@ export async function createApp({
         if (which === "artifact")
           res.attachment(req.params.key + "." + target.format);
         if (!starter && (kind === "components" || target.t.builtin)) {
+          const packed = previewPack[target.digest];
           const variant =
             which === "thumbnail" && req.query.size === "card"
-              ? "cover"
+              ? kind === "templates" && req.query.side === "inside" && packed?.inside ? "inside" : "cover"
               : which === "preview"
                 ? req.query.card === "true" &&
                   kind === "components" &&
@@ -1010,7 +1121,6 @@ export async function createApp({
                     ? "artifact"
                     : "preview"
                   : null;
-          const packed = previewPack[target.digest];
           if (
             inlineHTML &&
             packed?.preview &&
@@ -1027,6 +1137,9 @@ export async function createApp({
           if (variant && (await servePackedPreview(req, res, packed, variant)))
             return;
         }
+        // With an absent or superseded pack the URL is mutable, even when
+        // a client still has a previous version in its query string.
+        res.set("Cache-Control", "private, no-cache");
         const r = await library(
           kind,
           req.params.key,
@@ -1056,7 +1169,7 @@ export async function createApp({
         if (inlineHTML)
           return sendInlineSample(
             res,
-            fs.readFile(path.join(r.dir, r.preview), "utf8"),
+            () => fs.readFile(path.join(r.dir, r.preview), "utf8"),
           );
         setCrop(r.thumbnailCrop, r.pages);
         res.type(r.previewMime).sendFile(r.preview, { root: r.dir });
@@ -1150,7 +1263,7 @@ export async function createApp({
       allow(req, req.params.pid, req.params.nid);
       res.json(
         store
-          .listExports(req.params.pid, req.params.nid)
+          .listExports(req.params.pid, req.params.nid, req.query.summary === "1" ? exportSummary : undefined)
           .filter(
             (e) => !req.query.revision || e.revision === +req.query.revision,
           ),
@@ -1194,7 +1307,7 @@ export async function createApp({
       );
       res
         .attachment(
-          store.note(e.projectId, e.noteId, true).title + "-artifact.zip",
+          store.exportTitle(e) + "-artifact.zip",
         )
         .send(
           await zip.generateAsync({
@@ -1236,7 +1349,7 @@ export async function createApp({
         res.type(mime);
         if (which === "file" && req.query.download)
           res.attachment(
-            store.note(e.projectId, e.noteId, true).title + "." + e.format,
+            store.exportTitle(e) + "." + e.format,
           );
         const resolved = path.join(store.dir, file);
         if (
@@ -1258,7 +1371,9 @@ export async function createApp({
     api.get("/exports/:eid/pages/:page", async (req, res) => {
       exportScope(req, req.params.eid);
       const image = await renderer.previewPage(req.params.eid, req.params.page);
-      res.type("png").sendFile(path.relative(store.dir, image), { root: store.dir });
+      res
+        .type("png")
+        .sendFile(path.relative(store.dir, image), { root: store.dir });
     });
     api.get("/exports/:eid/reviews", async (req, res) => {
       exportScope(req, req.params.eid);
@@ -1275,7 +1390,7 @@ export async function createApp({
     });
     api.post("/bindings", async (req, res) => {
       admin(req);
-      res.status(201).json(await store.createBinding(req.body));
+      res.set("Cache-Control", "private, no-store").status(201).json(await store.createBinding(req.body));
     });
     api.post("/bindings/:bid/revoke", async (req, res) => {
       admin(req);
@@ -1283,8 +1398,9 @@ export async function createApp({
     });
     api.post("/bindings/:bid/test", (req, res) => {
       admin(req);
-      const b = store.bindings.get(req.params.bid);
-      if (!b) fail("NOT_FOUND", "连接不存在", 404);
+      const binding = store.bindings.get(req.params.bid);
+      if (!binding) fail("NOT_FOUND", "连接不存在", 404);
+      const b = store.publicBinding(binding);
       res.json({
         verified: b.status === "verified",
         lastSeenAt: b.lastSeenAt || null,

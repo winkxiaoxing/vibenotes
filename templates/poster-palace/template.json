@@ -1,0 +1,23 @@
+{
+  "id": "poster-palace",
+  "name": "建筑 · 全景故宫",
+  "english": "Palace Museum",
+  "type": "pdf",
+  "description": "让大面积朱红托住竖排馆名。金色檐角指向右侧入口，页脚留给导览指引。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "朱金竖排",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 47,
+  "audience": "文化机构与数字展览",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "全景故宫"
+}

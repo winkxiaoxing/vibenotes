@@ -1,0 +1,23 @@
+{
+  "id": "edition-decision",
+  "name": "经营简报 · Apple 财报拆解",
+  "english": "Revenue bridge",
+  "type": "pdf",
+  "description": "从 Apple 2024 财年 10-K 还原产品与服务的收入变动，把增长额与毛利率分开复核。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "营收调节表",
+    "毛利拆分",
+    "同比复核"
+  ],
+  "order": 31,
+  "audience": "业务负责人、咨询顾问、运营团队",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "增长来自哪里"
+}

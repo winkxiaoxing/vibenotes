@@ -90,19 +90,27 @@ test("S01–04 long headings, narrow columns, equations, span, table and code", 
   );
 });
 test("S01, S04 and S05 structure checks do not consume code or override template contracts", async () => {
-  const note = await h.store.createNote(p.id, {
-    templateId: "lab",
+  // Test copying a real catalogue template independently of the free
+  // Markdown authoring mode, which no longer ships as a template.
+  const original = h.store.template("style-kinetic");
+  const fromTemplate = await h.store.createNote(p.id, {
+    templateId: original.id,
     title: "模板空配置",
     renderConfig: {},
   });
-  assert.deepEqual(note.renderConfig, h.store.template("lab").renderConfig);
+  assert.deepEqual(fromTemplate.renderConfig, original.renderConfig);
   const copied = await h.store.saveTemplate({
-    sourceTemplateId: "lab",
+    sourceTemplateId: original.id,
     name: "内容实验",
   });
-  assert.equal(copied.example, h.store.template("lab").example);
-  assert.equal(copied.instructions, note.instructions);
-  assert.equal(copied.renderConfig.syntax, "markdown");
+  assert.equal(copied.example, original.example);
+  assert.equal(copied.instructions, fromTemplate.instructions);
+  assert.deepEqual(copied.renderConfig, original.renderConfig);
+  const note = await h.store.createNote(p.id, {
+    title: "正文结构",
+    type: "vnote",
+  });
+  assert.equal(note.renderConfig.syntax, "markdown");
   const source =
     "## 开始\n\n```markdown\n<!-- layout: WRONG -->\n{{value:notReal:other}}\n---\n```";
   const input = { note: { ...note, content: source }, assets: [], project: p };

@@ -1,0 +1,16 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "FY 2024",
+    "color.accent": "#005F45",
+    "color.text": "#003D31",
+    "color.paper": "#F8F8EF",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false
+  }
+}

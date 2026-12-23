@@ -74,11 +74,15 @@ export async function diagram(source, control) {
       dark: { accent: "#62d2cd", text: "#edf4f6", fill: "#1d3851" },
     },
     selected = themes[theme],
-    dark = theme === "dark" || design.style === "meridian",
-    accent = selected?.accent || design.accent || "#538c9c",
-    ink = selected?.text || design.text || "#243b51",
+    palette = selected ? null : control?.tokens?.color,
+    dark = theme
+      ? theme === "dark"
+      : (palette?.dark ?? design.style === "meridian"),
+    accent = selected?.accent || palette?.accent || design.accent || "#538c9c",
+    ink = selected?.text || palette?.text || design.text || "#243b51",
     fill =
       selected?.fill ||
+      palette?.wash ||
       (dark
         ? "#1d3851"
         : design.style === "prism"
@@ -99,7 +103,8 @@ export async function diagram(source, control) {
       signalColor: accent,
       signalTextColor: ink,
       labelTextColor: ink,
-      edgeLabelBackground: dark ? "#13243b" : "#ffffff",
+      edgeLabelBackground:
+        palette?.background ?? (dark ? "#13243b" : "#ffffff"),
       fontSize: "18px",
       taskBkgColor: fill,
       taskBorderColor: accent,
@@ -114,6 +119,17 @@ export async function diagram(source, control) {
       sectionBkgColor: fill,
       sectionBkgColor2: fill,
     };
+  const relation=source.match(/^%% vn-relation (technical|editorial|compact)\n/)?.[1];
+  if(relation){
+    variables.fontSize=relation==="compact"?"16px":"18px";
+    variables.clusterBkg=variables.edgeLabelBackground;
+    variables.clusterBorder=palette?.rule||accent;
+    variables.titleColor=ink;
+    variables.nodeBorder=accent;
+    variables.textColor=ink;
+    variables.noteBkgColor=fill;
+    variables.noteTextColor=ink;
+  }
   const key = hash(source + JSON.stringify(variables));
   if (diagrams.has(key)) return diagrams.get(key);
   const c = await context(control);
@@ -125,7 +141,9 @@ export async function diagram(source, control) {
     await loadDocumentFonts(page, { text: source });
     await page.addScriptTag({ path: "web/vendor/mermaid.js" });
     const result = await page.evaluate(
-      async ({ source, variables }) => {
+      async ({ source, variables, relation }) => {
+        const tight=relation==="compact",story=relation==="editorial";
+        if(relation)source=source.slice(source.indexOf("\n")+1);
         try {
           mermaid.initialize({
             startOnLoad: false,
@@ -133,7 +151,11 @@ export async function diagram(source, control) {
             fontFamily: "Noto Sans CJK SC, sans-serif",
             theme: "base",
             themeVariables: variables,
-            flowchart: { htmlLabels: false, useMaxWidth: true },
+            flowchart: { htmlLabels: false, useMaxWidth: true,...(relation?{
+              curve:story?"basis":"linear",nodeSpacing:tight?18:34,rankSpacing:tight?30:story?48:56,
+              padding:tight?8:story?19:13,diagramPadding:13,wrappingWidth:180
+            }:{}) },
+            ...(relation?{sequence:{mirrorActors:false,showSequenceNumbers:true,actorMargin:tight?18:46,messageMargin:tight?27:42,actorFontSize:17,messageFontSize:17,diagramMarginX:16}}:{}),
             gantt: {
               fontSize: 22,
               sectionFontSize: 22,
@@ -146,7 +168,7 @@ export async function diagram(source, control) {
           let svg = (await mermaid.render("diagram", source)).svg;
           const gantt = /^\s*gantt\b/.test(source),
             sequence = svg.includes('aria-roledescription="sequence"');
-          if (gantt || sequence) {
+          if (gantt || sequence || relation) {
             const root = new DOMParser().parseFromString(
               svg,
               "image/svg+xml",
@@ -164,6 +186,29 @@ export async function diagram(source, control) {
                 : "20px";
               text.style.fill = variables.primaryTextColor;
             }
+            if(relation){
+              root.setAttribute("data-relation",relation);
+              const {primaryBorderColor:accent,primaryColor:fill,edgeLabelBackground:paper,primaryTextColor:ink}=variables;
+              for(const node of root.querySelectorAll(".node rect,.node polygon,.cluster rect"))node.style.setProperty("filter","none","important");
+              for(const node of root.querySelectorAll(".node rect,.node polygon")){
+                const bold=node.closest(".vnFocus");
+                node.style.setProperty("fill",bold||tight?fill:paper,"important");
+                node.style.setProperty("stroke",bold?accent:story?variables.clusterBorder:ink,"important");
+                node.style.setProperty("stroke-width",bold?"2.4px":tight?"1px":"1.25px","important");
+                if(story)node.style.setProperty("fill",bold?fill:paper,"important");
+              }
+              for(const line of root.querySelectorAll("path.flowchart-link")){
+                line.style.stroke=accent;
+                line.style.strokeWidth=story?"2.25px":"1.55px";
+                line.style.strokeLinejoin="round";
+              }
+              for(const box of root.querySelectorAll(".cluster rect")){
+                box.style.strokeDasharray=story?"none":"5 4";
+                box.style.strokeWidth="1.1px";
+              }
+              for(const label of root.querySelectorAll(".vnFocus text,.cluster-label text"))label.style.fontWeight="700";
+              for(const label of root.querySelectorAll(".edgeLabel text"))label.style.fontSize="17px";
+            }
             svg = root.outerHTML;
           }
           return { svg };
@@ -171,7 +216,7 @@ export async function diagram(source, control) {
           return { error: e.message };
         }
       },
-      { source, variables },
+      { source, variables, relation },
     );
     if (result.error)
       fail("MERMAID_ERROR", result.error, 422, {

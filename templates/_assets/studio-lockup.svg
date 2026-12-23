@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="358" viewBox="0 0 1200 358"><title>图标的 64 单位坐标与组合标志</title>
+<rect x="0" y="0" width="1200" height="358" fill="#F4EEFF" stroke="none" stroke-width="1"/><g transform="translate(68 47) scale(4.1)"><defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#392c61"/>
+      <stop offset="1" stop-color="#192741"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="63" height="63" rx="16.5" fill="url(#ground)" stroke="#8e7fbc" stroke-opacity=".4"/>
+  <path fill="#f4eeff" d="M13 44V22a6 6 0 0 1 10-4.5l8.8 7.7-6 6.5-4.4-3.8V43l-5.2 5.1A1.9 1.9 0 0 1 13 46.7Z"/>
+  <path fill="#ac9aff" d="M23 17.5 42 34v10.7L21.4 27.9Z"/>
+  <path fill="#69eed4" d="m42 34 8-7.5V42a7 7 0 0 1-11.5 5.4l-5-4.2Z"/>
+  <path fill="#69eed4" d="m43 21.5 5.3-4.7a1.9 1.9 0 0 1 3.1 1.5v5.5l-5.8 4.9A1.3 1.3 0 0 1 43 27.3Z"/>
+</g><path d="M68 18V337M36 47H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M100.8 18V337M36 79.8H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M133.6 18V337M36 112.6H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M166.39999999999998 18V337M36 145.39999999999998H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M199.2 18V337M36 178.2H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M232 18V337M36 211H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M264.79999999999995 18V337M36 243.79999999999998H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M297.59999999999997 18V337M36 276.59999999999997H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M330.4 18V337M36 309.4H362" stroke="#887bbc" fill="none" stroke-width="1.8" stroke-opacity=".82"/><path d="M396 0v358" stroke="#392C61" fill="none" stroke-width="2" /><g transform="translate(451 107) scale(2.25)"><path fill="#192741" d="M13 44V22a6 6 0 0 1 10-4.5l8.8 7.7-6 6.5-4.4-3.8V43l-5.2 5.1A1.9 1.9 0 0 1 13 46.7Z"/>
+  <path fill="#6952ae" d="M23 17.5 42 34v10.7L21.4 27.9Z"/>
+  <path fill="#14615b" d="m42 34 8-7.5V42a7 7 0 0 1-11.5 5.4l-5-4.2Z"/>
+  <path fill="#14615b" d="m43 21.5 5.3-4.7a1.9 1.9 0 0 1 3.1 1.5v5.5l-5.8 4.9A1.3 1.3 0 0 1 43 27.3Z"/>
+</g><text x="602" y="213" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="85" fill="#192741" text-anchor="start">VibeNotes</text><path d="M458 235h677" stroke="#392C61" fill="none" stroke-width="1.4" /><text x="461" y="310" font-family="Noto Sans CJK SC,sans-serif" font-weight="550" font-size="24" fill="#392C61" text-anchor="start">64 × 64     /     原图标</text><text x="1140" y="310" font-family="Noto Sans CJK SC,sans-serif" font-weight="550" font-size="24" fill="#392C61" text-anchor="end">浅底横排试样</text>
+</svg>

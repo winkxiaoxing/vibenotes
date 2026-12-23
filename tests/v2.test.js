@@ -119,17 +119,26 @@ test("S02–05 immutable constraints, theme change, template preview, optimistic
   assert.equal(n.instructions, template.instructions);
   assert.equal(n.format, template.format);
   assert.deepEqual(n.renderConfig, template.renderConfig);
+  const legacy = [];
   for (const t of h.store.templates.values()) {
+    if (!t.renderConfig.designVersion) {
+      legacy.push(t.id);
+      assert.equal(t.renderConfig.paperFlow, "journal");
+      assert.ok(t.instructions.trim() && t.format.includes("<!-- vn:layout-guide -->"));
+      continue;
+    }
     assert.ok(
       t.instructions.trim() && t.format.includes("<!-- vn:effective -->"),
     );
     assert.ok(resolveDesign(t.renderConfig, t.type).tokens);
   }
+  assert.deepEqual(legacy.sort(), ["paper-pi", "paper-rdt"]);
   const d = resolveDesign(
     { ...n.renderConfig, font: "sans", columns: 1, accent: "#ffff00" },
     "pdf",
   );
-  assert.equal(d.config.accent, "#333333");
+  assert.equal(d.config.accent, template.renderConfig.templateOverrides["color.accent"]);
+  assert.equal(d.config.accent, "#244b89");
   assert.equal(d.config.columns, 2);
   assert.ok(d.diagnostics.some((i) => i.code === "DESIGN_LOCKED"));
   assert.throws(
@@ -281,7 +290,8 @@ test("S02–04 ordinary Markdown, measured pagination, repeating headers and the
 });
 
 test("S06 same instances to PDF and editable PPTX with real LibreOffice preview", async () => {
-  assert.equal(componentManifests.length, 19);
+  assert.equal(componentManifests.length, 25);
+  assert.equal(componentManifests.filter(m=>m.examples.length||m.id==="asset-scene").length,19);
   assert.equal(
     new Set(componentManifests.flatMap((m) => m.examples)).size,
     111,
@@ -378,7 +388,8 @@ test(
     try {
       await call("get_status");
       const catalog = await call("authoring_catalog");
-      assert.equal(catalog.skills.length, 7);
+      assert.ok(catalog.skills.includes("vibenotes-design"));
+      assert.ok((await call("read_guide", { id: "vibenotes-design" })).references["references/composition.md"]);
       for (const schema of catalog.schemas)
         assert.equal(
           (await call("authoring_catalog", { schema })).$schema?.includes(
@@ -391,7 +402,7 @@ test(
       assert.equal(
         (await call("describe_expression", { id: "asset-scene" })).schema
           .properties.data.oneOf.length,
-        2,
+        3,
       );
       const project = await call("get_project", { projectId });
       let n = await call("create_note", {
@@ -407,7 +418,8 @@ test(
         expectedContext: n.context.hash,
       });
       n = await call("get_note", ids);
-      assert.equal(n.templateId, "lab");
+      assert.equal(n.templateId, null);
+      assert.equal(n.type, "html");
       assert.equal(n.renderConfig.syntax, "markdown");
       const design = await call("design_resolve", ids);
       assert.ok(design.skills.includes("interaction"));

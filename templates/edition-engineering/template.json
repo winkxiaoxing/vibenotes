@@ -1,0 +1,23 @@
+{
+  "id": "edition-engineering",
+  "name": "技术图解 · Web Audio",
+  "english": "Render quantum",
+  "type": "pdf",
+  "description": "查阅 W3C 定义，从帧数算到毫秒，再将音频时长与实际设备延迟分开。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "分块时序",
+    "量纲核算",
+    "音频链路"
+  ],
+  "order": 36,
+  "audience": "系统工程师、音频开发与测试人员",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "一块声音有多长"
+}

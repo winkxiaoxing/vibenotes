@@ -104,6 +104,59 @@ test("lightweight ETag change feed omits large content, returns 304 and detects 
     403,
   );
 });
+test("workbench catalog, workspace changes and versioned previews keep private data separate", async () => {
+  await h.store.createNote(p.id, { title: "长文压缩", type: "pdf", content: "验证文本".repeat(18000) });
+  const scoped = { Authorization: "Bearer " + b.token };
+  for (const url of ["/snapshot?view=workbench", "/workbench/catalog"])
+    assert.equal((await request(url, { headers: scoped })).status, 403);
+  const catalog = await request("/workbench/catalog");
+  assert.equal(catalog.headers.get("content-encoding"), "gzip");
+  const data = await catalog.json();
+  assert.equal(data.templates.length, h.store.templates.size);
+  assert.equal(data.components.length, 111);
+  assert.equal(data.foundation.length, 12);
+  assert.ok(!data.notes && !data.bindings && !data.workspace);
+  const tag = catalog.headers.get("etag");
+  assert.equal((await request("/workbench/catalog", { headers: { "If-None-Match": tag } })).status, 304);
+  const identity = await request("/workbench/catalog", {
+    headers: { "Accept-Encoding": "identity", "If-None-Match": tag },
+  });
+  assert.equal(identity.status, 200);
+  assert.notEqual(identity.headers.get("etag"), tag);
+  assert.equal(identity.headers.get("content-encoding"), null);
+  assert.equal((await identity.json()).templates.length, data.templates.length);
+  const snap = await request("/snapshot?view=workbench");
+  assert.match(snap.headers.get("cache-control"), /no-store/);
+  assert.equal(snap.headers.get("content-encoding"), "gzip");
+  const state = await snap.json();
+  assert.deepEqual(state.notes, h.store.listProjects().flatMap(p => h.store.listNotes(p.id)));
+  assert.equal(state.changes.token, h.store.changes().token);
+  assert.equal(state.templates.length, 0);
+  assert.ok(!state.samples && !state.components);
+  const item = data.previews["templates/daily/pdf"];
+  const url = "/templates/daily/thumbnail?size=card";
+  const versionedURL = url + "&v=" + (item?.cover || "uncached");
+  const card = await request(versionedURL);
+  assert.equal(card.status, 200);
+  assert.match(card.headers.get("content-type"), /^image\//);
+  if (item) assert.match(card.headers.get("cache-control"), /immutable/);
+  else assert.match(card.headers.get("cache-control"), /private, no-cache/);
+  assert.equal((await request(versionedURL, {
+    headers: { "Cache-Control": "max-age=0", "If-None-Match": card.headers.get("etag") },
+  })).status, 304);
+  assert.match((await request(url + "&v=old")).headers.get("cache-control"), /no-cache/);
+  const inlineUrl = "/components/case-rotate/preview?format=html&inline=true";
+  const inline = await request(inlineUrl);
+  assert.match(await inline.text(), /vibenotes-sample-size/);
+  assert.match(inline.headers.get("content-security-policy"), /sandbox allow-scripts/);
+  assert.equal((await request(inlineUrl, {
+    headers: { "Cache-Control": "max-age=0", "If-None-Match": inline.headers.get("etag") },
+  })).status, 304);
+  const list = await (await request("/templates?summary=1")).json();
+  assert.ok(list.some(t => t.id === "daily"));
+  assert.ok(list.every(t => !t.example && !t.starter && !t.format));
+  assert.ok((await (await request("/templates")).json()).find(t => t.id === "daily").example);
+});
 test("Agent read/write scope, specification protection, cross-project denial, revocation", async () => {
   const headers = { Authorization: "Bearer " + b.token };
   const current = await (
@@ -390,6 +443,10 @@ test("sharing endpoints accept only inspected packages and preserve Note authori
     pack = await request(`/projects/${p.id}/notes/${own.id}/package`, {
       headers: scoped,
     });
+  const status = await (await request("/status", { headers: scoped })).json();
+  assert.equal(status.agentContract.writeScope, "read-only");
+  const check = await (await request(`/bindings/${binding.id}/test`, { method: "POST" })).json();
+  assert.equal(check.verified, false);
   assert.equal(pack.status, 200);
   const bytes = Buffer.from(await pack.arrayBuffer());
   assert.equal(
@@ -423,10 +480,18 @@ test("sharing endpoints accept only inspected packages and preserve Note authori
   );
   assert.equal(imported.status, 201);
   assert.notEqual((await imported.json()).notes[0].id, own.id);
-  const kit = await request("/agent-kit/download"),
-    zip = await JSZip.loadAsync(await kit.arrayBuffer());
+  const kit = await request("/agent-kit/download");
+  assert.equal(kit.status, 200);
+  const zip = await JSZip.loadAsync(await kit.arrayBuffer(), { checkCRC32: true });
   assert.ok(await zip.file("vibenotes-author/SKILL.md").async("string"));
   assert.equal(zip.file(/^vibenotes-author\/[a-z-]+\.md$/).length,7);
+  const design = await (await request("/skills/vibenotes-design")).json();
+  assert.equal(await zip.file("vibenotes-design/SKILL.md").async("string"), design.content);
+  assert.ok(zip.file("vibenotes-design/agents/openai.yaml"));
+  for (const [name, content] of Object.entries(design.references))
+    assert.equal(await zip.file("vibenotes-design/" + name).async("string"), content);
+  const config = JSON.parse(await zip.file("connection.example.json").async("string"));
+  assert.equal(config.mcpServers.vibenotes.env.VIBENOTES_URL, h.url);
   assert.ok(
     !(await zip.file("connection.example.json").async("string")).includes(
       binding.token,
@@ -499,6 +564,7 @@ test("managed workspace creation, isolated switch, full backup import and projec
     assert.equal(restarted.store.workspace.id, w.id);
     assert.equal(restarted.store.workspace.name, "第二工作空间");
     assert.equal(restarted.store.listProjects().length, 0);
+    assert.equal(restarted.renderer.jobs.size, 0, "must not restore render jobs from the root workspace");
   } finally {
     await restarted.store.close();
   }

@@ -22,8 +22,11 @@ export async function fitPaper(page, design, reserve, diagnostics) {
           rule: code === "LAYOUT_TYPE_SIZE" ? "S02-R04" : "S04-R07",
           severity,
           nodeId:
+            el.closest("[data-vn-node]")?.dataset.vnNode ||
             el.closest("[id]")?.id ||
             el.closest("article")?.querySelector("h1")?.id,
+          line:
+            Number(el.closest("[data-vn-line]")?.dataset.vnLine) || undefined,
           message,
           suggestion,
           actual,
@@ -35,7 +38,7 @@ export async function fitPaper(page, design, reserve, diagnostics) {
           title.clientHeight >
           Number.parseFloat(getComputedStyle(title).lineHeight) * 2.2
         )
-          title.style.setProperty("font-size", "24pt", "important");
+          title.style.setProperty("text-wrap", "pretty");
       }
       const blocks = [...document.querySelectorAll(".m-paper-body>*")];
       for (const block of blocks) {
@@ -52,6 +55,37 @@ export async function fitPaper(page, design, reserve, diagnostics) {
               block.clientWidth + 2)
         )
           block.classList.add("vn-full");
+      }
+      // KaTeX groups indivisible expressions into .base spans. When the
+      // equation is still too wide even after spanning, allow breaks only
+      // between these atoms. Keep the number on its own line if necessary.
+      for (const el of document.querySelectorAll(".vn-equation")) {
+        const eq = el.querySelector("eqn"),
+          math = eq?.querySelector(".katex-html");
+        if (!math || eq.scrollWidth <= eq.clientWidth + 2) continue;
+        math.style.whiteSpace = "normal";
+        for (const atom of math.querySelectorAll(
+          ":scope > .base:not(:last-child)",
+        ))
+          atom.after(document.createElement("wbr"));
+        if (
+          eq.scrollWidth > eq.clientWidth + 2 &&
+          el.querySelector(".vn-equation-number")
+        ) {
+          el.style.flexWrap = "wrap";
+          eq.style.flex = "1 0 100%";
+          el.querySelector(".vn-equation-number").style.marginInlineStart =
+            "auto";
+        }
+        if (eq.scrollWidth <= eq.clientWidth + 2)
+          note(
+            el,
+            "EQUATION_REFLOW",
+            "长公式已按数学项断行",
+            "无需修改",
+            { width: eq.clientWidth },
+            "info",
+          );
       }
       for (const el of document.querySelectorAll(".m-paper-body table")) {
         // Keep small tables with a few rows together. Larger tables are split
@@ -126,7 +160,7 @@ export async function fitPaper(page, design, reserve, diagnostics) {
       };
     },
     {
-      height: ((297 - top - bottom - reserve) * 96) / 25.4,
+      height: ((design.layout.heightMm - top - bottom - reserve) * 96) / 25.4,
       minimum: design.tokens.typography.minLabelPt,
     },
   );
@@ -165,19 +199,25 @@ export async function inspectPrint(
     const articles = [...document.querySelectorAll("article.m-paper")];
     for (const [group, article] of articles.entries()) {
       const blocks = article.querySelectorAll(
-        ".m-paper-title>h1,.m-paper-body>:is(h1,h2,h3,h4,p,figure,blockquote,ul,ol,pre,table,section,div,eqn,aside,nav)",
+        ".m-paper-title>h1,.m-paper-body>:is(h1,h2,h3,h4,h5,h6,p,figure,blockquote,ul,ol,pre,table,section,div,eqn,aside,nav),.vn-group>:is(h1,h2,h3,h4,h5,h6,figure,table)",
       );
       for (const block of blocks) {
         if (!block.offsetHeight) continue;
         const index = nodes.length;
         const node = {
-          nodeId: block.id || "section-" + (group + 1) + "-" + index,
+          nodeId:
+            block.dataset.vnNode ||
+            block.id ||
+            "section-" + (group + 1) + "-" + index,
+          line: Number(block.dataset.vnLine) || undefined,
+          anchor: block.id || undefined,
           group,
           tag: block.localName,
           layout: article.dataset.layout,
         };
         nodes.push(node);
         if (block instanceof HTMLTableElement) {
+          if(block.dataset.tablePreset)node.reference=block.dataset.vnReference;
           mark(block.rows[0]?.cells[0], index, 0);
           // Chromium repeats THEAD anchors on continuation pages. Also
           // measure each actual row instead of inferring its page by height.
@@ -236,6 +276,7 @@ export async function inspectPrint(
       message,
       suggestion,
       nodeId: n.nodeId,
+      line: n.line,
       page: n.start?.page,
       actual: { start: n.start, end: n.end },
     });
@@ -290,6 +331,7 @@ export async function inspectPrint(
       for (let n = start.page; n < end.page; n++) {
         const continuing = pages[n - 1];
         continuing.continues = true;
+        if(tag==="table"&&node.reference)(pages[n].continuedTables??=[]).push(node.reference);
       }
     }
     if (start.page !== end.page && tag === "figure")

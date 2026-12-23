@@ -1,3 +1,10 @@
+import {compositionMarkup} from "./composition.js";
+import {caseById, standaloneComponentSnippet} from "../foundation-catalog.js";
+import {describeVariants} from "./variant-rules.js";
+import {metricAdapter,diagramAdapter,checkMetrics,checkKnowledge,relationSource,knowledgeHTML,knowledgeSlides} from "./knowledge.js";
+import {chartFields} from "./plot-styles.js";
+import { foundationAdapters, strategies, tableFields, illustrationData, professionalTable, checkPanels, informationHTML, imageURI, plateHTML, plateSlides } from './foundation.js';
+import { DatasetBinding, boundData } from "./datasets.js";
 import { mix } from "./theme.js";
 // S06. Library examples stay in the catalog. Only these bounded data adapters
 // can become document instances. Never execute snippet HTML or example code.
@@ -24,7 +31,9 @@ const values = z.array(numeric).min(1).max(60);
 const cell = z.union([z.string().max(2000), numeric]);
 const source = z.string().regex(/^assets\/[^?#\\\x00-\x1f]{1,640}$/);
 const chartData = z.strictObject({
+  ...chartFields,
   type: z.enum(chartTypes).optional(),
+  scale: z.enum(["fixed", "sequential", "diverging"]).optional(),
   title: text.max(200).optional(),
   unit: short.optional(),
   source: text.max(1000).optional(),
@@ -45,10 +54,15 @@ const chartData = z.strictObject({
   yLabel: short.optional(),
 });
 const table = z.strictObject({
+  ...tableFields,
   headers: z.array(short).min(1).max(24),
+  notes: text.optional(),
+  unit: short.optional(),
+  source: text.optional(),
   rows: z.array(z.array(cell).min(1).max(24)).min(1).max(299),
 });
 const adapters = {
+  ...foundationAdapters,
   "chart-line": {
     kind: "chart",
     variants: ["line", ...chartTypes.filter((t) => t !== "line")],
@@ -56,8 +70,8 @@ const adapters = {
   },
   "text-image": {
     kind: "image",
-    variants: ["image"],
-    data: z.strictObject({ alt: text.optional() }),
+    variants: ["image","plate","detail","annotated","explained","frontispiece"],
+    data: illustrationData,
   },
   "text-math": {
     kind: "equation",
@@ -71,25 +85,11 @@ const adapters = {
   },
   "text-table": {
     kind: "table",
-    variants: ["standard", "compact"],
+    variants: ["standard","compact","parameters","grouped","long"],
     data: table,
   },
-  "shared-metrics": {
-    kind: "metrics",
-    variants: ["metrics", "timeline"],
-    data: z.strictObject({
-      headers: z.array(short).length(3).optional(),
-      items: z
-        .array(z.strictObject({ label: short, value: cell, detail: short }))
-        .min(1)
-        .max(8),
-    }),
-  },
-  "diagram-flow": {
-    kind: "diagram",
-    variants: ["mermaid"],
-    data: z.strictObject({ mermaid: text.max(32000) }),
-  },
+  "shared-metrics": metricAdapter,
+  "diagram-flow": diagramAdapter,
   "pdf-toc": {
     kind: "toc",
     variants: ["toc"],
@@ -110,7 +110,7 @@ const adapters = {
   },
   "asset-scene": {
     kind: "scene",
-    variants: ["vector", "arm"],
+    variants: ["vector", "arm", "composition"],
     data: z.record(z.string(), z.unknown()),
   },
 };
@@ -170,7 +170,7 @@ for (const family of families.filter((f) => f.group === "advanced")) {
 const mount = {
   id: "asset-scene",
   name: "场景挂载",
-  description: "项目专属交互场景，支持向量和关节。",
+  description: "向量、关节和可编程画面。用图层、公式、时间和交互组合动态图稿。",
   variants: [],
 };
 // Presets carry timing and scalar display parameters only. They never
@@ -198,13 +198,14 @@ function motionPresets(examples, variants) {
   });
 }
 const definitions = new Map();
-export const componentManifests = [...families, mount].map((family) => {
+const promoted=Object.keys(foundationAdapters).map(id=>({id,...foundationAdapters[id].about,variants:[]}));
+export const componentManifests = [...families, mount,...promoted].map((family) => {
   const { id } = family,
     adapter = adapters[id];
   const { kind, variants, targets = all } = adapter;
   const examples =
-    family === mount ? [] : [id, ...family.variants.map((v) => v.id)];
-  const presets = kind === "motion" ? motionPresets(examples, variants) : [];
+    family === mount || foundationAdapters[id] ? [] : [id, ...family.variants.map((v) => v.id)];
+  const presets = kind === "motion" ? motionPresets(examples, variants) : Object.entries(strategies[id]||{}).map(([id,name])=>({id,name}));
   const output = Object.fromEntries(
     targets.map((t) => [
       t,
@@ -237,6 +238,9 @@ export const componentManifests = [...families, mount].map((family) => {
     ...(!["layout", "toc"].includes(kind)
       ? {
           data: adapter.data.optional(),
+          ...(["chart", "table"].includes(kind)
+            ? { binding: DatasetBinding.optional() }
+            : {}),
           source: source.optional(),
           caption: text.max(500).optional(),
           layout: z
@@ -286,7 +290,7 @@ export const componentManifests = [...families, mount].map((family) => {
             ? ["L2"]
             : ["L0"],
     sizing: { width: ["column", "full"], maxWidth: "100%" },
-    schema: z.toJSONSchema(schema),
+    schema: describeVariants(id,z.toJSONSchema(schema)),
   };
   definitions.set(id, { manifest, schema });
   return manifest;
@@ -323,12 +327,18 @@ export function tokens(input) {
 export function displayChart(chart, input) {
   const color = input.design?.tokens?.color;
   const dark = color?.dark ?? input.note.renderConfig.style === "meridian";
-  const svg = chartSVG(chart, dark, color?.accent, input.design?.layout?.id);
+  const svg = chartSVG(
+    chart,
+    dark,
+    color?.accent,
+    input.design?.layout?.id,
+    input.design?.tokens,
+  );
   // Re-layout axes for narrow screens without client-side ECharts or CDN calls.
   const narrow =
     input.note.type === "html"
       ? '<div class="vn-narrow-plot">' +
-        chartSVG(chart, dark, color?.accent, "mobile") +
+        chartSVG(chart, dark, color?.accent, "mobile", input.design?.tokens) +
         "</div>"
       : "";
   return chartFigure(chart, svg + narrow);
@@ -345,6 +355,13 @@ export async function resolveExpression(value, input) {
     invalid("组件 " + value.component + " 不支持 " + input.note.type);
   const dependencies = [];
   let data = instance.data;
+  if (instance.binding) {
+    if (data || instance.source)
+      invalid("binding 不可与 data 或 source 同时使用");
+    const bound = boundData(instance.binding, input.datasets, kind);
+    data = bound.data;
+    if (bound.asset) dependencies.push(bound.asset);
+  }
   if (instance.source) {
     const file = findAsset(input, instance.source);
     dependencies.push(file.reference);
@@ -369,7 +386,7 @@ export async function resolveExpression(value, input) {
   const requested =
     kind === "chart" ? data.type : kind === "scene" ? data.kind : undefined;
   const preset = entry.manifest.presets.find((p) => p.id === instance.preset);
-  if (preset) {
+  if (preset && kind==="motion") {
     if (instance.variant && instance.variant !== preset.variant)
       invalid("预设与组件变体不一致");
     data = {
@@ -379,28 +396,45 @@ export async function resolveExpression(value, input) {
       parameters: { ...preset.parameters, ...data.parameters },
     };
   }
-  const variant =
-    instance.variant ?? preset?.variant ?? requested ?? variants[0];
+  const inferred=kind==="metrics"&&!data.headers&&(data.scale||data.columns||instance.preset||data.items.some(x=>x.unit||x.target!==undefined||x.period||x.change||x.detail===undefined))?(data.items.length===1?"single":"row"):kind==="diagram"&&data.nodes?"process":null;
+  const variant = instance.variant ?? preset?.variant ?? requested ?? inferred ?? variants[0];
   if (!variants.includes(variant) || (requested && requested !== variant))
     invalid("参数与组件变体不一致");
   const caption = instance.caption ?? "";
   const result = { ...instance, data, variant, kind, dependencies, caption };
+  if (strategies[value.component]) result.preset ??= ({
+    image:variant==="explained"?"editorial":variant==="annotated"?"annotated":"plate",
+    table:variant==="parameters"?"technical":input.design?.tokens?.semantic?.["table.style"]==="three-line"?"academic":"analytical",
+    chart:"scientific",information:({risk:"rule",tip:"wash",note:"rule"})[variant]||"editorial"
+  })[kind]??entry.manifest.presets[0].id;
   switch (kind) {
+    case "diagram":
+      result.data={...data,mermaid:relationSource(result)};
+      break;
+    case "comparison":case "collection":case "steps":case "chronology":case "algorithm":
+      checkKnowledge(result,ref=>findAsset(input,ref));
+      break;
     case "image":
-      if (!instance.source) invalid("图片组件需要 source");
+      checkPanels(result,ref=>findAsset(input,ref));
       break;
     case "chart":
       result.data = chartSpec(
-        { ...data, type: variant, title: caption || data.title },
+        { ...data, type: variant, title: caption || data.title, preset:result.preset },
         input.assets,
       );
       break;
     case "table":
+       result.data=professionalTable(data,variant,result.preset,caption);
+       tableSpec(result.data);
+       break;
     case "metrics": {
-      const { headers, rows } =
-        kind === "table"
-          ? data
-          : {
+      if(!["metrics","timeline"].includes(variant)){
+        result.kind="indicator";
+        checkMetrics(result);
+        break;
+      }
+      if(data.items.some(x=>!x.detail||x.unit||x.target!==undefined||x.change||x.period)||data.scale||data.columns)invalid("旧三列表需填写 detail。单位、目标和变化请使用 single、row、target 或 change");
+      const { headers, rows } = {
               headers:
                 data.headers ??
                 (variant === "metrics"
@@ -413,6 +447,9 @@ export async function resolveExpression(value, input) {
       result.data = {
         caption,
         columns: headers.length,
+        notes: data.notes,
+        unit: data.unit,
+        source: data.source,
         compact: variant === "compact",
         rows: [headers, ...rows].map((r, i) => ({
           header: i === 0,
@@ -434,6 +471,15 @@ export async function resolveExpression(value, input) {
     case "scene": {
       if (data.model) dependencies.push(findAsset(input, data.model).reference);
       result.data = { ...data, kind: variant };
+      if(variant==="composition"){
+        try{
+          result.markup=compositionMarkup(result.data,{interactive:input.note.type==="html"||input.note.type==="vnote",colors:tokens(input)});
+        }catch(error){
+          if(error.code)throw error;
+          invalid(error.message,{field:"data.layers"});
+        }
+        break;
+      }
       // The scene grid uses a fixed light reading surface. Derive a darker
       // ink for luminous accents selected by a dark document theme.
       const ink = tokens(input).accent;
@@ -507,8 +553,16 @@ export async function expressionMarkup(instance, input, ctx, inline) {
     body +
     "<figcaption>" +
     title +
+    (kind === "image" && data.notes
+      ? "<span class=vn-figure-note>" + escape(data.notes) + "</span>"
+      : "") +
+    (kind === "image" && data.credit
+      ? "<small class=m-source>" + escape(data.credit) + "</small>"
+      : "") +
     "</figcaption></figure>";
   switch (kind) {
+    case "indicator":case "comparison":case "collection":case "steps":case "chronology":case "algorithm":return knowledgeHTML(instance,attrs,ref=>imageURI(findAsset(input,ref)));
+    case "information":return informationHTML(instance,attrs);
     case "chart":
       return displayChart(data, input).replace("<figure", "<figure" + attrs);
     case "metrics":
@@ -522,8 +576,12 @@ export async function expressionMarkup(instance, input, ctx, inline) {
     case "motion":
       return figure(timelineMarkup(data, live));
     case "scene":
-      return figure(instance.markup);
+      if(!live&&variant==="composition")
+        return figure('<div class="vn-static-program" style="max-width:'+((data.aspect??1.8)*166)+'mm">'+instance.markup+"</div>");
+      return figure(live?'<div class="vn-experiment" data-preset="'+instance.preset+'">'+instance.markup+"</div>":instance.markup);
     case "image": {
+      if(variant==="frontispiece") return '<div class="vn-frontispiece"'+attrs+'>'+plateHTML(instance,ref=>findAsset(input,ref))+(caption?'<div class="vn-panel-name">'+title+'</div>':'')+'</div>';
+      if(data.panels || data.labels || data.region || data.explanation || instance.preset!=="plate")return figure(plateHTML(instance,ref=>findAsset(input,ref)));
       const asset = findAsset(input, instance.source);
       return figure(
         '<img alt="' +
@@ -602,7 +660,7 @@ export function slideSource(instance, input) {
     case "metrics":
       return fence("table", JSON.stringify(data));
     case "chart":
-      return fence("chart", JSON.stringify(data));
+      return fence("chart", JSON.stringify(data)) + [data.interval?.label,data.intervalLabel,data.note].filter(Boolean).map(x=>"\n\n"+literal(x)).join("");
     case "motion":
       return fence("motion", JSON.stringify(data)) + annotation;
     case "diagram":
@@ -620,7 +678,10 @@ export function slideSource(instance, input) {
               .map((s) => (variant === "quote" ? "> " : "") + s)
               .join("\n")) + annotation
       );
+    case "indicator":case "comparison":case "collection":case "steps":case "chronology":case "algorithm":return knowledgeSlides(instance,literal,fence);
+    case "information":return [caption,data.title,data.text,data.evidence,data.source].filter(Boolean).map(x=>literal(x)).join("\n\n");
     case "image":
+      if(data.panels || data.labels || data.region || data.explanation || data.notes || data.credit)return plateSlides(instance,literal);
       return (
         "![" +
         literal(data.alt || caption) +
@@ -657,6 +718,7 @@ export function slideSource(instance, input) {
 // Build declarations from the existing examples. Never store a second copy of
 // their data, or turn a raw HTML example into an executable Markdown fragment.
 export function exampleDeclaration(id) {
+  if(caseById.has(id))return structuredClone(caseById.get(id).declaration);
   const item = byId.get(id);
   const entry = componentManifests.find((m) => m.examples.includes(id));
   if (!item || !entry) return null;
@@ -750,6 +812,11 @@ export function exampleDeclaration(id) {
 }
 export function exampleSnippet(item, note) {
   const article = note.renderConfig.syntax === "markdown";
+  if(item.foundation){
+    if (note.type === "html" && !article) return standaloneComponentSnippet(item);
+    if(!note.renderConfig.designVersion)invalid("基础组件需要版本化设计，请先在外观中选择主题和布局。");
+    return item.snippets[note.type];
+  }
   if (note.renderConfig.designVersion && (article || note.type !== "html")) {
     const example = exampleDeclaration(item.id);
     if (example) {

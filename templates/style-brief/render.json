@@ -4,9 +4,40 @@
   "designVersion": "2.0.0",
   "themeId": "style-brief",
   "layoutId": "report",
-  "mode": "standard",
+  "mode": "flexible",
   "numbering": {
     "tables": true,
     "figures": true
-  }
+  },
+  "overrides": {
+    "chrome.header.left": "",
+    "chrome.header.right": "",
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "chrome.showOnFirstPage": false,
+    "space.figure.block": 8,
+    "space.paragraph.after": 4.5,
+    "space.heading.before": 9,
+    "space.heading.after": 6,
+    "type.size.caption": 9.4,
+    "type.size.note": 9.2,
+    "type.size.title": 21,
+    "type.size.h1": 18,
+    "type.size.h2": 14,
+    "type.size.body": 10.85,
+    "type.lineHeight.body": 1.6,
+    "table.fontSize": 9.75,
+    "color.text": "#231D36",
+    "color.accent": "#653B8A",
+    "color.paper": "#ffffff",
+    "chrome.header.enabled": false,
+    "chrome.pageNumbers.enabled": false,
+    "paper.margin.left": 17,
+    "paper.margin.right": 17,
+    "paper.margin.top": 15,
+    "paper.margin.bottom": 15
+  },
+  "paperFlow": "balanced"
 }

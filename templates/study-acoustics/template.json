@@ -1,0 +1,24 @@
+{
+  "id": "study-acoustics",
+  "name": "推理路径 · 研究壁报",
+  "english": "Voting over reasoning paths",
+  "type": "pdf",
+  "description": "上半幅重建行程问题和六组准确率，下半幅用同一色标对读 30 个差值。零增益的反例另列。",
+  "version": "5.1.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "数值热图",
+    "成对点图",
+    "差值比较",
+    "计算条件"
+  ],
+  "order": 22,
+  "audience": "学术会议、开放日与研究讨论",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "多条推理路径如何改变答案？"
+}

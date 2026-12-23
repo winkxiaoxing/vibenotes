@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { isDeepStrictEqual } from "node:util";
 import { config, fail, hash, textField } from "./utils.js";
 import {
+  properties,
   resolveDesign,
   defaultTheme,
   defaultLayout,
@@ -13,6 +15,7 @@ export const outputs = (n) => (isArticle(n) ? ["html", "vnote"] : [n.type]);
 const marker = "<!-- vn:effective -->";
 const end = "<!-- /vn:effective -->";
 const skillSet = [
+  "vibenotes-design",
   "document-design",
   "writing",
   "visual-review",
@@ -51,7 +54,47 @@ export function designDefaults(c, type) {
 }
 export function inheritConfig(defaults, patch) {
   if (patch === undefined) return structuredClone(defaults);
-  const merged = config({ ...defaults, ...patch });
+  const candidate = { ...defaults, ...patch };
+  // Fixed manuscript profiles own their page geometry and numbering. A client
+  // may send a minimal patch or echo an unchanged copy of the template. Never
+  // silently discard an override authored by the client.
+  const switchingPaper = patch?.publicationStyle && !defaults.publicationStyle;
+  for (const key of [
+    "chrome",
+    "numbering",
+    "html",
+    "overrides",
+    "templateOverrides",
+  ]) {
+    const value = patch?.[key];
+    if (
+      switchingPaper &&
+      (key === "overrides" || key === "templateOverrides") &&
+      (value === undefined ||
+        isDeepStrictEqual(value, defaults[key]) ||
+        isDeepStrictEqual(value, {}))
+    ) {
+      delete candidate[key];
+      continue;
+    }
+    if (
+      !defaults[key] ||
+      !value ||
+      typeof value !== "object" ||
+      Array.isArray(value)
+    )
+      continue;
+    candidate[key] = { ...defaults[key], ...value };
+    if (key === "chrome")
+      for (const edge of ["header", "footer", "pageNumbers"])
+        if (
+          value[edge] &&
+          typeof value[edge] === "object" &&
+          !Array.isArray(value[edge])
+        )
+          candidate[key][edge] = { ...defaults.chrome[edge], ...value[edge] };
+  }
+  const merged = config(candidate);
   if (defaults.designVersion && !merged.designVersion)
     fail("DESIGN_DOWNGRADE", "模板必须保留有效的设计版本", 422);
   return merged;
@@ -61,21 +104,23 @@ function describePage(d, n) {
   const { layout, tokens, config } = d;
   if (n.type === "pdf") {
     const { top, right, bottom, left } = layout.marginMm;
-    return `纸面 ${layout.size} · 上右下左边距 ${[top, right, bottom, left].join(" / ")} mm · 正文 ${tokens.typography.bodyPt} pt · ${config.columns} 栏 · 自然分页，表头重复，标题随文。`;
+    return `纸面 ${layout.size} · ${layout.widthMm} × ${layout.heightMm} mm · 上右下左边距 ${[top, right, bottom, left].join(" / ")} mm · 正文 ${tokens.typography.bodyPt} pt · ${config.columns} 栏 · 自然分页，表头重复，标题随文。`;
   }
   if (n.type === "pptx")
-    return `16∶9 画布 · 正文 ${tokens.typography.slideBodyPt} pt · 以单页结论组织，超长内容续页。`;
+    return `${layout.aspect} 画布 · ${layout.widthIn} × ${layout.heightIn} in · 正文 ${tokens.typography.slideBodyPt} pt · 以单页结论组织，超长内容续页。`;
   if (layout.id === "infographic")
     return "并排呈现相邻图版，窄屏顺序阅读。layout.width 为 full 时通栏显示。";
   return isArticle(n)
-    ? "响应式连续阅读，按需挂载场景。"
+    ? `响应式连续阅读，正文 / 宽幅 ${layout.measurePx} / ${layout.visualPx} px，按需挂载场景。`
     : "隔离 HTML · " +
         (config.html?.mode === "pages" ? "按章节翻页" : "连续阅读");
 }
 function describeChrome(flat) {
   const { header, footer, pageNumbers, showOnFirstPage } = flat.chrome ?? {};
   const edge = (v) =>
-    v?.enabled ? [v.left, v.right].filter(Boolean).join(" / ") || "开" : "关";
+    v?.enabled
+      ? [v.left, v.center, v.right].filter(Boolean).join(" / ") || "开"
+      : "关";
   return [
     ...(flat.chrome
       ? [
@@ -150,6 +195,29 @@ export function effectiveFormat(n) {
       flat.accent,
     "- " + describePage(d, n),
     ...describeChrome(flat),
+    ...(d.target === "html"
+      ? []
+      : [
+          `- 正文 ${d.tokens.semantic["type.size.body"]} ${properties["type.size.body"].units[d.target]} · 行高 ${d.tokens.semantic["type.lineHeight.body"]} · 密度 ${d.tokens.semantic["space.density"]} · 表格 ${d.tokens.table.variant}`,
+        ]),
+    ...Object.keys(d.sources)
+      .filter((k) => ["template", "document"].includes(d.sources[k]))
+      .map(
+        (k) =>
+          "- " +
+          (d.sources[k] === "template" ? "模板" : "当前 Note") +
+          " · " +
+          properties[k].name +
+          " (" +
+          k +
+          ") " +
+          JSON.stringify(d.tokens.semantic[k]).replaceAll("<", "&lt;") +
+          " " +
+          properties[k].units[d.target],
+      ),
+    "- 完整属性及范围见 GET /api/design/properties?target=" +
+      d.target +
+      "，当前值及来源见 design_resolve。使用 design_patch 预检，获授权后保存；reset 恢复继承。",
     n.type === "html" && !isArticle(n)
       ? "- HTML 在隔离环境运行，遵循主题变量，仅使用获准的项目资源。"
       : "- 正文以语义标记和组件数据为主，禁止覆盖全局版式或插入活动代码。",
@@ -211,7 +279,7 @@ export function templateDelta(
     ),
     diagnostics: [...before.diagnostics, ...after.diagnostics],
     affectsPagination: changes.some(({ field }) =>
-      /^(layoutId|font|themeId|columns|chrome|publicationStyle|designVersion)/.test(
+      /^(layoutId|font|themeId|columns|chrome|publicationStyle|overrides|templateOverrides|designVersion)/.test(
         field,
       ),
     ),
@@ -224,7 +292,38 @@ export function templateDelta(
   return { ...change, digest: hash(JSON.stringify(change)) };
 }
 
+const guideSpec = z.object({
+  code: z.string().regex(/^[A-Z][0-9]{2}$/),
+  section: z.enum(["writing", "learning", "delivery", "showcase"]),
+  title: z.string().min(1).max(240),
+  summary: z.string().min(1).max(2000),
+  scenarios: z.array(z.string().min(1).max(240)).min(1).max(40),
+  boundary: z.string().min(1).max(2000),
+  recommendedFormat: z.enum(["pdf", "pptx", "vnote", "html"]),
+  components: z.array(z.string().regex(/^C[0-9]{2}$/)).max(64),
+  previousName: z.string().max(240).optional(),
+  previousVersion: z.string().max(64).optional(),
+});
+const editorialMetadata = z.object({
+  audience: z.string().max(2000).optional(),
+  capabilities: z.array(z.string().max(500)).max(100).optional(),
+  foundation: guideSpec.optional(),
+  showcase: guideSpec.optional(),
+});
+
+// Retain only the public editorial fields. A portable copy never inherits
+// built-in privileges, catalog placement, or the source template's identity.
+export function templateMetadata(source) {
+  const parsed = editorialMetadata.safeParse(source);
+  if (!parsed.success)
+    fail("TEMPLATE_INVALID", "模板定位、场景或能力说明无效", 422, {
+      field: parsed.error.issues[0].path.join("."),
+    });
+  return parsed.data;
+}
+
 export const TemplateSpec = z.object({
+  ...editorialMetadata.shape,
   id: z.string().min(1),
   name: z.string().min(1),
   version: z.string().min(1),
@@ -238,6 +337,13 @@ export const TemplateSpec = z.object({
 });
 export function templateContract(t) {
   const v = { ...t, targets: outputs(t) };
+  if (t.renderConfig.overrides) {
+    const { overrides, ...stored } = t.renderConfig;
+    v.renderConfig = {
+      ...stored,
+      templateOverrides: { ...stored.templateOverrides, ...overrides },
+    };
+  }
   if (!t.instructions.trim())
     v.instructions =
       "为目标读者说明" +
@@ -252,4 +358,44 @@ export function templateContract(t) {
       templateId: t.id,
     });
   return v;
+}
+
+// Only the per-Note layer is mutable through the scoped authoring API.
+// Keep the copied template layer intact so a reset never consults a newer template.
+export function changeDesign(note, { set = {}, reset = [] }) {
+  const base = note.renderConfig;
+  if (!base.designVersion)
+    fail("DESIGN_VERSION", "旧文稿须先由工作台选择版本化设计", 422);
+  if (
+    !set ||
+    typeof set !== "object" ||
+    Array.isArray(set) ||
+    (reset !== "all" &&
+      (!Array.isArray(reset) || reset.some((k) => typeof k !== "string")))
+  )
+    fail(
+      "DESIGN_OVERRIDE",
+      "set 应为键值对象，reset 应为属性名数组或 all",
+      422,
+    );
+  const overrides = reset === "all" ? {} : { ...base.overrides };
+  if (reset !== "all")
+    for (const key of reset) {
+      if (!Object.hasOwn(properties, key))
+        fail("DESIGN_UNKNOWN", "未注册的属性 " + key, 422, {
+          field: key,
+          file: "render.json",
+        });
+      if (Object.hasOwn(set, key))
+        fail("DESIGN_CONFLICT", "不能同时设置和恢复 " + key, 422, {
+          field: key,
+          file: "render.json",
+        });
+      delete overrides[key];
+    }
+  const result = { ...base, overrides: { ...overrides, ...set } };
+  if (!Object.keys(result.overrides).length) delete result.overrides;
+  const next = { ...note, renderConfig: config(result) };
+  next.format = effectiveFormat(next);
+  return next;
 }

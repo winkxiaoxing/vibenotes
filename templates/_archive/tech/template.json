@@ -1,0 +1,46 @@
+{
+  "id": "tech",
+  "english": "Technical Report",
+  "type": "pdf",
+  "description": "从系统结构展开到公式、算例、实现与验证，逐层解释关键机制。",
+  "version": "2.2.0",
+  "category": "legacy",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 8,
+  "capabilities": [
+    "图解",
+    "公式推导",
+    "数据对照",
+    "目录",
+    "算法"
+  ],
+  "order": 3,
+  "audience": "工程师、技术评审与研究人员",
+  "targets": [
+    "pdf"
+  ],
+  "name": "技术报告",
+  "foundation": {
+    "code": "T02",
+    "section": "writing",
+    "title": "Transformer 架构与注意力机制深度解析",
+    "summary": "沿一个查询追踪四个位置，将权重分配与输出变化逐项复算。",
+    "scenarios": [
+      "原理分析",
+      "方案论证",
+      "技术验证"
+    ],
+    "boundary": "若重点在样本代表性、证据取舍与政策建议，选研究报告。",
+    "recommendedFormat": "pdf",
+    "components": [
+      "C10",
+      "C01",
+      "C02",
+      "C03",
+      "C11"
+    ],
+    "previousName": "技术说明书",
+    "previousVersion": "2.0.0"
+  }
+}

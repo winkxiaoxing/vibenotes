@@ -1,32 +1,24 @@
 {
   "id": "style-folio",
-  "name": "折页",
-  "english": "Folio",
+  "name": "纸的折光",
+  "english": "The folded light",
   "type": "html",
-  "description": "编辑出版 · 交互技术手册和说明",
-  "version": "2.0.0",
+  "description": "用程序折叠纸面。拖动折面改变光的方向，在数字图录里选一幅静物，把它的色温带回纸上。",
+  "version": "4.0.0",
   "category": "html",
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 5,
+  "exampleIsSynthetic": false,
+  "examplePages": 2,
+  "exampleSections": 2,
   "capabilities": [
-    "技术出版",
-    "架构",
-    "时序",
-    "图表",
-    "数据证据",
-    "动态演示",
-    "附录"
+    "实时折面",
+    "入射角控制",
+    "数字图录"
   ],
-  "order": 19,
-  "motionExamples": [
-    {
-      "componentId": "motion-handflow",
-      "title": "一次文档复核的步骤"
-    }
-  ],
-  "audience": "维护人员和使用者",
+  "order": 57,
+  "audience": "艺术家、独立出版者与展览策划",
   "targets": [
     "html"
-  ]
+  ],
+  "editionTitle": "纸的折光"
 }

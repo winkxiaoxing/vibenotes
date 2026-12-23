@@ -1,0 +1,26 @@
+{
+  "id": "study-sound",
+  "name": "自一致性 · 推理成果展",
+  "english": "Reasoning",
+  "type": "html",
+  "description": "核对 ICLR 2023 论文中 5 个模型、12 个任务的成对读数。热图可切换原始值与增量，联动均值、中位数与改对比例的上下界。",
+  "version": "4.1.0",
+  "category": "html",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "exampleSections": 3,
+  "capabilities": [
+    "双表热图",
+    "成对读数",
+    "可更换基线",
+    "离线交互",
+    "ICLR"
+  ],
+  "order": 24,
+  "audience": "推理评测研究者、论文报告人与读书会",
+  "targets": [
+    "html"
+  ],
+  "editionTitle": "同一题采样 40 次，准确率提高多少？"
+}

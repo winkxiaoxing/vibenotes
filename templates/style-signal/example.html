@@ -1,15 +1,221 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>见微 · 数据研究报告</title><style>
- :root{--bg:#f4f6f8;--ink:#182f42;--accent:#146f87;--panel:#ffffff;--muted:#52697c;--rule:#d7e1e8;--soft:#e6f1f4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:30px 32px 28px}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(30px,5vw,52px);line-height:1.17;letter-spacing:-.045em;max-width:850px;font-weight:750}h2{font-size:clamp(22px,3.4vw,31px);letter-spacing:-.03em;line-height:1.3;margin:8px 0 14px}h3{font-size:17px;margin:5px 0 10px}p{margin:9px 0;color:var(--ink)}small,.note,.m-source{color:var(--muted);font-size:12px}a{color:var(--accent)}.kicker{color:var(--accent);font-size:11px;font-weight:750;letter-spacing:2px;text-transform:uppercase}.hero{padding:24px 0 27px;border-top:4px solid var(--accent);border-bottom:1px solid var(--rule);margin-bottom:20px}.hero h1{margin:17px 0 12px}.hero p{max-width:780px;font-size:16px;color:var(--muted)}.hero small{display:inline-block;border:1px solid var(--rule);border-radius:3px;padding:4px 8px;margin-top:10px}section[data-vn-page]{padding:18px 0 24px;margin:0 0 24px;border-bottom:1px solid var(--rule)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:15px}.panel{background:var(--panel);border:1px solid var(--rule);padding:18px;border-radius:8px;min-width:0;overflow-wrap:anywhere}.panel.wide{grid-column:1/-1}.metric{display:flex;flex-direction:column;gap:5px;padding:17px;border-top:2px solid var(--accent);background:var(--panel);border-radius:4px}.metric strong{font-size:clamp(26px,4vw,39px);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-1.4px;color:var(--accent)}.metric span{font-size:12px;font-weight:650}.m-metrics,.m-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:12px;margin:12px 0}.m-metrics>div,.m-timeline>div{padding:14px;background:var(--soft);border-top:2px solid var(--accent);display:flex;flex-direction:column;gap:7px}.m-metrics strong{font-size:29px;color:var(--accent);line-height:1.1}.m-metrics span{font-size:12px;font-weight:650}.m-timeline b{font-size:25px;color:var(--accent)}.m-timeline strong{font-size:15px}.m-timeline p{font-size:12px}.m-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.m-compare section{padding:13px;background:var(--soft);border-top:2px solid var(--accent)}.m-compare section>div{display:grid;grid-template-columns:58px 1fr;gap:8px;font-size:12px;padding:8px 0;border-top:1px solid var(--rule)}.m-chart{margin:12px 0}.m-chart figcaption{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px;color:var(--ink)}.m-chart svg,.m-diagram svg,.m-illustration svg{display:block;width:100%;height:auto;max-height:330px}.m-legend{display:flex;justify-content:flex-end;gap:14px;padding:7px 0 0;font-size:11px;font-weight:650}.m-legend span{display:flex;align-items:center;gap:5px}.m-legend i{display:inline-block;width:14px;height:4px;border-radius:2px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{color:var(--muted);font-size:11px}.m-source{border-top:1px solid var(--rule);padding-top:6px}.m-formula{text-align:center;overflow:auto;padding:14px 6px;border-block:1px solid var(--rule);font-size:19px}.m-code{overflow:auto;background:var(--soft);color:var(--ink);padding:12px;border-radius:5px}.m-code small{display:block;color:var(--accent);letter-spacing:1px;margin-bottom:6px}.m-error{border:1px solid #b45c3a;color:#b45c3a;padding:12px}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45;margin:13px 0}th,td{padding:10px 9px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-weight:700;color:var(--accent);background:var(--soft)}td:first-child{font-weight:600}blockquote{margin:13px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft)}input,select,button{font:inherit;color:var(--ink);accent-color:var(--accent)}select,button{padding:7px 11px;background:var(--panel);border:1px solid var(--rule);border-radius:4px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:650}label{display:block;font-weight:600;font-size:13px;margin-bottom:8px}input[type=range]{width:100%}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.controls label{margin:0}.controls select{min-width:105px}.viz{width:100%;max-height:330px;display:block;background:var(--panel);border:1px solid var(--rule);border-radius:5px}.state{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.state span{padding:10px 13px;flex:1;min-width:74px;text-align:center;border:1px solid var(--rule);border-radius:4px;font-size:12px;font-weight:650}.state .on{color:var(--accent);background:var(--soft);border:2px solid var(--accent)}details{border-top:1px solid var(--rule);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--accent)}.chapter{font:12px/1.4 system-ui;letter-spacing:2px;color:var(--accent);font-weight:650}.toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 20px}.toc a{font-size:12px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);padding:5px 9px;background:var(--panel);border-radius:3px}.toc a:hover{color:var(--accent)}.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:18px}.foot{border-top:1px solid var(--rule);padding-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted)}
- 
- @media(max-width:620px){main{padding:17px 16px}.split{grid-template-columns:1fr}.panel{padding:13px}.hero h1{font-size:30px}.foot{display:block}.m-chart svg{max-height:none}} 
-.study-reading{margin:14px 0 18px;padding:10px 14px;border-inline-start:2px solid var(--accent);color:var(--muted);line-height:1.65;font-size:13px}
-</style><style data-vn-production="1.2">.hero{border-top-width:3px}.panel{border-radius:5px}.metric{border-radius:0}h1,h2{font-weight:750}.metric strong{font-variant-numeric:tabular-nums}.m-chart{padding:8px 0 0}.m-source{margin-top:12px}
-.production-chart{font-family:'Noto Sans CJK SC',sans-serif}.mermaid{margin:10px 0;background:transparent!important;white-space:normal!important}.mermaid svg{width:100%;height:auto;max-height:360px}.katex-display{overflow-x:auto;overflow-y:hidden}.panel:has(.production-chart){position:relative}button,input,select{min-height:34px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}@media(max-width:600px){main{padding:18px}.hero h1{font-size:32px}.m-compare{grid-template-columns:1fr}.production-chart{height:240px!important}}.panel img,figure img{max-width:100%;height:auto;object-fit:contain}main{max-width:1060px;padding-top:24px}.hero{padding-top:18px;padding-bottom:18px;margin-bottom:16px}.hero h1{font-size:clamp(28px,4.1vw,40px);line-height:1.22;margin:12px 0 9px;letter-spacing:-.035em}.hero p{font-size:14px;line-height:1.6}.hero small{font-size:10px;padding:3px 6px;margin-top:7px}h2{font-size:clamp(21px,3vw,27px);margin:7px 0 11px}h3{font-size:16px}.toc{margin:7px 0 15px;gap:5px}.toc a{font-size:11px;padding:4px 7px}section[data-vn-page]{padding:14px 0 18px;margin-bottom:18px}.foot{padding-top:10px}.m-metrics>div,.m-timeline>div{padding:11px;gap:5px}.m-metrics strong{font-size:26px}.m-timeline b{font-size:23px}.chapter{font-size:11px}
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分组查询注意力的实测与缓存预算</title>
+<style>
+:root{--ink:#0b1936;--body:#202f48;--muted:#49607d;--brand:#204b8e;--accent:#74418f;--bright:#ffbd62;--line:#bfcede;--pale:#ebf1fa;--paper:#fff;--serif:Georgia,"Liberation Serif","Noto Serif CJK SC",serif;--sans:"Liberation Sans","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--mono:"Liberation Mono",monospace;--side:max(5vw,50vw - 590px)}
+*{box-sizing:border-box}
+body{color:var(--body);background:var(--paper);margin:0;font:16px/1.72 var(--sans);font-variant-numeric:tabular-nums}
+body,main{min-width:0}
+html{scroll-behavior:smooth}
+figure,figcaption,h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,th{color:var(--ink)}
+h1,h2{font-family:var(--serif);line-height:1.32;letter-spacing:-.04em;font-weight:800}
+h1{font-size:clamp(35px,4.68vw,70px)}
+h2{font-size:clamp(29px,3.13vw,46px)}
+h3{font-size:clamp(17px,1.55vw,23px);line-height:1.5}
+p{text-wrap:pretty}
+p+p{margin-top:.65em}
+a{color:var(--brand);text-underline-offset:.21em;text-decoration-thickness:1px}
+a:hover,button:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #c75b17;outline-offset:3px;position:relative;z-index:2}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--brand)}
+button{background:none;border:0}
+img{height:auto;max-width:100%;display:block}
+summary{cursor:pointer}
+[hidden]{display:none!important}
+.leaf{padding:clamp(24px,3.1vw,52px) var(--side)}
+.leaf+.leaf{border-top:1.5px solid var(--ink)}
+.headline,.rubric,.foot,.lineup{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.headline{align-items:center;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.brand{font:bold clamp(25px,2.32vw,38px)/1.07 var(--serif);color:var(--ink);letter-spacing:-.035em}
+.brand span{display:inline-block;margin-left:16px;padding-left:16px;border-left:1px solid var(--line);font:600 14px/1.2 var(--sans);letter-spacing:.03em}
+.headline nav{display:flex;gap:clamp(14px,2.3vw,42px);font-size:14px;font-weight:bold}
+nav a,.foot a{text-decoration:none}
+.headline a:hover,.foot a:hover{text-decoration:underline}
+.rubric,.kicker,.figureid{font:600 13px/1.52 var(--mono);letter-spacing:.065em;color:var(--brand)}
+.rubric{margin-bottom:14px}
+.rubric b{font:bold 1.45em var(--serif)}
+.rubric span:last-child{color:var(--muted);font-weight:400;letter-spacing:0}
+.subtitle{margin:12px 0 24px;max-width:64em;color:var(--body);font-size:clamp(16px,1.4vw,19px)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.55vw,70px);align-items:start}
+.spread>*{min-width:0}
+.foot,figcaption,.note,.bibliography{color:var(--muted);font-size:13px;line-height:1.64}
+figcaption{margin-top:10px}
+figcaption b,.note b{color:var(--ink)}
+.foot{padding-top:14px;margin-top:28px;border-top:1px solid var(--line);align-items:center}
+.foot a{font-size:14px;font-weight:600;white-space:nowrap}
+.bibliography{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.bibliography p+p{margin-top:7px}
+.bibliography a{font-family:var(--serif);font-size:1.13em}
+.selector{display:flex;align-items:baseline;flex-wrap:wrap;gap:0;line-height:1.45}
+.selector>span{font-size:13px;color:var(--muted);margin-right:15px}
+.selector button{border-bottom:3px solid transparent;font-size:15px;padding:7px 14px 8px;font-weight:600}
+.selector button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--pale)}
+.selector button:hover{background:var(--pale)}
+table{font-size:15.5px;line-height:1.42;text-align:right;width:100%;border-collapse:collapse;border-block:1.6px solid var(--ink)}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line)}
+tbody tr:last-child>*{border-bottom:0}
+thead th{font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--ink)}
+th:first-child{text-align:left}
+tbody th{font-weight:600}
+caption{font-weight:600;text-align:left;padding-bottom:12px;color:var(--ink);font-size:16px}
+.scroller{overflow:auto;padding:4px;margin:-4px}
+.metric{font:500 clamp(39px,4.55vw,69px)/1.08 var(--serif);color:var(--brand);letter-spacing:-.035em}
+.metric small{font:600 .35em var(--sans);letter-spacing:0}
+.sidenote{border-top:2px solid var(--ink);padding-top:14px}
+.sidenote p{font-size:15px;margin-top:8px}
+.kicker{margin-bottom:16px}
+.reuse{display:block;font:600 14px var(--sans);background:#f6e8c8;color:#5d381a;padding:10px var(--side)}
+@media screen and (max-width:900px){.headline{align-items:start;flex-direction:column;gap:12px}.spread{gap:24px}.brand span{font-size:12px}.selector button{padding-inline:9px}.lineup{flex-wrap:wrap;gap:10px}th,td{padding-inline:6px}}
+@media screen and (max-width:760px){.spread{grid-template-columns:minmax(0,1fr)!important}.leaf{padding-block:26px}.rubric{align-items:start;gap:8px;flex-wrap:wrap}.rubric,.kicker,.figureid{font-size:12px}.foot{align-items:start;flex-direction:column;gap:10px}.headline nav{flex-wrap:wrap;gap:9px 20px}.selector button{font-size:14px;padding-block:10px}.selector>span{margin-right:8px}.subtitle{margin-bottom:18px}.metric{font-size:45px}.brand span{margin-left:9px;padding-left:9px}.scroller{scrollbar-width:thin}th,td{font-size:14px}.brand{font-size:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@page{size:A4 landscape;margin:10mm 12mm}
+@media print{
+:root{--side:0px}
+body{font-size:14px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.leaf{padding-block:6px;break-before:page}
+header.leaf{display:flex;min-height:186mm;flex-direction:column;justify-content:space-between}
+.leaf:first-of-type:not(section){break-before:auto}
+.leaf+.leaf{border:none}
+.headline nav,.foot a,.noprint,.selector button[aria-pressed=false]{display:none}
+.foot{margin-top:14px;padding-top:9px}
+h1{font-size:45px}h2{font-size:32px}h3{font-size:17px}
+.kicker,.rubric{margin-bottom:10px}
+.selector button{padding-block:4px}
+.spread{gap:26px}
+.subtitle{margin:9px 0 15px;font-size:15px}
+.scroller{overflow:visible}
+td,th{font-size:14px;padding:7px}
+table,figure,.bibliography{break-inside:avoid}
+.bibliography{margin-top:14px;padding-top:8px;font-size:12px}
+}
 
-/* Compact document figures retain room for the method, data and reading notes. */
-body{font-size:14px;line-height:1.6}.panel{padding:14px}.metric{padding:13px;gap:4px}.metric strong{font-size:32px;line-height:1.15}.grid,.split{gap:12px}.m-chart{margin:8px 0}.m-chart figcaption{font-size:12px;line-height:1.4;gap:8px}.m-chart figcaption span,.m-diagram figcaption,.m-illustration figcaption{font-size:11px}.m-source{margin-top:7px;padding-top:5px;line-height:1.5}.production-chart{height:220px!important}.m-chart svg,.m-diagram svg,.m-illustration svg,.mermaid svg{max-height:250px}.viz{max-height:260px}.m-formula{font-size:20px;padding:14px 8px}.panel label{margin:10px 0;font-size:13px}.controls{gap:8px;margin:9px 0}.state{margin:11px 0}.state span{padding:8px 10px}th,td{padding-top:8px;padding-bottom:8px}details{padding:9px 0}.vn-motion-study{padding-top:16px!important;margin-top:20px!important}.vn-motion-study figcaption{margin-bottom:10px!important}.vn-motion-study .vn-motion svg{max-height:330px}.vn-motion-study .vn-motion-controls{margin:10px 0}.vn-motion-study .vn-motion-note{font-size:11px;line-height:1.5}.study-reading{margin:10px 0 14px;padding:8px 11px;line-height:1.6}
-@media(max-width:620px){.production-chart{height:220px!important}.viz{max-height:240px}.vn-motion-study .vn-motion svg{max-height:300px}}
-</style><!-- study-css:start -->
+
+main{--ink:#0d2e3b;--brand:#006558;--body:#17333e;--accent:#ac4029;--pale:#e4f1ee;--line:#b8cbc7;--muted:#435f68;color:var(--body)}
+#opening{background:#f9f9f4}
+#opening .spread{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);margin:3.1% 0;gap:4.4%;align-items:center}
+#opening h1{font-size:clamp(30px,4.05vw,56px)}
+#opening h1 i{color:var(--brand)}
+#opening .lede{margin:16px 0 22px;font-size:clamp(16px,1.36vw,21px);max-width:33em}
+#opening .foot{margin:0}
+#heads{width:100%;height:auto;display:block}
+#opening figure{background:#e9f1ed;border-block:1px solid #93afa9}
+#opening figcaption{margin:0 20px 15px;font-size:13px;line-height:1.75}
+#opening .selector{margin-bottom:10px}
+#opening .selector button{padding-inline:14px}
+.archmarks{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:16px;padding-top:13px;border-top:2px solid var(--ink)}
+.archmarks dt{font-size:13px;color:var(--muted)}
+.archmarks dd{font:500 clamp(32px,3.9vw,60px)/1.18 var(--serif);color:var(--brand)}
+.archmarks div:last-child dd{color:var(--accent)}
+.archmarks div+div{border-left:1px solid var(--line);padding-left:17px}
+#performance .spread{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.1%}
+#performance .lineup{align-items:center;margin-bottom:14px;border-top:1px solid var(--line);padding-top:8px}
+#performance .lineup .note{padding-right:2px}
+#time th,#time td,#bench th,#bench td{padding:9px 6px}
+#time .bar{width:39%}
+#time i,.budget i{height:14px;display:block}
+#time i span,.budget i span{display:block;height:100%;background:#779896;transition:width .22s}
+#time .bar i{background:repeating-linear-gradient(90deg,#c7d8d6 0 1px,transparent 1px 25%)}
+#time tr[data-chosen] i span{background:var(--accent)}
+#time tr[data-chosen]{color:var(--accent);font-weight:600;background:#f8ebe3}
+#time tr[data-chosen] th{color:var(--accent)}
+#time tr[data-main] i span{background:var(--brand)}
+#time tr[data-main]{color:var(--brand);background:var(--pale)}
+#bench .length{font-size:13px;white-space:nowrap;color:var(--muted)}
+#scale-out{font-variant-numeric:tabular-nums;margin-top:19px}
+#scale-out th,#scale-out td{padding:5px;font-size:14px}
+#scale-out tr[aria-current=true]{background:var(--pale);color:var(--brand);font-weight:700}
+#bench .negative{color:var(--accent)}
+#bench .positive{color:var(--brand)}
+#bench td:last-child{font-weight:bold}
+#bench th:nth-child(2),#bench td:nth-child(2){text-align:left;color:var(--muted);font-size:13px}
+#time-detail{margin-top:17px;display:flex;gap:18px;align-items:center}
+#time-detail p{font-size:15px}
+#time-ratio{color:var(--accent);white-space:nowrap}
+#explore .spread{grid-template-columns:minmax(0,0.88fr) minmax(0,1.12fr);gap:4%}
+#explore .controls{border-top:2px solid var(--ink)}
+#explore .controls .selector{border-bottom:1px solid var(--line);padding-block:10px}
+#explore .controls .selector>span{min-width:64px}
+#explore .controls .selector button{padding:6px 13px}
+.slider-row{padding:15px 0 12px}
+.slider-row label{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--muted)}
+#context{font-weight:bold;color:var(--brand);font-size:17px}
+.slider-row input{display:block;width:100%;margin:12px 0 4px}
+.slider-row .limits{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.budget{border-top:2px solid var(--ink);padding:15px 0 0}
+.budget dt,.budget dd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.budget dt{font-size:14px;color:var(--brand);font-weight:700}
+.budget dt b{color:var(--accent)}
+.budget dd{font:400 clamp(34px,4.1vw,60px)/1.4 var(--serif);letter-spacing:-.04em;color:var(--brand)}
+.budget dd b{font-weight:400;color:var(--accent)}
+.budget dd small{font-size:.47em;letter-spacing:0}
+.budget .strips{margin-top:8px}
+.budget .strips>div{display:grid;gap:5px;grid-template-columns:102px 1fr minmax(94px,auto);align-items:center;margin-top:10px;font-size:14px;line-height:1.65}
+.budget i{height:18px;background:#ebefef}
+.budget [data-g] span{background:var(--brand)}
+.budget [data-m] span{background:#c25c3a}
+.budget .strips strong{text-align:right;color:var(--ink)}
+#calculation{margin-top:20px;border-top:1px solid var(--line);padding-top:13px;color:var(--ink)}
+#calculation b{color:var(--brand)}
+#explore details{margin-top:22px;border-block:1px solid var(--line);padding:13px 0}
+#explore summary{font-weight:600;color:var(--brand)}
+#explore .vn-study{margin-top:14px}
+#explore .foot{border:none;padding:0;margin-top:16px}
+.math{font:italic 24px/1.5 var(--serif);color:var(--brand);margin-bottom:10px}
+.diagram{grid-template-columns:minmax(0,1.42fr) minmax(0,.78fr);align-items:start;gap:3.8%}
+.diagram .sidenote p{margin-top:9px}
+.diagram .sidenote h3:not(:first-child){margin-top:15px;border-top:1px solid var(--line);padding-top:13px}
+.diagram figure{--bg:#edf3f2;--panel:white;--muted:#485e64;--rule:#c2d3ce;--accent:#086558}
+.diagram .vn-motion-study{margin-top:0;border-top:2px solid var(--ink);padding-top:14px}
+.diagram .vn-motion{font-size:14px}
+.diagram .vn-motion svg{display:block;max-width:100%;height:auto}
+.diagram .vn-motion button{font:inherit;font-weight:600}
+.diagram .vn-motion label{max-width:100%}
+@media screen and (max-width:985px){
+#performance .spread,.diagram{grid-template-columns:minmax(0,1fr)}
+#opening .selector button,#explore .controls .selector button{padding-inline:8px}
+#explore .controls .selector>span{min-width:unset;margin-right:7px}
+#opening .archmarks{gap:10px}
+#opening .archmarks div+div{padding-left:10px}
+}
+@media screen and (max-width:760px){
+#opening .spread{margin:24px 0 16px;gap:20px}
+#opening h1{font-size:clamp(33px,8.45vw,44px)}
+#opening .brand{font-size:22px}#opening .brand span{font-size:12px}
+#opening .archmarks dt{font-size:12px}#opening figcaption{margin-inline:12px}
+#explore .controls .selector button{padding-inline:10px}
+#time th,#time td,#bench th,#bench td{padding:9px 3px;font-size:13px}
+#time-detail{gap:12px}#time-detail p{font-size:14px}
+#time-ratio{font-size:37px}
+#time .bar{width:29%}
+#bench th:nth-child(2),#bench td:nth-child(2){font-size:11px}
+#scale-out :is(th,td){padding:5px 3px;font-size:12px}
+.budget .strips>div{grid-template-columns:90px 1fr 88px;font-size:13px}
+#calculation{overflow-wrap:anywhere}
+}
+@media screen and (max-width:510px){
+#bench th,#bench td,#bench .length{padding-inline:2px;font-size:clamp(10.5px,2.65vw,13px)}
+#bench .length{white-space:normal}
+}
+@media print{
+#scale-out{margin-top:8px}#scale-out caption{padding-bottom:3px;font-size:14px}#scale-out :is(th,td){padding:3px 4px;font-size:13px}
+#opening{padding:20px 25px}
+#opening h1{font-size:39px}
+#opening .archmarks dt{font-size:12px}
+#performance .spread{grid-template-columns:1fr 1fr}
+.diagram{grid-template-columns:1.38fr .83fr}
+.diagram .vn-motion svg{max-height:290px}
+.diagram .vn-motion-controls{margin:3px 0;font-size:12px}
+.diagram .vn-motion-study figcaption{margin:4px 0 0;font-size:12px}
+#methods .diagram{grid-template-columns:1.13fr .87fr}
+#methods .foot{margin-top:10px;padding-top:6px}
+#methods .bibliography{margin-top:9px;padding-top:7px}
+#explore .controls .selector{padding-block:7px}
+#explore details,.vn-motion button,.vn-motion input{display:none}
+}
+</style>
+<!-- study-css:start -->
 <style>/* Scoped so a study can be published inside an existing HTML page. */
 .vn-study{--lab-ink:#203049;--lab-muted:#52647c;--lab-rule:#cbd7e3;--lab-accent:#1d5b89;--lab-teal:#137369;--lab-warm:#a94e37;--lab-soft:#f0f5fa;--lab-surface:#fff;color:var(--lab-ink);background:var(--lab-surface);border:1px solid var(--lab-rule);border-top:3px solid var(--lab-accent);border-radius:5px;padding:clamp(12px,2vw,22px);font:14px/1.55 "Noto Sans CJK SC",system-ui,sans-serif;min-width:0;font-variant-numeric:tabular-nums}
 .vn-study *{box-sizing:border-box}
@@ -54,228 +260,580 @@ body{font-size:14px;line-height:1.6}.panel{padding:14px}.metric{padding:13px;gap
 .vn-study .lab-table-region{max-width:100%;overflow-x:auto}
 </style>
 <!-- study-css:end -->
-</head><body><main><header class="hero"><div class="kicker">SIGNAL / DATA EDITION</div><h1>见微 · 数据研究报告</h1><p>让数据、方法和不确定性在同一阅读框架中相互印证。</p><small>DESIGN SAMPLE / 合成示例 · 非真实研发数据</small></header><nav class="toc" data-vn-page-nav=""><a href="#overview">01 数据摘要与口径</a><a href="#analysis">02 趋势与分布</a><a href="#explore">03 交互筛选</a><a href="#model">04 关联与参数矩阵</a><a href="#methods">05 证据与方法</a></nav><section id="overview" data-vn-page="overview" data-vn-title="数据摘要与口径"><div class="chapter">CHAPTER / 01</div><h2>数据摘要与口径</h2><div class="grid"><div class="metric"><span>配对样本</span><strong>120</strong><small>示例样本</small></div><div class="metric"><span>首声延迟</span><strong>210 ms</strong><small>模拟中位数</small></div><div class="metric"><span>相对改善</span><strong>34.4%</strong><small>320 → 210 ms</small></div></div><div class="panel" style="margin-top:15px"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>负载与响应延迟</strong><span>单位 ms</span></figcaption><div aria-label="负载与响应延迟" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-1"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"line","title":"负载与响应延迟","unit":"ms","source":"合成示例 · 非实测","labels":["10","20","30","40","50"],"series":[{"name":"基线","values":[180,240,320,390,480]},{"name":"改进","values":[120,165,210,260,310]}]}</span><div class="m-source">合成示例 · 非真实研发数据</div></figure></div><p class="note">并发 30：320 → 210 ms，减少 110 ms、相对降幅 34.4%。这是同档汇总值的比较，逐任务配对差须另存原始样本。</p></section><section id="analysis" data-vn-page="analysis" data-vn-title="趋势与分布"><div class="chapter">CHAPTER / 02</div><h2>趋势与分布</h2>
-<p class="study-reading">两组中位线为 320 与 210 ms；箱体给出四分位区间，须与最小值和最大值一起读。区间图另用示例上下界，不表示置信区间。</p>
-<div class="grid"><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>图 3  样本延迟分布</strong><span>单位 ms</span></figcaption><div aria-label="图 3  样本延迟分布" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-2"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"boxplot","title":"图 3  样本延迟分布","unit":"ms","source":"合成示例 · 非实测","labels":["基线","优化"],"values":[[230,285,320,350,420],[150,185,210,235,300]]}</span><div class="m-source">合成示例 · 非实测</div></figure></div><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>响应区间</strong><span>单位 样本</span></figcaption><div aria-label="响应区间" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-3"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"histogram","title":"响应区间","unit":"样本","source":"合成示例 · 非实测","labels":["100–150","150–200","200–250","250–300","300–350"],"values":[8,24,42,19,7]}</span><div class="m-source">合成示例 · 非实测</div></figure></div></div></section><section id="explore" data-vn-page="explore" data-vn-title="交互筛选"><div class="chapter">CHAPTER / 03</div><h2>交互筛选</h2>
-<p class="study-reading">把负载切到 30，只开一条曲线试试，再打开另一条。条件一样时，320 ms 和 210 ms 才是一对可比记录。</p>
-<div class="panel"><div class="controls"><label for="loadSelect">并发负载</label><select id="loadSelect"><option value="all">全部负载</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select><label><input id="baseline" type="checkbox" checked> 基线</label><label><input id="improved" type="checkbox" checked> 优化</label></div><svg id="filterChart" class="viz" viewBox="0 0 560 245" aria-label="动态对比图" /><p class="note" id="filterSummary" aria-live="polite"></p><table><thead><tr><th>负载</th><th>方案</th><th>延迟 (ms)</th></tr></thead><tbody id="filterRows"></tbody></table><p class="note">合成数据 / 非实测。</p></div><!-- study-sheet:start -->
-<div class="vn-study" data-expression="lab-threshold"><h3>分类阈值实验</h3><p class="lab-intro">在同一批预测上移动判定阈值，对读混淆矩阵、四项指标和 PR 曲线。</p><div class="lab-control"><label for="lab-threshold-score">判定阈值</label><input id="lab-threshold-score" class="lab-step" type="range" min="0" max="1" step="0.01" value="0.78"><output for="lab-threshold-score"></output>
-      <label for="lab-threshold-pop">样本构成</label><select id="lab-threshold-pop"><option value="balanced">6 正 / 6 负</option><option value="sparse">3 正 / 13 负</option></select></div>
-      <div class="lab-readouts"><div><span>准确率</span><b>–</b></div><div><span>精确率</span><b>–</b></div><div><span>召回率</span><b>–</b></div><div><span>F1</span><b>–</b></div></div>
-      <div class="lab-grid"><figure class="lab-cell"><h4>四格计数</h4><div class="lab-matrix">
-      <div>真阳性 <b data-count="tp">–</b></div><div class="lab-error">假阴性 <b data-count="fn">–</b></div><div class="lab-error">假阳性 <b data-count="fp">–</b></div><div>真阴性 <b data-count="tn">–</b></div></div><figcaption>上排是真实正类，下排是真实负类</figcaption></figure>
-      <figure class="lab-cell"><h4>阈值扫描 · 精确率与召回率</h4><svg class="lab-pr" viewBox="0 0 310 146" role="img"></svg><figcaption class="lab-status"></figcaption></figure></div>
-<p class="lab-meta">教学用分数。AP 按召回率增量加权，分数相同的样本在同一个阈值进入。无预测正类时，当前精确率按 0 显示。</p>
+</head><body>
+<main>
+
+<header class="leaf" id="opening" data-edition-cover data-vn-page="opening" data-vn-title="查询头与键值分组">
+  <div class="headline"><div class="brand">Attention<span>推理技术成果展</span></div>
+  <nav aria-label="章节"><a href="#performance">T5 实测</a><a href="#explore">KV 缓存</a><a href="#model">查询权重</a><a href="#methods">因果掩码</a></nav></div>
+  <div class="spread">
+    <article>
+      <div class="kicker">EMNLP 2023　 /　 AINSLIE ET AL.</div>
+      <h1><i>32</i> 个查询头，<br>共用几组键值？</h1>
+      <p class="lede">分组查询注意力（GQA）保留每个头的查询向量，让同组查询读取同一套键和值。固定 32 个查询头，切换结构，观察需要保存的键值对数量。</p>
+      <div class="selector" role="group" aria-label="结构"><span>结构</span><button type="button" data-scheme="32" aria-pressed="false">MHA</button><button type="button" data-scheme="8" aria-pressed="true">GQA-8</button><button type="button" data-scheme="1" aria-pressed="false">MQA</button></div>
+      <dl class="archmarks" aria-live="polite">
+        <div><dt>键值组数</dt><dd id="groups">8</dd></div><div><dt>每组查询头</dt><dd id="per">4</dd></div><div><dt>相对缓存量</dt><dd id="fraction">1/4</dd></div>
+      </dl>
+    </article>
+    <figure>
+      <svg id="heads" viewBox="0 0 800 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="32 个查询头分为 8 组，每组对应一对键值头"></svg>
+      <figcaption><b>图 1　</b><span id="group-caption"></span>以相同头宽的 MHA 为参照，比例只计算键值张量。</figcaption>
+    </figure>
+  </div>
+  <div class="foot"><span>分组原理据 Ainslie 等图 2 重绘。32 个查询头取自 Llama 3.1 8B，与下节 T5 实验分开。</span><a href="#performance">查看实测与速度比　↓</a></div>
+</header>
+<section class="leaf" id="performance" data-vn-page="performance" data-vn-title="T5 解码用时与七项得分" data-edition-body>
+  <div class="rubric"><span><b>02</b>　DECODING BENCHMARK</span><span>Ainslie et al.　·　Table 1</span></div>
+  <h2>在 T5-XXL 上，GQA-8 的均分与 MHA 相差 0.1</h2>
+  <p class="subtitle">作者在 8 枚 TPUv4 芯片上分别调优并行方案。每芯片使用能容纳的最大批量，上限 32。下表将每样本每芯片的用时与各项开发集得分并排。</p>
+  <div class="lineup">
+    <div class="selector" role="group" aria-label="与 MHA 比较"><span>与 MHA 比较</span><button type="button" data-compare="3" aria-pressed="true">GQA-8</button><button type="button" data-compare="2" aria-pressed="false">MQA</button></div>
+    <p class="note">MHA-L 使用 T5-Large，其余三行使用 T5-XXL。</p>
+  </div>
+  <div class="spread">
+    <figure><table id="time"><caption>表 1a　解码用时与均分</caption>
+      <thead><tr><th scope="col">模型</th><th scope="col" class="bar">0–1.6 秒</th><th scope="col">用时 (s)</th><th scope="col">均分</th></tr></thead><tbody></tbody></table>
+      <div id="time-detail" aria-live="polite"><strong class="metric" id="time-ratio"></strong><p id="benchmark-ratio"></p></div>
+      <figcaption>xprof 测量贪心解码。微调批量 128，学习率 0.001，随机失活率 0.1。按开发集选检查点，表中用时比仅适用于该设备与批处理设置。</figcaption>
+    </figure>
+    <figure><table id="bench"><caption>表 1b　逐项复核汇总分数</caption><thead>
+      <tr><th scope="col">任务</th><th scope="col">单位</th><th scope="col" class="length">输入 / 输出</th><th scope="col">MHA</th><th scope="col" id="other"></th><th scope="col">差值</th></tr></thead><tbody></tbody></table>
+      <figcaption>差值为所选结构减去 MHA。CNN 代表 CNN/Daily Mail。长度列给出输入和输出的词元上限，三类指标按原表分别计分。</figcaption>
+    </figure>
+  </div>
+  <div class="foot"><span>改动解码器的自注意力和交叉注意力。转换后追加相当于原预训练步数 5% 的训练。</span><a href="#explore">计算 KV 缓存　↓</a></div>
+</section>
+<section id="explore" class="leaf" data-vn-page="explore" data-vn-title="Llama 3.1 缓存计算">
+  <div class="rubric"><span><b>03</b>　KV CACHE BUDGET</span><span>Dubey et al.　·　Table 3</span></div>
+  <h2>保存同样一段前文，需要多少缓存？</h2>
+  <p class="subtitle">以下采用 Llama 3.1 的层数和头宽。固定序列长度与数据类型，分别计算公开架构的 8 组键值、每头一组及所有头共用一组所需的空间。</p>
+  <div class="spread">
+    <div class="controls">
+      <div class="selector" role="group" aria-label="模型规格"><span>模型规格</span><button type="button" data-model="0" aria-pressed="true">8B</button><button type="button" data-model="1" aria-pressed="false">70B</button><button type="button" data-model="2" aria-pressed="false">405B</button></div>
+      <div class="selector" role="group" aria-label="序列条数"><span>序列条数</span><button type="button" data-batch="1" aria-pressed="true">1</button><button type="button" data-batch="4" aria-pressed="false">4</button><button type="button" data-batch="8" aria-pressed="false">8</button><button type="button" data-batch="16" aria-pressed="false">16</button></div>
+      <div class="selector" role="group" aria-label="每元素"><span>每元素</span><button type="button" data-bytes="2" aria-pressed="true">2 字节</button><button type="button" data-bytes="1" aria-pressed="false">1 字节</button><button type="button" data-bytes="4" aria-pressed="false">4 字节</button></div>
+      <div class="slider-row"><label for="tokens">每条序列的词元数 <output for="tokens" id="context">8,192</output></label>
+        <input type="range" min="10" max="17" value="13" id="tokens" step="1" aria-label="每条序列的词元数，按二的幂次调整">
+        <div class="limits"><span>1,024</span><span>131,072</span></div>
+      </div>
+      <p class="note" id="dimensions"></p>
+    </div>
+    <div class="budget" aria-live="polite">
+      <dl><dt>公开配置的 KV 缓存<b>相对 MHA 减少</b></dt><dd><span><span id="total"></span> <small>GiB</small></span><b id="saving"></b></dd></dl>
+      <div class="strips"><div><span>MHA 假设</span><i data-m aria-hidden="true"><span id="bar-0"></span></i><strong id="vol-0"></strong></div><div><span>GQA-8</span><i data-g aria-hidden="true"><span id="bar-1"></span></i><strong id="vol-1"></strong></div><div><span>MQA 假设</span><i data-q aria-hidden="true"><span id="bar-2"></span></i><strong id="vol-2"></strong></div></div>
+      <p class="note">条长均从零起，最长一条为 MHA 假设下的用量。单位为 GiB。</p>
+      <table id="scale-out"><caption>表 2　同一批次下的 GQA-8 缓存量</caption>
+      <thead><tr><th scope="col">每条长度</th><th scope="col">总词元数</th><th scope="col">每条 GiB</th><th scope="col">合计 GiB</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+  <div id="calculation"><b>字节数</b>　2 × 层数 × 序列条数 × 词元数 × KV 头数 × 头宽 × 每元素字节数<br><span id="substitution"></span></div>
+  <p class="note">首项 2 代表 K 和 V。1K = 1,024 词元，1 GiB = 2³⁰ 字节。表内最多显示四位小数。计算只含有效词元的 KV 张量，假定各序列等长且互不共享，未计权重、暂存、量化元数据、对齐与分配器开销。</p>
+  <details class="noprint"><summary>补充实验　·　批次中有请求提前结束会怎样？（模拟调度）</summary>
+<!-- study-sheet:start -->
+<div class="vn-study" data-expression="lab-scheduling"><h3>推理批处理时序</h3><p class="lab-intro">让相同的请求分别通过静态批和连续批，逐步看清槽位利用率、排队与退出。</p><div class="lab-control"><label for="lab-scheduling-tick">定位到第几步</label><input id="lab-scheduling-tick" class="lab-step" type="range" min="1" max="12" step="1" value="3"><output for="lab-scheduling-tick"></output></div>
+      <figure class="lab-cell lab-schedule"><h4>静态批 · 整批释放</h4><div class="lab-table-region"><table class="lab-table" aria-label="静态批 · 整批释放"></table></div><figcaption></figcaption></figure><figure class="lab-cell lab-schedule"><h4>连续批 · 空槽即补位</h4><div class="lab-table-region"><table class="lab-table" aria-label="连续批 · 空槽即补位"></table></div><figcaption></figcaption></figure><p class="lab-status"></p>
+<p class="lab-meta">步数代表等长的简化解码轮次。模型省略预填充、上下文内存和调度开销，读数用于讲解调度关系。</p>
 <script>
 {
-  function mountThreshold(root, config) {
-  const slider = root.querySelector("input"),
-    population = root.querySelector("select"),
-    plot = root.querySelector(".lab-pr"),
-    score = root.querySelector("output"),
-    matrix = root.querySelector(".lab-matrix"),
-    readouts = root.querySelector(".lab-readouts");
-
-  function metrics(samples, threshold) {
-    let tp = 0,
-      fp = 0,
-      fn = 0,
-      tn = 0;
-    for (const [score, positive] of samples) {
-      if (score >= threshold) positive ? tp++ : fp++;
-      else positive ? fn++ : tn++;
+  function mountScheduling(root, config) {
+  const picker = root.querySelector("input"),
+    status = root.querySelector(".lab-status"),
+    groups = [...root.querySelectorAll(".lab-schedule")];
+  if (
+    !Number.isInteger(config.slots) ||
+    config.slots < 1 ||
+    config.slots > 4 ||
+    !Array.isArray(config.jobs) ||
+    !config.jobs.length ||
+    config.jobs.length > 10 ||
+    config.jobs.some(
+      (job) =>
+        !/^[A-Z]$/.test(job.id) ||
+        !Number.isInteger(job.arrival) ||
+        job.arrival < 0 ||
+        job.arrival > 15 ||
+        !Number.isInteger(job.steps) ||
+        job.steps < 1 ||
+        job.steps > 12,
+    ) ||
+    new Set(config.jobs.map((job) => job.id)).size !== config.jobs.length
+  )
+    throw new Error("以 A–Z 标记不同请求，使用 1–4 个槽，填入有限整数步数");
+  const palette = [
+    ["#e2edf9", "#234e82"],
+    ["#dbefe9", "#18594d"],
+    ["#f9e4d8", "#803f29"],
+    ["#ede4f6", "#5a477b"],
+    ["#f6edce", "#64501f"],
+  ];
+  const byId = new Map(
+    config.jobs.map((job, i) => [
+      job.id,
+      { job, color: palette[i % palette.length] },
+    ]),
+  );
+  function run(continuous) {
+    const waiting = config.jobs.slice().sort((a, b) => a.arrival - b.arrival),
+      slots = Array(config.slots).fill(null),
+      timeline = [],
+      completed = [];
+    for (let time = 0; waiting.length || slots.some(Boolean); time++) {
+      if (continuous || slots.every((slot) => !slot)) {
+        for (let i = 0; i < slots.length; i++) {
+          if (!slots[i] && waiting[0]?.arrival <= time) {
+            const job = waiting.shift();
+            slots[i] = { id: job.id, left: job.steps };
+          }
+        }
+      }
+      timeline.push(slots.map((slot) => slot?.id || null));
+      slots.forEach((slot, i) => {
+        if (slot && --slot.left === 0) {
+          completed.push({ id: slot.id, time: time + 1 });
+          slots[i] = null;
+        }
+      });
     }
-    return {
-      tp,
-      fp,
-      fn,
-      tn,
-      values: [
-        (tp + tn) / samples.length,
-        tp / (tp + fp || 1),
-        tp / (tp + fn || 1),
-        (2 * tp) / (2 * tp + fp + fn || 1),
-      ],
-    };
+    return { timeline, completed };
   }
+  const schedules = [run(false), run(true)],
+    columns = Math.max(...schedules.map(({ timeline }) => timeline.length));
+  picker.max = columns;
+  const make = (tag, text) =>
+    Object.assign(document.createElement(tag), { textContent: text });
   function draw() {
-    const samples = config.samples[population.value],
-      threshold = Number(slider.value),
-      base = samples.filter(([, positive]) => positive).length / samples.length,
-      result = metrics(samples, threshold),
-      [accuracy, precision, recall, f1] = result.values,
-      thresholds = [...new Set(samples.map(([score]) => score))].sort(
-        (a, b) => b - a,
-      ),
-      xy = (x, y) => [35 + 259 * x, 123 - 107 * y],
-      points = [
-        [0, 1],
-        ...thresholds.map((level) => {
+    const tick = Number(picker.value) - 1;
+    root.querySelector("output").value = tick + 1;
+    groups.forEach((node, i) => {
+      const { timeline, completed } = schedules[i],
+        table = node.querySelector("table"),
+        thead = document.createElement("thead"),
+        tbody = document.createElement("tbody"),
+        header = thead.insertRow();
+      header.append(make("th", "步"));
+      for (let t = 0; t < columns; t++) {
+        const th = make("th", t + 1);
+        th.scope = "col";
+        th.classList.toggle("lab-current", t === tick);
+        header.append(th);
+      }
+      for (let i = 0; i < config.slots; i++) {
+        const row = tbody.insertRow(),
+          label = make("th", `槽 ${i + 1}`);
+        label.scope = "row";
+        row.append(label);
+        for (let t = 0; t < columns; t++) {
+          const id = timeline[t]?.[i],
+            cell = row.insertCell();
+          cell.textContent = id || "–";
+          cell.classList.toggle("lab-current", t === tick);
+          if (!id) continue;
+          cell.classList.add("lab-job");
           const {
-            values: [, p, r],
-          } = metrics(samples, level);
-          return [r, p];
-        }),
-      ],
-      area = points
-        .slice(1)
-        .reduce((sum, [r, p], i) => sum + (r - points[i][0]) * p, 0),
-      [x, y] = xy(recall, precision);
-    score.value = threshold.toFixed(2);
-    [...readouts.querySelectorAll("b")].forEach(
-      (el, i) =>
-        (el.textContent = [accuracy, precision, recall, f1][i].toFixed(2)),
-    );
-    for (const key of ["tp", "fn", "fp", "tn"])
-      matrix.querySelector('[data-count="' + key + '"]').textContent =
-        result[key];
-    const steps = points
-      .slice(1)
-      .map(([r, p], i) => [xy(points[i][0], p), xy(r, p)])
-      .flat();
-    plot.innerHTML = `<title>精确率召回率曲线。当前召回率 ${recall.toFixed(2)}，精确率 ${precision.toFixed(2)}</title>
-      <path d="M35 16V123H294 M35 69.5H294" fill="none" stroke="var(--lab-rule)"/>
-      <path d="M35 ${xy(0, base)[1]}H294" fill="none" stroke="var(--lab-warm)" stroke-dasharray="4 4"/>
-      <polyline points="${[xy(0, 1), ...steps].map((p) => p.join(",")).join(" ")}" fill="none" stroke="var(--lab-teal)" stroke-width="2.4"/>
-      <circle cx="${x}" cy="${y}" r="4.5" fill="var(--lab-accent)" stroke="white" stroke-width="1.3"/>
-      <text x="10" y="22">1.0</text><text x="10" y="127">0.0</text><text x="35" y="141">0</text><text x="249" y="141">召回率</text>`;
-    root.querySelector(".lab-status").textContent =
-      `正类占比 ${base.toFixed(2)} · AP ${area.toFixed(2)} · 虚线为正类占比`;
+            color: [tint, ink],
+          } = byId.get(id);
+          cell.style.setProperty("--job-tint", tint);
+          cell.style.setProperty("--job-ink", ink);
+        }
+      }
+      table.style.minWidth = Math.max(columns * 23 + 44, 200) + "px";
+      table.replaceChildren(thead, tbody);
+      const remaining =
+          config.jobs.filter((job) => job.arrival <= tick).length -
+          new Set(
+            timeline
+              .slice(0, tick + 1)
+              .flat()
+              .filter(Boolean),
+          ).size,
+        done = completed.filter(({ time }) => time <= tick + 1).length;
+      node.querySelector("figcaption").textContent =
+        `第 ${tick + 1} 步后：完成 ${done}/${config.jobs.length} · 队列等待 ${remaining} · 本轮时长 ${timeline.length} 步`;
+    });
+    const utilization = ({ timeline }) =>
+      Math.round(
+        (100 * timeline.flat().filter(Boolean).length) /
+          (timeline.length * config.slots),
+      );
+    status.textContent = `按各自从第一步到全部请求完成的时长计，静态批利用率 ${utilization(schedules[0])}%，连续批 ${utilization(schedules[1])}%。`;
   }
-  slider.addEventListener("input", draw);
-  population.addEventListener("change", draw);
+  picker.addEventListener("input", draw);
   draw();
 }
   const config = {
-  "samples": {
-    "balanced": [
-      [
-        0.96,
-        1
-      ],
-      [
-        0.91,
-        1
-      ],
-      [
-        0.87,
-        0
-      ],
-      [
-        0.82,
-        1
-      ],
-      [
-        0.79,
-        0
-      ],
-      [
-        0.74,
-        1
-      ],
-      [
-        0.62,
-        1
-      ],
-      [
-        0.58,
-        0
-      ],
-      [
-        0.49,
-        0
-      ],
-      [
-        0.41,
-        1
-      ],
-      [
-        0.34,
-        0
-      ],
-      [
-        0.29,
-        0
-      ]
-    ],
-    "sparse": [
-      [
-        0.96,
-        1
-      ],
-      [
-        0.91,
-        1
-      ],
-      [
-        0.87,
-        0
-      ],
-      [
-        0.82,
-        0
-      ],
-      [
-        0.79,
-        0
-      ],
-      [
-        0.74,
-        1
-      ],
-      [
-        0.69,
-        0
-      ],
-      [
-        0.62,
-        0
-      ],
-      [
-        0.58,
-        0
-      ],
-      [
-        0.53,
-        0
-      ],
-      [
-        0.49,
-        0
-      ],
-      [
-        0.41,
-        0
-      ],
-      [
-        0.34,
-        0
-      ],
-      [
-        0.29,
-        0
-      ],
-      [
-        0.23,
-        0
-      ],
-      [
-        0.19,
-        0
-      ]
-    ]
-  }
+  "slots": 2,
+  "jobs": [
+    {
+      "id": "A",
+      "arrival": 0,
+      "steps": 6
+    },
+    {
+      "id": "B",
+      "arrival": 0,
+      "steps": 2
+    },
+    {
+      "id": "C",
+      "arrival": 1,
+      "steps": 3
+    },
+    {
+      "id": "D",
+      "arrival": 2,
+      "steps": 2
+    },
+    {
+      "id": "E",
+      "arrival": 4,
+      "steps": 2
+    }
+  ]
 };
-  mountThreshold(document.currentScript.closest(".vn-study"), config);
+  mountScheduling(document.currentScript.closest(".vn-study"), config);
 }
 </script></div>
 <!-- study-sheet:end -->
-</section><section id="model" data-vn-page="model" data-vn-title="关联与参数矩阵"><div class="chapter">CHAPTER / 04</div><h2>关联与参数矩阵</h2>
-<p class="study-reading">散点展示合成负载与延迟的对应。右图为另一组批次参数示例；同列可比配置，不能把两张图拼成同一次实验。</p>
-<div class="grid"><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>图 4  负载与响应关系</strong><span>单位 ms</span></figcaption><div aria-label="图 4  负载与响应关系" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-4"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"scatter","title":"图 4  负载与响应关系","unit":"ms","source":"合成示例 · 非实测","points":[[10,125],[12,137],[15,145],[18,165],[21,172],[24,190],[27,205],[30,218],[34,233],[38,249],[41,268],[45,281],[50,310]],"xLabel":"负载"}</span><div class="m-source">合成示例 · 非实测 · 负载</div></figure></div><div class="panel"><figure class="m-chart" style="--m-chart-ink:#243b51;--m-chart-muted:#536b81"><figcaption><strong>图 5  负载 × 批次配置</strong><span>单位 ms</span></figcaption><div aria-label="图 5  负载 × 批次配置" role="img" style="height:260px;width:100%;min-width:0" class="production-chart" id="vn-chart-5"></div><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="chart-data-accessible">{"type":"heatmap","title":"图 5  负载 × 批次配置","unit":"ms","source":"合成示例 · 非实测","labels":["10","20","30","40","50"],"values":[[92,86,77,64,52],[88,82,75,69,57],[81,78,72,66,61]],"rows":["B=4","B=8","B=16"]}</span><div class="m-source">合成示例 · 非实测</div></figure></div></div>
-<figure class="vn-motion-study" data-motion-component="motion-filter"><figcaption><h3>平滑会留下什么</h3><p>把核调宽，比较细纹和突变边缘。这里用解析信号说明平滑的代价，前面的延迟样本保持原值。</p></figcaption><div id="study-filter"></div></figure>
-</section><section id="methods" data-vn-page="methods" data-vn-title="证据与方法"><div class="chapter">CHAPTER / 05</div><h2>证据与方法</h2><div class="panel"><h3>阅读与复核</h3><details open><summary>数据定义</summary><p>全部数值为合成示例。真实测试须保留版本、环境、原始数据和任务标识。</p></details><details><summary>方法与计算</summary><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>n</mi><mi>e</mi><mi>w</mi></mrow></msub></mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub></mfrac><mo>×</mo><mn>100</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">R=\frac{T_{old}-T_{new}}{T_{old}}\times100\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.0197em;">l</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight" style="margin-right:0.0269em;">w</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">100%</span></span></span></span></span></span><p>采用配对样本，不能把不同环境的数据直接比较。</p></details><details><summary>支持能力与限制</summary><p>本作品使用真实浏览器交互、本地 ECharts、KaTeX 与 Mermaid，支持离线章节阅读。合成数据只用于设计演示，实际结论须有来源与验证证据。</p></details></div>
-<figure class="vn-motion-study" data-motion-component="motion-blueprint"><figcaption><h3>数据核对链</h3><p>用节点顺序检查从样本获取到报告引用的口径。按「播放」看一条合成记录如何经过核对。</p></figcaption><div id="study-blueprint"></div></figure>
-</section><footer class="foot"><span>VIBENOTES / SIGNAL / DATA EDITION</span><span>设计参考 · 离线运行 · 05 章节</span></footer></main><script>(()=>{const f=document.getElementById('loadSelect'),b=document.getElementById('baseline'),a=document.getElementById('improved');if(!f)return;let ds=[[10,180,120],[20,240,165],[30,320,210],[40,390,260],[50,480,310]];function draw(){let rows=ds.filter(x=>f.value==='all'||+f.value===x[0]),n=rows.length,c=[],p=[];for(let i=0;i<rows.length;i++){let r=rows[i],x=65+(i+.5)*460/n,w=Math.min(40,380/n/2);if(b.checked){c.push([r[0],'基线',r[1]]);p.push('<rect x="'+(x-w)+'" y="'+(190-r[1]*.29)+'" width="'+(w-3)+'" height="'+r[1]*.29+'" rx="2" fill="#bd784d"/><text x="'+(x-w/2)+'" y="'+(184-r[1]*.29)+'" fill="#bd784d" text-anchor="middle" font-size="12">'+r[1]+'</text>')}if(a.checked){c.push([r[0],'优化',r[2]]);p.push('<rect x="'+x+'" y="'+(190-r[2]*.29)+'" width="'+(w-3)+'" height="'+r[2]*.29+'" rx="2" fill="var(--accent)"/><text x="'+(x+w/2)+'" y="'+(184-r[2]*.29)+'" fill="var(--accent)" font-size="12" text-anchor="middle">'+r[2]+'</text>')}p.push('<text x="'+x+'" y="211" fill="var(--ink)" font-size="12" text-anchor="middle">'+r[0]+'</text>')}document.getElementById('filterChart').innerHTML='<g stroke="var(--rule)" fill="none">'+[0,100,200,300,400,500].map(v=>'<path d="M65 '+(190-v*.29)+'H525"/>').join('')+'</g><g fill="var(--muted)" font-size="10">'+[0,100,200,300,400,500].map(v=>'<text x="56" y="'+(194-v*.29)+'" text-anchor="end">'+v+'</text>').join('')+'</g>'+p.join('')+'<text x="65" y="19" font-size="11" fill="var(--muted)">延迟 / ms</text>';document.getElementById('filterRows').innerHTML=c.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="3">没有符合条件的数据</td></tr>';document.getElementById('filterSummary').textContent='当前 '+c.length+' 条记录 · '+(c.length?'平均 '+(c.reduce((s,r)=>s+r[2],0)/c.length).toFixed(1)+' ms':'请选择数据系列')}f.onchange=b.onchange=a.onchange=draw;draw()})();</script><script src="vibenotes:echarts"></script><script src="vibenotes:katex"></script><script>(()=>{const data=[{"id":"vn-chart-1","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["10","20","30","40","50"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"value","name":"ms","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"name":"基线","type":"line","data":[180,240,320,390,480],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}},{"name":"改进","type":"line","data":[120,165,210,260,310],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}}]}},{"id":"vn-chart-2","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["基线","优化"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"value","name":"ms","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"type":"boxplot","data":[[230,285,320,350,420],[150,185,210,235,300]],"itemStyle":{"color":"#dfedf0","borderColor":"#167d84"}}]}},{"id":"vn-chart-3","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["100–150","150–200","200–250","250–300","300–350"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"value","name":"样本","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"name":"响应区间","type":"bar","data":[8,24,42,19,7],"barMaxWidth":42,"symbolSize":7,"lineStyle":{"width":2.5},"label":{"show":true,"position":"top","color":"#243b51"}}]}},{"id":"vn-chart-4","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"value","axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":"负载","nameLocation":"middle","nameGap":27},"yAxis":{"type":"value","name":"ms","axisLabel":{"color":"#536b81"},"splitLine":{"lineStyle":{"color":"#dce6eb"}}},"series":[{"type":"scatter","data":[[10,125],[12,137],[15,145],[18,165],[21,172],[24,190],[27,205],[30,218],[34,233],[38,249],[41,268],[45,281],[50,310]],"symbolSize":9}]}},{"id":"vn-chart-5","option":{"animation":false,"color":["#b96842","#167d84","#5c69b1","#b58c31","#38835d","#a45283"],"backgroundColor":"transparent","textStyle":{"fontFamily":"Noto Sans CJK SC, sans-serif","fontSize":12,"color":"#243b51"},"tooltip":{"trigger":"axis"},"legend":{"top":0,"textStyle":{"color":"#536b81"}},"grid":{"left":60,"right":24,"top":40,"bottom":45,"containLabel":true},"xAxis":{"type":"category","data":["10","20","30","40","50"],"axisLabel":{"color":"#536b81"},"axisLine":{"lineStyle":{"color":"#dce6eb"}},"name":""},"yAxis":{"type":"category","data":["B=4","B=8","B=16"],"axisLabel":{"color":"#536b81"}},"visualMap":{"min":52,"max":92,"show":false,"inRange":{"color":["#eaf2f4","#187f88"]}},"series":[{"type":"heatmap","data":[[0,0,92],[1,0,86],[2,0,77],[3,0,64],[4,0,52],[0,1,88],[1,1,82],[2,1,75],[3,1,69],[4,1,57],[0,2,81],[1,2,78],[2,2,72],[3,2,66],[4,2,61]],"label":{"show":true,"color":"#243b51"}}]}}];const previous=Promise.resolve(window.__VIBENOTES_READY__);window.__VIBENOTES_READY__=previous.then(async()=>{const charts=[];for(const item of data){const element=document.getElementById(item.id),chart=echarts.init(element,null,{renderer:'svg'});chart.setOption({...item.option,animation:false,tooltip:{trigger:'item'}});charts.push(chart);const observer=new ResizeObserver(()=>{if(element.clientWidth>0)chart.resize()});observer.observe(element)}window.addEventListener('resize',()=>charts.forEach(chart=>chart.resize()));})})();</script><script src="vibenotes:motion"></script>
-<script>window.__VIBENOTES_READY__=Promise.resolve(window.__VIBENOTES_READY__).then(()=>{VibeNotesMotion.mount("#study-blueprint","blueprint",{"labels":["取样","计算","复核","引用"],"theme":"document","autoplay":false});VibeNotesMotion.mount("#study-filter","filter",{theme:"document",autoplay:false});});</script>
+</details>
+  <div class="foot"><span>推理时延与缓存容量分开核算。以上为按架构推导的容量，不代表设备实测。</span><a href="#model">查看注意力权重　↓</a></div>
+</section>
+<section id="model" class="leaf" data-vn-page="model" data-vn-title="查询向量与注意力权重">
+  <div class="rubric"><span><b>04</b>　ATTENTION WEIGHTS</span><span>原理演示　 /　 合成矩阵</span></div>
+  <h2>共享键和值，为什么仍会给出不同的权重？</h2>
+  <p class="subtitle">设两个查询向量分别指向不同的特征。即使它们与同一组键做内积，得到的分数仍可能相差很大。下图固定六个键，逐行展示查询位置变化时的归一化结果。</p>
+  <div class="spread diagram">
+    <figure class="vn-motion-study" data-motion-component="motion-attention">
+  <div id="study-attention"></div>
+  <figcaption><b>图 2　全序列注意力。</b> 六个词元是演示标签。调节温度，对照同一行分配给各键的权重。图中数值为教学构造，未读取模型激活。</figcaption>
+</figure>
+    <aside class="sidenote">
+      <h3>查询决定打分方式</h3>
+      <p class="math">Aᵢ = softmax(Qᵢ Kᵀ / √d)</p>
+      <p>同一组中的第 i 个查询头有自己的 Qᵢ。键矩阵 K 在组内共享。各头先单独对键打分，再把权重乘到值矩阵 V 上，得到各自的输出 AᵢV。</p>
+      <h3>温度与分组分别改变什么？</h3>
+      <p>升高温度会把分布拉平。改变键值组数则改变可以独立学习和缓存的 K、V 投影数量。图中只调节前一项。</p>
+    </aside>
+  </div>
+  <div class="foot"><span>切换高亮查询位置，观察各键的相对次序。未四舍五入的每行权重之和为 1。</span><a href="#methods">对照因果掩码　↓</a></div>
+</section>
+<section id="methods" class="leaf" data-vn-page="methods" data-vn-title="因果掩码与文献">
+  <div class="rubric"><span><b>05</b>　CAUSAL MASKING</span><span>原理演示　 /　 合成矩阵</span></div>
+  <h2>解码到第几个位置，就只能看到多长的前缀</h2>
+  <p class="subtitle">在自回归解码中，位置 i 只能看到不晚于它的键。屏蔽右侧位置后，需要在可见的键之间重新归一化。缓存让模型在下一步复用这些历史键和值。</p>
+  <div class="spread diagram">
+    <figure class="vn-motion-study" data-motion-component="motion-mask">
+  <div id="study-mask"></div>
+  <figcaption><b>图 3　因果注意力。</b> 与图 2 共用同一套演示分数。定位到同一查询、设成相同温度，再比较可见范围和权重。</figcaption>
+</figure>
+    <aside class="sidenote">
+      <h3>两个方向的约束</h3>
+      <p>因果掩码规定一个查询可读取哪些位置。分组方式规定不同查询头复用哪套键值。两种约束作用于不同维度，可以同时使用。</p>
+      <h3>读实验时的限制</h3>
+      <p>T5 的结果还受到再训练、并行策略与批量的影响。仅凭这两张原理图，无法预测某个模型在新硬件上的时延或分数。</p>
+    </aside>
+  </div>
+  <div class="bibliography"><p><b>[1]</b> Ainslie et al. (EMNLP 2023). <a href="https://aclanthology.org/2023.emnlp-main.298.pdf" target="_blank" rel="noopener noreferrer">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints ↗</a>　图 1–2、表 1、§3.1。</p>
+<p><b>[2]</b> Dubey et al. (2024). <a href="https://arxiv.org/pdf/2407.21783" target="_blank" rel="noopener noreferrer">The Llama 3 Herd of Models ↗</a>　表 1–3、5–7，§3.3.4。</p></div>
+  <div class="foot"><span>图 1 与缓存计算按结构推导，表 1a、1b 据论文制表，图 2、3 为教学模拟。</span><a href="#opening">回到开头　↑</a></div>
+</section>
+</main>
+<script>
+(function start(run, data) {
+  const get = (id) => document.getElementById(id);
+  const put = (id, value) => {
+    get(id).textContent = value;
+  };
+  const toggle = (key, update) => {
+    const controls = [...document.querySelectorAll("button[data-" + key + "]")];
+    function select(button) {
+      for (const control of controls)
+        control.setAttribute("aria-pressed", String(control === button));
+      update(button.dataset[key]);
+    }
+    for (const button of controls)
+      button.addEventListener("click", () => select(button));
+    select(
+      controls.find((b) => b.getAttribute("aria-pressed") === "true") ||
+        controls[0],
+    );
+  };
+  run({ get, put, toggle }, data);
+})(function inspect({ get, put, toggle }, { rows, models }) {
+  // The diagram has a discrete group boundary for every query. Neither
+  // line position nor color is a model-derived weight.
+  function drawHeads(count) {
+    const root = get("heads"),
+      perGroup = 32 / count;
+    const svg = (name, props, text) => {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(props))
+        node.setAttribute(key, value);
+      if (text != null) node.textContent = text;
+      root.append(node);
+    };
+    const label = (x, y, text, size, anchor = "start", color = "#13394a") =>
+      svg(
+        "text",
+        {
+          x,
+          y,
+          "font-size": size,
+          "text-anchor": anchor,
+          fill: color,
+          "font-weight": 600,
+          "font-family": "Liberation Sans, Arial, sans-serif",
+        },
+        text,
+      );
+    const box = (x, y, w, h, fill) =>
+      svg("rect", { x, y, width: w, height: h, fill });
+    root.replaceChildren();
+    const accent = "#b95130",
+      ink = "#14374b",
+      green = "#006558",
+      blue = "#357b8a";
+    for (let i = 0; i <= 32; i++) box(48 + i * 22, 82, 1, 323, "#ccdeda");
+    for (let i = 0; i <= 8; i++) box(48, 82 + 40 * i, 704, 1, "#ccdeda");
+    label(45, 53, "Q   /   QUERY HEADS", 22);
+    label(755, 55, "32", 38, "end", green);
+    for (let g = 0; g < count; g++) {
+      const center = 48 + ((g + 0.5) * 704) / count;
+      const gap = count === 32 ? 5 : count === 1 ? 67 : 16;
+      const w = count === 32 ? 8 : count === 1 ? 95 : 22;
+      for (let i = 0; i < perGroup; i++) {
+        const x = 59 + 22 * (g * perGroup + i);
+        const inkQ = [green, blue, "#59a29d", ink][
+          count === 1 ? Math.floor(i / 8) : g % 4
+        ];
+        svg("path", {
+          d:
+            "M" +
+            x +
+            " 159 C" +
+            x +
+            " 220 " +
+            center +
+            " 222 " +
+            center +
+            " 278",
+          stroke: inkQ,
+          fill: "none",
+          "stroke-width": count === 1 ? 2.8 : 3,
+          "stroke-opacity": 0.85,
+        });
+        box(x - 7, 98, 14, 61, inkQ);
+        svg("path", {
+          d: "M" + (x - 7) + " 98 l4 -5 h14 l-4 5Z",
+          fill: "#8dbbb8",
+        });
+      }
+      for (const [offset, fill, key] of [
+        [-gap, ink, "K"],
+        [gap, accent, "V"],
+      ]) {
+        const x = center + offset;
+        svg("path", {
+          d: "M" + center + " 278 Q" + x + " 298 " + x + " 330",
+          stroke: ink,
+          fill: "none",
+          "stroke-width": 2.5,
+        });
+        box(x - w / 2, 329, w, 57, fill);
+        if (count < 32) label(x, 364, key, 17, "middle", "#fff");
+      }
+      svg("circle", {
+        cx: center,
+        cy: 278,
+        r: count === 32 ? 4.5 : 7,
+        fill: "#fff",
+        stroke: ink,
+        "stroke-width": 2.8,
+      });
+      if (count === 8)
+        label(center, 430, "0" + (g + 1), 16, "middle", "#527375");
+    }
+    box(48, 464, 15, 15, ink);
+    label(72, 479, "KEY", 19);
+    box(153, 464, 15, 15, accent);
+    label(177, 479, "VALUE", 19);
+    label(
+      753,
+      479,
+      count + " KV " + (count === 1 ? "GROUP" : "GROUPS"),
+      23,
+      "end",
+      green,
+    );
+    root.setAttribute(
+      "aria-label",
+      "32 个查询头分成 " +
+        count +
+        " 组，每组含 " +
+        perGroup +
+        " 个查询头，复用一对键值头",
+    );
+    put("groups", count);
+    put("per", perGroup);
+    put("fraction", perGroup === 1 ? "1" : "1/" + perGroup);
+    put(
+      "group-caption",
+      count === 32
+        ? "多头注意力中，各个查询头各有一对键值头。"
+        : count === 1
+          ? "多查询注意力中，全部查询共享一对键值头。"
+          : "八个组各含四个查询头，每组共享一对键值头。",
+    );
+  }
+  toggle("scheme", (v) => drawHeads(Number(v)));
+  function line(label) {
+    const tr = document.createElement("tr"),
+      head = document.createElement("th");
+    head.scope = "row";
+    head.textContent = label;
+    tr.append(head);
+    return tr;
+  }
+  const fill = (element, width) => {
+    const bar = document.createElement("i"),
+      inner = document.createElement("span");
+    inner.style.width = width + "%";
+    bar.setAttribute("aria-hidden", "true");
+    bar.append(inner);
+    element.append(bar);
+  };
+  const signed = (x) =>
+    (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1);
+  toggle("compare", (index) => {
+    const baseline = rows[2],
+      selected = rows[Number(index) + 1];
+    get("time").tBodies[0].replaceChildren(
+      ...rows.slice(1).map((row) => {
+        const tr = line(row[0]);
+        tr.toggleAttribute("data-chosen", row === selected);
+        tr.toggleAttribute("data-main", row === baseline);
+        const axis = tr.insertCell();
+        axis.className = "bar";
+        fill(axis, (row[1] * 100) / 1.6);
+        tr.insertCell().textContent = row[1].toFixed(2);
+        tr.insertCell().textContent = row[2].toFixed(1);
+        return tr;
+      }),
+    );
+    get("bench").tBodies[0].replaceChildren(
+      ...rows[0].slice(3).map((name, i) => {
+        const tr = line(name),
+          delta = Number((selected[i + 3] - baseline[i + 3]).toFixed(1));
+        tr.insertCell().textContent =
+          i < 5 ? "ROUGE-1" : i === 5 ? "BLEU" : "F1";
+        const length = tr.insertCell();
+        length.className = "length";
+        length.textContent =
+          i === 0 || i === 5
+            ? "512 / 256"
+            : i === 6
+              ? "2048 / 32"
+              : "2048 / 512";
+        tr.insertCell().textContent = baseline[i + 3].toFixed(1);
+        tr.insertCell().textContent = selected[i + 3].toFixed(1);
+        const diff = tr.insertCell();
+        diff.textContent = signed(delta);
+        diff.className = delta > 0 ? "positive" : delta < 0 ? "negative" : "";
+        return tr;
+      }),
+    );
+    put("other", selected[0]);
+    put("time-ratio", (baseline[1] / selected[1]).toFixed(2) + "×");
+    put(
+      "benchmark-ratio",
+      "MHA 与 " +
+        selected[0] +
+        " 的用时比为 " +
+        baseline[1].toFixed(2) +
+        " ÷ " +
+        selected[1].toFixed(2) +
+        "。所选模型的均分变化为 " +
+        signed(selected[2] - baseline[2]) +
+        " 分。",
+    );
+  });
+  let model = models[0],
+    batch = 1,
+    bytes = 2;
+  const fmt = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+  function update() {
+    const tokens = 2 ** Number(get("tokens").value),
+      { layers, queries, kv, width, unit } = model;
+    const per = (unit * batch * tokens * bytes) / 2 ** 30;
+    const volumes = [queries * per, kv * per, per];
+    const cutoffs = Array.from(new Set([8192, 32768, 131072, tokens])).sort(
+      (a, b) => a - b,
+    );
+    get("scale-out").tBodies[0].replaceChildren(
+      ...cutoffs.map((n) => {
+        const tr = line(n / 1024 + "K"),
+          each = (unit * n * kv * bytes) / 2 ** 30;
+        tr.setAttribute("aria-current", String(n === tokens));
+        for (const value of [n * batch, each, each * batch])
+          tr.insertCell().textContent = fmt(value);
+        return tr;
+      }),
+    );
+    put("total", fmt(volumes[1]));
+    put("context", fmt(tokens));
+    get("tokens").setAttribute("aria-valuetext", fmt(tokens) + " 个词元");
+    put("saving", fmt((1 - kv / queries) * 100) + "%");
+    for (let j = 0; j < 3; j++) {
+      put("vol-" + j, fmt(volumes[j]) + " GiB");
+      get("bar-" + j).style.width = (volumes[j] / volumes[0]) * 100 + "%";
+    }
+    put(
+      "dimensions",
+      "Llama 3.1 " +
+        model.id +
+        " 共有 " +
+        layers +
+        " 层，每层 " +
+        queries +
+        " 个查询头、" +
+        kv +
+        " 个键值头。头宽为 " +
+        fmt(width) +
+        " ÷ " +
+        queries +
+        " = " +
+        width / queries +
+        "。",
+    );
+    put(
+      "substitution",
+      [2, layers, batch, tokens, kv, width / queries, bytes]
+        .map(fmt)
+        .join(" × ") +
+        " = " +
+        fmt(volumes[1] * 2 ** 30) +
+        " 字节。",
+    );
+  }
+  toggle("model", (value) => {
+    model = models[Number(value)];
+    update();
+  });
+  toggle("batch", (value) => {
+    batch = Number(value);
+    update();
+  });
+  toggle("bytes", (value) => {
+    bytes = Number(value);
+    update();
+  });
+  get("tokens").addEventListener("input", update);
+},{"rows":[["模型","秒","均分","CNN","arXiv","PubMed","MediaSum","MultiNews","WMT","TriviaQA"],["MHA-L",0.37,46,42.9,44.6,46.2,35.5,46.6,27.7,78.2],["MHA",1.51,47.2,43.8,45.6,47.5,36.4,46.9,28.4,81.9],["MQA",0.24,46.6,43,45,46.9,36.1,46.5,28.5,81.3],["GQA-8",0.28,47.1,43.5,45.4,47.7,36.3,47.2,28.4,81.6]],"models":[{"id":"8B","layers":32,"width":4096,"ffn":14336,"peak":0.0003,"queries":32,"kv":8,"unit":8192},{"id":"70B","layers":80,"width":8192,"ffn":28672,"peak":0.00015,"queries":64,"kv":8,"unit":20480},{"id":"405B","layers":126,"width":16384,"ffn":53248,"peak":0.00008,"queries":128,"kv":8,"unit":32256}]});
+</script>
+<script src="vibenotes:motion"></script>
+<script>
+window.__VIBENOTES_READY__=Promise.resolve(window.__VIBENOTES_READY__).then(()=>{
+  for(const scene of ["attention","mask"])VibeNotesMotion.mount("#study-"+scene,scene,{theme:"document",autoplay:false});
+});
+</script>
 </body></html>

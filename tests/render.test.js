@@ -683,7 +683,7 @@ test("real PDF retains selectable text, formulas, ECharts, Mermaid, assets and a
   );
   await fs.copyFile(h.dir + "/" + e.file, "qa/artifacts/validation.pdf");
 });
-test("PPTX native text/table/chart, 10 layouts and real converted preview", async () => {
+test("PPTX native text/table/chart, 10 slides and real converted preview", async () => {
   const n = await h.store.createNote(p.id, {
     title: "PPTX 完整验证",
     templateId: "style-meridian",
@@ -696,7 +696,7 @@ test("PPTX native text/table/chart, 10 layouts and real converted preview", asyn
     zip = await JSZip.loadAsync(file);
   assert.ok(zip.file("ppt/slides/slide1.xml"));
   const xml = await zip.file("ppt/slides/slide1.xml").async("string");
-  assert.match(xml, /研发成果汇报/);
+  assert.match(xml, /128 帧，能说明延迟吗/);
   assert.ok(
     Object.keys(zip.files).some((f) => /^ppt\/charts\/chart\d+\.xml$/.test(f)),
   );
@@ -705,8 +705,10 @@ test("PPTX native text/table/chart, 10 layouts and real converted preview", asyn
       (f) => f.startsWith("ppt/embeddings/") && f.endsWith(".xlsx"),
     ),
   );
-  const table = await zip.file("ppt/slides/slide3.xml").async("string");
-  assert.match(table, /210 ms/);
+  const table = await zip.file("ppt/slides/slide2.xml").async("string");
+  assert.match(table, /<a:tbl>/);
+  assert.match(table, /<a:t>384<\/a:t>/);
+  assert.match(table, /<a:t>8\.000<\/a:t>/);
   await fs.copyFile(h.dir + "/" + e.file, "qa/artifacts/validation.pptx");
   await fs.copyFile(
     h.dir + "/" + e.preview,
@@ -762,10 +764,18 @@ test("offline HTML interaction changes actual computed result, CSP, literal asse
     await document.fonts.ready;
     await window.__VIBENOTES_READY__;
   });
-  const before = await page.locator("#over").textContent();
-  await page.locator("#zeta").fill("0.85");
-  await page.locator("#zeta").dispatchEvent("input");
-  assert.notEqual(await page.locator("#over").textContent(), before);
+  const headline = page.locator("#actHeadline");
+  const line = page.locator("#line1");
+  const original = await line.inputValue();
+  await line.fill("换一行落笔");
+  assert.equal(await headline.textContent(), "换一行落笔");
+  await page.locator('.scene-button[value="0"]').click();
+  assert.notEqual(await headline.textContent(), "换一行落笔");
+  await page.locator('.scene-button[value="1"]').click();
+  assert.equal(await headline.textContent(), "换一行落笔");
+  await page.locator("#restore-copy").click();
+  assert.equal(await line.inputValue(), original);
+  assert.equal(await headline.textContent(), await page.locator("#line0").inputValue());
   await page.close();
   await fs.writeFile("qa/artifacts/validation.html", html);
   const chapterImage = await h.renderer.previewPage(e.id, 2),

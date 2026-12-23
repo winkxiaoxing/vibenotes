@@ -15,12 +15,18 @@ test.before(async () => {
 test.after(async () => {
   await store.close();
 });
-test("empty formal workspace, 11 professional styles, clean template inheritance and independent specifications", async () => {
+test("empty workspace, published templates, 11 archived IDs and independent specifications", async () => {
   assert.equal(store.listProjects().length, 0);
-  assert.equal(
-    [...store.templates.values()].filter((t) => !["legacy","vnote"].includes(t.category)).length,
-    11,
-  );
+  const expectedCounts = store.templates.has("paper-rdt") ? [33, 22, 10] : [30, 21, 9];
+  assert.deepEqual(["pdf", "pptx", "html"].map(type =>
+    [...store.templates.values()].filter(t => t.type === type && t.builtin).length
+  ), expectedCounts);
+  assert.equal(store.templates.size, expectedCounts.reduce((total, count) => total + count, 0));
+  assert.equal(store.archivedTemplates.size, 11);
+  for (const id of store.archivedTemplates.keys()) {
+    assert.ok(!store.templates.has(id));
+    assert.equal(store.template(id).id, id);
+  }
   const p = await store.createProject({
     name: "测试项目",
     description: "证据测试",

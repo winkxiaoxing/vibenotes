@@ -8,18 +8,26 @@ import katex from "katex";
 import sharp from "sharp";
 import { PDFDocument } from "pdf-lib";
 import { md, splitPages, hint, tableAlignments } from "./markdown.js";
+import { slideMotion, applySlideMotion } from "./slide-motion.js";
+import { letteringEnvironment } from "./folio-fonts.js";
+import { studioLayouts, readStudioPage } from "./studio-layouts.js";
+import { folioLayouts, folioGuide } from "../../shared/folio-layouts.js";
+import { reviewTables } from "../../shared/academic-masters.js";
+import { researchLayouts, inverseResearchPage } from "./research-layouts.js";
 import { chartSpec, chartSVG, chartColors } from "./charts.js";
+import {coverRegions,shortStructure} from "./slide-structures.js";
 import { context, katexCSS, diagram } from "./browser.js";
 import { escape, fail, hash } from "../core/utils.js";
 import { loadDocumentFonts } from "./fonts.js";
 import { mix } from "./theme.js";
 import { briefingLayouts, drawBriefing } from "./briefing.js";
 import { registerMotion, assetMotion, motionGIF } from "./motion-export.js";
+import { edgeText } from "./page-furniture.js";
 import { tableSpec } from "./tables.js";
 import { RenderCache } from "./render-cache.js";
 const exec = promisify(execFile);
 const graphicCache = new RenderCache(20 * 1024 * 1024);
-function rich(children = []) {
+function rich(children = [], destinations) {
   let bold = false,
     italic = false,
     strike = false,
@@ -65,7 +73,13 @@ function rich(children = []) {
           ...(t.type === "code_inline" ? { fontFace: "Liberation Mono" } : {}),
           ...(link && !link.startsWith("#")
             ? { hyperlink: { url: link } }
-            : {}),
+            : link && destinations?.get(decodeURIComponent(link.slice(1)))
+              ? {
+                  hyperlink: {
+                    slide: destinations.get(decodeURIComponent(link.slice(1))),
+                  },
+                }
+              : {}),
         },
       },
     ];
@@ -136,7 +150,7 @@ function slideBlocks(source, ctx, page) {
                     : child.content,
             };
           });
-          row.push(rich(children));
+          row.push(rich(children, ctx.destinations));
         }
         if (k.type === "tr_close") rows.push(row);
       }
@@ -161,7 +175,7 @@ function slideBlocks(source, ctx, page) {
         blocks.push({
           type: math ? "math-inline" : "text",
           text: t.content,
-          runs: rich(t.children),
+          runs: rich(t.children, ctx.destinations),
           heading,
           listDepth,
           quote,
@@ -171,10 +185,43 @@ function slideBlocks(source, ctx, page) {
       continue;
     }
     if (t.type === "fence" && t.info.trim() === "table") {
-      const spec=tableSpec(t.content);
-      blocks.push({type:"text",text:spec.caption,runs:rich(md.parseInline(spec.caption,{})[0].children),heading:3});
-      blocks.push({type:"table",rows:spec.grid.map((row)=>row.map((cell)=>rich(md.parseInline(cell,{})[0].children))),alignments:[]});
-      ctx.diagnostics.push({code:"TABLE_SPANS_EXPANDED",severity:"info",page,message:"合并表格在 PPTX 中展开为原生网格，同一合并区重复显示原值。"});
+      const spec = tableSpec(t.content);
+      if (spec.caption)
+        blocks.push({
+          type: "text",
+          text: spec.caption,
+          runs: rich(md.parseInline(spec.caption, {})[0].children),
+          heading: 3,
+          tableTitle: true,
+        });
+      blocks.push({
+        type: "table",
+        rows: spec.grid.map((row) =>
+          row.map((cell) => rich(md.parseInline(cell, {})[0].children)),
+        ),
+        alignments: [],
+      });
+      const detail = [spec.unit, spec.notes, spec.source]
+        .filter(Boolean)
+        .join(" · ");
+      if (detail)
+        blocks.push({
+          type: "text",
+          text: detail,
+          runs: [{ text: detail, options: {} }],
+          caption: true,
+        });
+      if (
+        spec.rows.some((row) =>
+          row.cells.some((c) => c.colspan > 1 || c.rowspan > 1),
+        )
+      )
+        ctx.diagnostics.push({
+          code: "TABLE_SPANS_EXPANDED",
+          severity: "info",
+          page,
+          message: "合并表格在 PPTX 中展开为原生网格，同一合并区重复显示原值。",
+        });
       continue;
     }
     if (t.type === "fence")
@@ -183,10 +230,10 @@ function slideBlocks(source, ctx, page) {
           t.info.trim() === "motion"
             ? "motion"
             : t.info.trim() === "chart"
-            ? "chart"
-            : t.info.trim() === "mermaid"
-              ? "diagram"
-              : "code",
+              ? "chart"
+              : t.info.trim() === "mermaid"
+                ? "diagram"
+                : "code",
         text: t.content,
         language: t.info.trim(),
       });
@@ -194,8 +241,10 @@ function slideBlocks(source, ctx, page) {
       blocks.push({ type: "math", text: t.content });
   }
   return {
-    title: title || "未命名页面",
+    title,
     blocks,
+    motion: slideMotion(tokens, page),
+    chapter: tokens.find(t=>t.type==="vn_comment" && /^<!--\s*chapter:/.test(t.content))?.content.match(/^<!--\s*chapter:\s*([^<>\n]{1,16}?)\s*-->\s*$/)?.[1]?.trim(),
     section: source.match(/^\s*<!--\s*section:\s*([^\n]+?)\s*-->\s*$/m)?.[1],
     citation: source.match(/^\s*<!--\s*citation:\s*([^\n]+?)\s*-->\s*$/m)?.[1],
     notes: [...source.matchAll(/<!--\s*notes:\s*([\s\S]*?)-->/g)]
@@ -321,47 +370,106 @@ function addSlidePicture(slide, box, png, asset, altText, animated) {
 
 async function renderSlides(input, outDir, ctx, graphic) {
   ctx.diagram = (source) =>
-    diagram(source, { ...ctx, design: input.note.renderConfig });
+    diagram(source, {
+      ...ctx,
+      design: input.note.renderConfig,
+      tokens: input.design?.tokens,
+    });
   const ppt = new PptxGenJS();
-  ppt.layout = "LAYOUT_WIDE";
-  ppt.author = "VibeNotes";
+  const layoutSpec = input.design?.layout;
+  const meta = input.documentModel?.metadata || {};
+  if (layoutSpec?.widthIn) {
+    ppt.defineLayout({
+      name: "VN_CANVAS",
+      width: layoutSpec.widthIn,
+      height: layoutSpec.heightIn,
+    });
+    ppt.layout = "VN_CANVAS";
+  } else ppt.layout = "LAYOUT_WIDE";
+  ppt.author = Array.isArray(meta.author)
+    ? meta.author.join("、")
+    : meta.author || "VibeNotes";
   ppt.subject = input.project.name;
   ppt.title = input.note.title;
-  ppt.lang = "zh-CN";
+  ppt.lang = meta.language || "zh-CN";
   ppt.company = "VibeNotes";
   const cfg = input.note.renderConfig,
     style = cfg.style || "clarity",
     tokens = input.design?.tokens,
-    safe = input.design?.layout?.safeIn,
-    dark = tokens?.color.dark ?? (style === "meridian"),
+    v = tokens?.semantic || {},
+    adaptive =
+      !!tokens &&
+      (!cfg.style ||
+        cfg.style === "default" ||
+        Object.keys(cfg.overrides || {}).length > 0 ||
+        Object.keys(cfg.templateOverrides || {}).length > 0),
+    safe = layoutSpec?.safeIn,
+    dark = tokens?.color.dark ?? style === "meridian",
     bg = color(cfg.background || "#fffaf5"),
     ink = color(cfg.text || "#25354a"),
     accent = color(cfg.accent || "#315d8c"),
-    soft =
-      cfg.appearance === "custom"
+    soft = tokens
+      ? color(tokens.color.wash)
+      : cfg.appearance === "custom"
         ? color(mix("#" + accent, "#" + bg, 0.09))
         : dark
           ? "1D3851"
           : style === "prism"
             ? "E6F0ED"
             : "F3EEE8",
-    muted =
-      cfg.appearance === "custom"
+    muted = tokens
+      ? color(tokens.color.muted)
+      : cfg.appearance === "custom"
         ? color(mix("#" + ink, "#" + bg, 0.72))
         : dark
           ? "AEC5D3"
           : "627383",
     font = cfg.font === "serif" ? "Noto Serif CJK SC" : "Noto Sans CJK SC";
-  ppt.theme = { headFontFace: font, bodyFontFace: font, lang: "zh-CN" };
-  const objects = [], motion = [],
+  const headFont =
+    tokens?.typography.headingRole === "serif"
+      ? "Noto Serif CJK SC"
+      : "Noto Sans CJK SC";
+  ppt.theme = { headFontFace: headFont, bodyFontFace: font, lang: ppt.lang };
+  const objects = [],
+    motion = [],
     slides = [],
     briefingSlides = new Map(),
-    W = 13.333333,
-    H = 7.5,
+    W = layoutSpec?.widthIn ?? 13.333333,
+    H = layoutSpec?.heightIn ?? 7.5,
     M = safe?.left ?? 0.63,
-    bodyW = W - M * 2,
-    top = safe?.top ?? 2.04,
+    bodyW = W - M - (safe?.right ?? M),
+    gap = v["slide.gutter"] ?? 0.32,
     bottom = H - (safe?.bottom ?? 0.9);
+  let top = safe?.top ?? 2.04,
+    activeNode,
+    currentSource;
+  const slideMeta = new Map(),
+    masterName = "VN_Publication";
+  if (tokens) {
+    ppt.defineSlideMaster({
+      title: masterName,
+      background: { color: bg },
+      margin: [top, safe.right, safe.bottom, M],
+      objects: [
+        {
+          rect: {
+            x: 0,
+            y: 0,
+            w: W,
+            h: v["graphic.stroke.strong"] / 72,
+            fill: { color: accent },
+            line: { transparency: 100 },
+          },
+        },
+      ],
+    });
+  }
+  const makePage = () =>
+    tokens ? ppt.addSlide({ masterName }) : ppt.addSlide();
+  const origin = () => ({
+    nodeId: activeNode?.id,
+    line: activeNode?.line ?? currentSource,
+  });
   const shape = (slide, x, y, w, h, fill, lineColor = fill) => {
     slide.addShape(ppt.ShapeType.rect, {
       x,
@@ -369,12 +477,24 @@ async function renderSlides(input, outDir, ctx, graphic) {
       w,
       h,
       fill: { color: fill },
-      line: { color: lineColor, width: 0.6 },
+      line: { color: lineColor, width: v["graphic.stroke.thin"] ?? 0.6 },
     });
   };
-  const text = (slide, runs, x, y, w, h, size = tokens?.typography.slideBodyPt??19, opts = {}) => {
+  const text = (
+    slide,
+    runs,
+    x,
+    y,
+    w,
+    h,
+    size = tokens?.typography.slideBodyPt ?? 19,
+    opts = {},
+  ) => {
     if (x < 0 || y < 0 || x + w > W + 0.01 || y + h > H + 0.01)
       fail("PPTX_LAYOUT_OVERFLOW", "文本盒超出幻灯片范围", 422, {
+        ...origin(),
+        page: slides.indexOf(slide) + 1,
+        actual: { x, y, w, h },
         suggestion: "减少本页内容或拆分页面",
       });
     // PptxGenJS mutates run options while adding and serializing text. A table
@@ -390,11 +510,12 @@ async function renderSlides(input, outDir, ctx, graphic) {
       margin: 0,
       breakLine: false,
       valign: "top",
-      paraSpaceAfterPt: 6,
+      paraSpaceAfterPt: 0,
       ...opts,
     });
     objects.push({
-      page: slides.length,
+      page: slides.indexOf(slide) + 1,
+      ...origin(),
       x,
       y,
       w,
@@ -413,7 +534,10 @@ async function renderSlides(input, outDir, ctx, graphic) {
     if (tokens && asset.mime === "image/svg+xml") {
       // Preserve the intrinsic aspect ratio of the SVG in the fallback. A
       // fixed-size browser screenshot introduces bars around portrait images.
-      return sharp(asset.data).resize({width: 1800, height: 1350, fit: "inside"}).png().toBuffer();
+      return sharp(asset.data)
+        .resize({ width: 1800, height: 1350, fit: "inside" })
+        .png()
+        .toBuffer();
     }
     return asset.mime === "image/svg+xml"
       ? graphic(asset.data.toString("utf8"))
@@ -434,9 +558,83 @@ async function renderSlides(input, outDir, ctx, graphic) {
     chart: "数据读图",
   };
   const newSlide = (title, layout, cont = false, section) => {
-    const slide = ppt.addSlide();
+    const slide = makePage();
     slides.push(slide);
     slide.background = { color: bg };
+    slideMeta.set(slide, {
+      title,
+      layout,
+      section: section || title,
+      continued: cont,
+    });
+    if (adaptive) {
+      const hero = !cont && ["cover", "statement", "section"].includes(layout);
+      const label =
+        section ||
+        sectionLabels[layout] ||
+        { toc: "目录", section: "章节", summary: "总结", visual: "图版" }[
+          layout
+        ] ||
+        "正文";
+      const tagY = Math.max(
+        0.48,
+        v["chrome.header.offset"] + v["chrome.header.height"] + 0.1,
+      );
+      const titleY = hero
+        ? Math.max(tagY + 0.48, H * 0.245)
+        : v["slide.title.top"];
+      const heading = title + (cont ? " · 续" : "");
+      const pt = hero ? v["type.size.title"] : v["type.size.h1"];
+      const th = Math.max(
+        0.45,
+        (lines(heading, bodyW - 0.12, pt) * pt * 1.35) / 72 + 0.07,
+      );
+      if (th + titleY > bottom - 0.45)
+        fail("PPTX_LAYOUT_OVERFLOW", "标题超出画布可读区", 422, {
+          ...origin(),
+          page: slides.length,
+          actual: { titleY, th, bottom },
+          suggestion: "缩短标题或扩大画布",
+        });
+      const fieldLabel=v["slide.master.label"];
+      const academic=fieldLabel==="技术评审";
+      const studio=academic||fieldLabel==="VibeNotes";
+      if(studio&&!hero&&titleY-tagY>.26){
+        const wash=mix("#"+accent,"#"+bg,.065).slice(1);
+        shape(slide,0,.035,W,tagY+.37,wash);
+        shape(slide,M,tagY+.36,1.15,.032,accent);
+        text(slide,String(slides.length).padStart(2,"0"),W-M-.8,tagY-.18,.8,.46,21,
+          {bold:true,fontFace:"Liberation Mono",color:accent,align:"right",valign:"middle"});
+      }
+      if (titleY - tagY > 0.26) {
+        const head = v["slide.master.label"] || input.project.name;
+        text(
+          slide,
+          head + "   /   " + label,
+          M,
+          hero ? titleY - 0.48 : tagY,
+          studio&&!hero?bodyW-1:bodyW,
+          0.29,
+          v["type.size.note"],
+          { color: accent, bold: true },
+        );
+      }
+      text(slide, heading, M, titleY, bodyW, th, pt, {
+        bold: true,
+        fontFace: headFont,
+      });
+      top = Math.max(safe.top, titleY + th + 0.12);
+      if (hero)
+        shape(
+          slide,
+          M,
+          top - 0.035,
+          Math.min(bodyW * 0.2, 1.35),
+          0.025,
+          accent,
+        );
+      return slide;
+    }
     shape(
       slide,
       style === "clarity" ? 0 : M,
@@ -534,31 +732,145 @@ async function renderSlides(input, outDir, ctx, graphic) {
       cover ? 2.0 : statement ? 1.6 : 1.29,
       (cover || statement) && style !== "prism" ? 8.8 : bodyW,
       cover ? 1.6 : statement ? 1.55 : 0.65,
-      cover ? 57 : statement ? 49 : (tokens?.typography.slideTitlePt??34),
+      cover ? 57 : statement ? 49 : (tokens?.typography.slideTitlePt ?? 34),
       {
         bold: true,
         fontFace:
           style === "prism" && (cover || statement)
             ? "Noto Serif CJK SC"
-            : tokens?.typography.headingRole==="sans"?"Noto Sans CJK SC":font,
+            : tokens?.typography.headingRole === "sans"
+              ? "Noto Sans CJK SC"
+              : font,
       },
     );
     return slide;
   };
   const parsed = splitPages(input.note.content, "pptx");
+  // Source pages are logical. Resolve internal links after every continuation
+  // slide is known, so the final relationships point at physical slide numbers.
+  const logicalPages = new Map();
+  const transitions = new Map();
+  const frames = new Map();
+  const lettering = new Set();
+  const outline = input.documentModel?.pages ?? [];
+  const pages = parsed.map(({source},i)=>slideBlocks(source,ctx,i+1));
+  const chapterNames = [...new Set(pages.map(p=>p.chapter).filter(Boolean))];
+  ctx.destinations = new Map(
+    (input.documentModel?.nodes ?? [])
+      .filter((n) => n.anchor)
+      .map((n) => [n.anchor, n.page]),
+  );
   for (let pageIndex = 0; pageIndex < parsed.length; pageIndex++) {
+    logicalPages.set(pageIndex + 1, slides.length + 1);
     const source = parsed[pageIndex].source,
-      parts = slideBlocks(source, ctx, pageIndex + 1),
-      layout = hint(source) || (pageIndex === 0 ? "cover" : "content");
-    if (parts.title.length > 85)
+      parts = pages[pageIndex];
+    if (parts.motion) transitions.set(slides.length + 1, parts.motion);
+    let layout = hint(source) || (pageIndex === 0 ? "cover" : "content");
+    const pageNodes =
+      input.documentModel?.nodes.filter(
+        (n) => n.page === pageIndex + 1 && n.kind !== "directive",
+      ) || [];
+    parts.title ||= pageIndex
+      ? input.note.title + " · " + (pageIndex + 1)
+      : input.note.title;
+    if (layout === "toc" && !parts.blocks.length) {
+      for (const item of outline.filter(
+        (p) =>
+          p.number !== pageIndex + 1 &&
+          p.title &&
+          !["cover", "toc"].includes(p.role),
+      )) {
+        const label =
+          String(parts.blocks.length + 1).padStart(2, "0") + "　" + item.title;
+        parts.blocks.push({
+          type: "text",
+          text: label,
+          runs: [
+            { text: label, options: { hyperlink: { slide: item.number } } },
+          ],
+        });
+      }
+    }
+    currentSource = parsed[pageIndex].line;
+    activeNode = pageNodes.find((n) => n.kind === "heading");
+    if (!pageIndex && tokens) {
+      const author = Array.isArray(meta.author)
+        ? meta.author.join("、")
+        : meta.author;
+      const intro = [
+        meta.subtitle,
+        [author, meta.date, meta.version]
+          .filter((x) => x !== undefined)
+          .join(" · "),
+        meta.abstract,
+        meta.keywords?.join(" · "),
+      ].filter(Boolean);
+      parts.blocks.unshift(
+        ...intro.map((value) => ({
+          type: "text",
+          text: value,
+          runs: [{ text: value, options: {} }],
+          subtitle: value === meta.subtitle,
+          caption: value !== meta.abstract && value !== meta.subtitle,
+        })),
+      );
+    }
+    if (!adaptive && parts.title.length > 85)
       fail("PPTX_LAYOUT_OVERFLOW", "标题过长，无法保持可读字号", 422, {
         page: pageIndex + 1,
         suggestion: "将标题控制在两行，细节移入正文",
       });
+    if(adaptive&&(layout==="cover"||layout==="statement")){
+      const regions=coverRegions({parts,M,bodyW,bottom,v,lines,plain});
+      const backing=regions&&input.assets.find(a=>a.reference===regions.image.src||"assets/"+a.name===regions.image.src);
+      if(backing&&!assetMotion(backing)){
+        const {left,image,w,x,start,headingHeight,intro}=regions;
+        const slide=makePage();
+        slides.push(slide);
+        slide.background={color:bg};
+        slideMeta.set(slide,{title:parts.title,layout,section:parts.section||parts.title});
+        if(parts.notes)slide.addNotes(parts.notes);
+        if(parts.section)text(slide,parts.section,M,start-.56,left,.39,Math.max(14,v["type.size.note"]),{color:accent,bold:true});
+        text(slide,regions.heading,M,start,left,headingHeight,v["type.size.title"],{fontFace:headFont,bold:true});
+        let copyY=start+headingHeight+.24;
+        for(const [i,row] of intro.entries()){
+          text(slide,row.runs,M,copyY,left,row.h,row.size,{color:i?muted:accent});
+          copyY+=row.h+.17;
+        }
+        const bytes=await imageBytes(image),meta=await sharp(bytes).metadata();
+        const ratio=Math.min(w/meta.width,(bottom-.84)/meta.height);
+        const imageBox={w:meta.width*ratio,h:meta.height*ratio,x:x+(w-meta.width*ratio)/2,y:(bottom+.72-meta.height*ratio)/2};
+        addSlidePicture(slide,imageBox,bytes,backing,image.alt,false);
+        objects.push({page:slides.length,...imageBox,kind:"image",...origin()});
+        continue;
+      }
+    }
+    if (studioLayouts.has(layout)) {
+      parts.studio=readStudioPage(parts,layout,plain);
+      if(!parts.studio){
+        const spec = layout.startsWith("review-") && reviewTables[layout.slice(7)];
+        const folio = folioLayouts[layout];
+        const message = folio
+          ? `${folio.role}需导语、三级短题、${folio.images} 幅图片和 ${folio.points} 组四级分题与说明。${folioGuide(folio).slice(1).join("。")} 本页已改用可续页版式，保留原文。`
+          : spec
+          ? `${layout} 需 ${spec[0]}–${spec[1]} 行数据，列序为 ${spec[3]} 请核对表格、导语和说明组数。本页已按普通内容排版，保留原文。`
+          : "内容结构有变化，已切换至可续页版式。";
+        ctx.diagnostics.push({code:"SLIDE_REFLOW",severity:"info",page:pageIndex+1,message});
+        layout="content";
+      }
+    }
     if (briefingLayouts.has(layout)) {
-      const slide = ppt.addSlide();
+      if (layoutSpec?.aspect && layoutSpec.aspect !== "16:9")
+        fail(
+          "DESIGN_CONFLICT",
+          "专用 briefing 版式要求 16:9，普通演示可以使用当前画布",
+          422,
+          { page: pageIndex + 1, line: currentSource, field: "slide.size" },
+        );
+      const slide = parts.studio ? ppt.addSlide() : makePage();
       slides.push(slide);
-      briefingSlides.set(slide, parts.citation || input.project.name);
+      slideMeta.set(slide,{title:parts.title,layout,section:parts.section||parts.title});
+      briefingSlides.set(slide, parts.studio ? {studio:true} : researchLayouts.has(layout) ? {citation:parts.citation || input.project.name, inverse:inverseResearchPage(layout,v["slide.master.label"])} : parts.citation || input.project.name);
       await drawBriefing(ppt, slide, parts, layout, {
         W,
         H,
@@ -573,24 +885,90 @@ async function renderSlides(input, outDir, ctx, graphic) {
         lines,
         input,
         page: pageIndex + 1,
+        series: v["slide.master.label"],
+        lettering,
+        chapter:parts.chapter,
+        chapterNames,
+        // DrawingML picture crops and gradients stay editable, independently
+        // of whether an author enables slide transitions.
+        frame: (settings, name) => {
+          const page = slides.length;
+          if(!frames.has(page)) frames.set(page, []);
+          return "VN:frame:" + (frames.get(page).push(settings) - 1) + ":" + name;
+        },
+        pageCount:parsed.length,
         labelNumberFormat,
         imageBytes,
+        track: (kind,box)=>objects.push({page:slides.length,...origin(),...box,kind}),
+        // Match normal slide export: place live vectors with their PNG fallback
+        // and embed the actual animation, including its presenter metadata.
+        async plateImage(block,frame,objectName){
+          const asset=input.assets.find(a=>a.reference===block.src||"assets/"+a.name===block.src);
+          const spec=assetMotion(asset);
+          if(spec)ctx.used.add(asset.id);
+          const animation=spec&&registerMotion(spec,input,ctx);
+          const data=animation?await motionGIF(animation.spec,ctx.signal):await imageBytes(block);
+          const meta=await sharp(data).metadata();
+          const r=Math.min(frame.w/meta.width,frame.h/meta.height);
+          const w=meta.width*r,h=meta.height*r;
+          const box={x:frame.x+(frame.w-w)/2,y:frame.y+(frame.h-h)/2,w,h};
+          addSlidePicture(slide,{...box,objectName},data,asset,block.alt,!!animation);
+          if(animation)motion.push({...animation,page:slides.length,x:box.x*72,y:box.y*72,
+             width:w*72,height:h*72,pageWidth:W*72,pageHeight:H*72});
+          return box;
+        }
       });
       if (parts.notes) slide.addNotes(parts.notes);
       continue;
     }
     let sideStarted = false;
-    const sideLayout = ["evidence", "showcase"].includes(layout);
+    const sideLayout = ["evidence", "showcase", "image-text"].includes(layout);
+    const columnCount =
+      layout === "three-column"
+        ? 3
+        : ["two-column", "columns"].includes(layout)
+          ? 2
+          : layout === "content"
+            ? (v["slide.columns"] ?? 1)
+            : 1;
+    const columnWidth = (bodyW - gap * (columnCount - 1)) / columnCount;
+    let column = 0,
+      lowWater = 0;
     let slide = newSlide(parts.title, layout, false, parts.section),
-      y = layout === "cover" ? 4.05 : layout === "statement" ? 3.6 : top;
+      y = adaptive
+        ? top
+        : layout === "cover"
+          ? 4.05
+          : layout === "statement"
+            ? 3.6
+            : top;
     if (parts.notes) slide.addNotes(parts.notes);
-    const more = () => {
+    let columnTop = y;
+    const more = (flow = false) => {
+      if (flow && column < columnCount - 1) {
+        lowWater = Math.max(lowWater, y);
+        column++;
+        y = columnTop;
+        return;
+      }
+      column = 0;
+      lowWater = 0;
+      sideStarted = false;
+      ctx.diagnostics.push({
+        code: "SLIDE_CONTINUED",
+        rule: "S04-R05",
+        severity: "info",
+        ...origin(),
+        page: slides.length + 1,
+        message: "正文已按画布安全区续页",
+      });
       slide = newSlide(parts.title, layout, true, parts.section);
-      y = top;
+      y = columnTop = top;
+      if (parts.notes) slide.addNotes(parts.notes);
     };
-    const room = (h) => {
-      if (y + h > bottom) {
-        more();
+    const room = (h, flow = false) => {
+      if (y + h > bottom + 0.001) {
+        more(flow);
         if (y + h > bottom)
           fail("PPTX_LAYOUT_OVERFLOW", "组件无法容纳在单页安全区", 422, {
             page: pageIndex + 1,
@@ -598,7 +976,30 @@ async function renderSlides(input, outDir, ctx, graphic) {
           });
       }
     };
+    let nodeIndex = 0;
+    const ordered = pageNodes.filter(
+      (n) => n !== activeNode && n.kind !== "list",
+    );
+    const columnBudget = Math.ceil(
+      parts.blocks.filter((b) => ["code", "text"].includes(b.type)).length /
+        columnCount,
+    );
+    let columnItems = 0,
+      afterSpanningBlock = false;
     for (const b of parts.blocks) {
+      if (!b.caption && !b.subtitle)
+        activeNode =
+          ordered[b.tableTitle ? nodeIndex : nodeIndex++] || activeNode;
+      if (activeNode?.layout?.breakBefore && y > top) more();
+      if (!["text", "code"].includes(b.type)) {
+        afterSpanningBlock = true;
+        if (sideStarted) more();
+        if (column) {
+          y = Math.max(y, lowWater);
+          column = 0;
+          lowWater = 0;
+        }
+      }
       if (b.type === "table") {
         const rows = b.rows.map((r) => r.map((cell) => plain(cell))),
           head = rows[0] || [],
@@ -633,6 +1034,10 @@ async function renderSlides(input, outDir, ctx, graphic) {
                       ) === 1,
                   ),
                 ));
+        if(adaptive&&activeNode?.component){
+          const nextY=shortStructure({instance:input.instances?.get(activeNode.id),slide,layout,rows,runs:b.rows,lines,text,shape,M,y,bodyW,accent,muted,ink,rule:color(tokens.color.rule),v,bottom});
+          if(nextY!==undefined){y=nextY;continue;}
+        }
         if (
           ["metrics", "comparison", "timeline", "summary"].includes(layout) &&
           compact
@@ -823,18 +1228,27 @@ async function renderSlides(input, outDir, ctx, graphic) {
           }
           continue;
         }
-        const fontSize = head.length > 5 ? 14 : 17,
-          widths = columnWidths(rows, bodyW),
-          alignments = tableAlignments(rows, b.alignments),
+        const fontSize = v["table.fontSize"] ?? (head.length > 5 ? 14 : 17),
+          padding = v["table.cellPadding"] ?? 0.1,
+          widths =
+            activeNode?.layout?.widths?.length === head.length
+              ? activeNode.layout.widths.map((x) => (x * bodyW) / 100)
+              : columnWidths(rows, bodyW),
+          alignments = tableAlignments(rows, b.alignments).map((a, i) =>
+            a === "right" && !b.alignments[i]
+              ? (v["table.numeric.align"] ?? a)
+              : a,
+          ),
           rowHeight = (row) =>
             Math.max(
               0.43,
               ...row.map(
                 (cell, index) =>
-                  ((lines(cell, widths[index] - 0.2, fontSize) * fontSize) /
+                  ((lines(cell, widths[index] - padding * 2, fontSize) *
+                    fontSize) /
                     72) *
                     1.36 +
-                  0.2,
+                  padding * 2,
               ),
             ),
           headerHeight = rowHeight(head);
@@ -842,11 +1256,17 @@ async function renderSlides(input, outDir, ctx, graphic) {
           fail("PPTX_LAYOUT_OVERFLOW", "表格列数过多", 422, {
             suggestion: "拆成多张表格",
           });
+        if (
+          headerHeight > bottom - top - 0.43 ||
+          (data.length && headerHeight + rowHeight(data[0]) > bottom - top)
+        )
+          more();
         let start = 0;
         while (start < data.length || (!data.length && start === 0)) {
+          const header = !start || v["table.repeatHeader"] !== false;
           let batch = [],
-            rowHeights = [headerHeight],
-            height = headerHeight;
+            rowHeights = header ? [headerHeight] : [],
+            height = header ? headerHeight : 0;
           if (headerHeight > bottom - top - 0.43)
             fail("PPTX_LAYOUT_OVERFLOW", "表格表头过高", 422, {
               suggestion: "缩短表头或拆分表格",
@@ -854,7 +1274,7 @@ async function renderSlides(input, outDir, ctx, graphic) {
           while (start + batch.length < data.length) {
             const row = data[start + batch.length],
               rh = rowHeight(row);
-            if (rh + headerHeight > bottom - top)
+            if (rh + (header ? headerHeight : 0) > bottom - top)
               fail(
                 "PPTX_LAYOUT_OVERFLOW",
                 "单个表格行与重复表头超过安全区",
@@ -872,7 +1292,7 @@ async function renderSlides(input, outDir, ctx, graphic) {
           }
           if (!data.length && y + height > bottom) more();
           const nativeRows = [
-            b.rows[0],
+            ...(header ? [b.rows[0]] : []),
             ...b.rows.slice(start + 1, start + batch.length + 1),
           ].map((row, rowIndex) =>
             row.map((runs, column) => ({
@@ -880,9 +1300,15 @@ async function renderSlides(input, outDir, ctx, graphic) {
               options: {
                 align: alignments[column],
                 valign: "top",
-                ...(rowIndex === 0
-                  ? { bold: true, color: accent, fill: soft }
-                  : {}),
+                ...(header && rowIndex === 0
+                  ? {
+                      bold: true,
+                      color: accent,
+                      fill: v["table.style"] === "three-line" ? bg : soft,
+                    }
+                  : v["table.style"] === "tinted" && rowIndex % 2 === 0
+                    ? { fill: soft }
+                    : {}),
               },
             })),
           );
@@ -894,12 +1320,19 @@ async function renderSlides(input, outDir, ctx, graphic) {
             fontFace: font,
             fontSize,
             color: ink,
-            margin: 0.1,
-            border: {
-              type: "solid",
-              pt: 0.6,
-              color: dark ? "36536B" : "D8E3E5",
-            },
+            margin: padding,
+            border: [0, 1, 2, 3].map((side) => ({
+              type:
+                side % 2 || v["table.style"] === "three-line"
+                  ? "none"
+                  : "solid",
+              pt: v["table.rule.width"] ?? 0.6,
+              color: tokens
+                ? color(tokens.color.rule)
+                : dark
+                  ? "36536B"
+                  : "D8E3E5",
+            })),
             rowH: rowHeights,
             colW: widths,
             autoPage: false,
@@ -913,7 +1346,8 @@ async function renderSlides(input, outDir, ctx, graphic) {
             w: bodyW,
             h: height,
             kind: "table",
-            rows: [head, ...batch],
+            ...origin(),
+            rows: header ? [head, ...batch] : batch,
             columnWidths: widths,
             alignments,
           });
@@ -932,9 +1366,13 @@ async function renderSlides(input, outDir, ctx, graphic) {
           });
         }
         // Reserve room for source captions and explanatory points on the same slide.
-        const h = 2.8;
-        room(h + 0.45);
-        if (["bar", "line", "pie"].includes(c.type)) {
+        if (bottom - top < 2.4) more();
+        const h = Math.min(
+          c.type==="panels" ? 3.6 : adaptive && sideLayout ? 3.65 : adaptive&&layout==="chart"?bottom-top-.65:2.8,
+          bottom - top - 0.54,
+        );
+        room(h + 0.48);
+        if (["bar", "line", "pie"].includes(c.type) && !c.interval && !c.annotation && !c.monochrome && !c.focus) {
           const series = (
             c.series || [{ name: c.title || "数值", values: c.values }]
           ).map((s) => ({ name: s.name, labels: c.labels, values: s.values }));
@@ -943,23 +1381,41 @@ async function renderSlides(input, outDir, ctx, graphic) {
             y,
             w: sideLayout ? bodyW * 0.66 : bodyW,
             h,
-            showTitle: true,
+            showTitle: !!c.title,
             title: c.title || "",
+            ...(c.type==="bar"&&series.every(s=>s.values.every(v=>v>=0))?{valAxisMinVal:0}:{}),
+            ...(c.type==="bar"&&series.some(s=>s.values.some(v=>v<0))&&series.every(s=>s.values.every(v=>v<=0))?{valAxisMaxVal:0}:{}),
             titleFontSize: 16,
             titleColor: ink,
-            showLegend: series.length > 1 || c.type === "pie",
+            showLegend:
+              v["chart.legend"] === "always" ||
+              (v["chart.legend"] !== "none" &&
+                (series.length > 1 || c.type === "pie")),
             legendColor: muted,
-            legendFontSize: 14,
+            legendFontSize: v["chart.label.size"] ?? 14,
             catAxisLabelColor: muted,
-            catAxisLabelFontSize: 14,
+            catAxisLabelFontSize: v["chart.label.size"] ?? 14,
             valAxisLabelColor: muted,
-            valAxisLabelFontSize: 14,
+            valAxisLabelFontSize: v["chart.label.size"] ?? 14,
             showValue: c.type !== "line",
             dataLabelFormatCode:
               c.type === "pie"
                 ? "0%"
                 : labelNumberFormat(series.flatMap((item) => item.values)),
-            chartColors: chartColors(c.type, dark,tokens?.color.accent).map(color),
+            chartColors: (tokens?.color.data ?? chartColors(c.type, dark)).map(
+              color,
+            ),
+            catAxisLineColor: color(v["chart.axis.line"] ?? "#64748b"),
+            valAxisLineColor: color(v["chart.axis.line"] ?? "#64748b"),
+            valGridLine: {
+              style: v["chart.grid"] === false ? "none" : "solid",
+              color: color(tokens?.color.rule ?? "#dce1e8"),
+            },
+            lineDataSymbol:
+              v["chart.marker"] === "none" ||
+              (v["chart.marker"] === "auto" && c.labels.length > 24)
+                ? "none"
+                : "circle",
             showCatName: c.type === "pie",
             showPercent: c.type === "pie",
             showCatNameInLegend: true,
@@ -969,15 +1425,19 @@ async function renderSlides(input, outDir, ctx, graphic) {
             valAxisTitle: c.unit || "",
             showValAxisTitle: !!c.unit,
             showLegendKey: false,
-            layout: { x: 0.1, y: 0.15, w: 0.8, h: 0.7 },
+            ...(adaptive
+              ? {}
+              : { layout: { x: 0.1, y: 0.15, w: 0.8, h: 0.7 } }),
             dataLabelPosition: c.type === "pie" ? "bestFit" : "outEnd",
             dataLabelColor: ink,
             showLine: true,
-            lineSize: 2,
+            lineSize: v["chart.series.stroke"] ?? 2,
             legendPos: "b",
           });
         } else {
-          const png = await graphic(chartSVG(c, dark,tokens?.color.accent)),
+          const png = await graphic(
+              chartSVG(c, dark, tokens?.color.accent, "standard", tokens),
+            ),
             meta = await sharp(png).metadata(),
             regionW = sideLayout ? bodyW * 0.66 : bodyW,
             scale = Math.min(regionW / meta.width, h / meta.height),
@@ -1000,30 +1460,45 @@ async function renderSlides(input, outDir, ctx, graphic) {
         }
         text(
           slide,
-          "来源：" + (c.source || "未提供") + "　单位：" + (c.unit || "未标明"),
+          (c.title&&(!["bar","line","pie"].includes(c.type)||c.interval||c.annotation||c.monochrome||c.focus)?c.title+"　":"")+"来源：" + (c.source || "未提供") + "　单位：" + (c.unit || "未标明"),
           M,
           y + h + 0.05,
-          bodyW,
-          0.3,
-          12,
+          sideLayout ? bodyW * 0.66 : bodyW,
+          0.38,
+          v["type.size.caption"] ?? 12,
           { color: muted },
         );
-        y += h + 0.5;
+        objects.push({
+          page: slides.length,
+          ...origin(),
+          kind: "chart",
+          x: M,
+          y,
+          w: sideLayout ? bodyW * 0.66 : bodyW,
+          h,
+        });
+        y += h + (v["space.figure.block"] ?? 0.16) + 0.34;
         if (sideLayout) {
           sideStarted = true;
           y = top + 0.15;
         }
-      } else if (["diagram", "image", "math", "math-inline", "motion"].includes(b.type)) {
+      } else if (
+        ["diagram", "image", "math", "math-inline", "motion"].includes(b.type)
+      ) {
         let data, h, animation;
-        const backing = b.type === "image" ? input.assets.find(a=>a.reference===b.src||"assets/"+a.name===b.src) : null;
+        const backing =
+          b.type === "image"
+            ? input.assets.find(
+                (a) => a.reference === b.src || "assets/" + a.name === b.src,
+              )
+            : null;
         const reusable = b.type === "motion" ? b.text : assetMotion(backing);
         if (reusable) {
-          if(backing)ctx.used.add(backing.id);
+          if (backing) ctx.used.add(backing.id);
           animation = registerMotion(reusable, input, ctx);
           data = await motionGIF(animation.spec, ctx.signal);
           h = layout === "showcase" ? 3.75 : 2.6;
-        } else
-        if (b.type === "diagram") {
+        } else if (b.type === "diagram") {
           data = await graphic(await ctx.diagram(b.text));
           h = layout === "process" ? 2.5 : 3.15;
           ctx.diagnostics.push({
@@ -1036,9 +1511,20 @@ async function renderSlides(input, outDir, ctx, graphic) {
           data = await imageBytes(b);
           const [first, caption] = parts.blocks;
           const single = first === b && parts.blocks.length === 1;
-          const captionOnly = first === b && parts.blocks.length === 2 &&
-            caption.type === "text" && lines(plain(caption.runs), bodyW, tokens?.typography.slideBodyPt ?? 19) === 1;
-          if (tokens && y === top && (single || captionOnly || (sideLayout && first === b))) {
+          const captionOnly =
+            first === b &&
+            parts.blocks.length === 2 &&
+            caption.type === "text" &&
+            lines(
+              plain(caption.runs),
+              bodyW,
+              tokens?.typography.slideBodyPt ?? 19,
+            ) === 1;
+          if (
+            tokens &&
+            y === top &&
+            (single || captionOnly || (sideLayout && first === b))
+          ) {
             h = bottom - top - (sideLayout || single ? 0.25 : 0.85);
           } else h = layout === "showcase" ? 3.75 : 2.6;
         } else {
@@ -1072,6 +1558,11 @@ async function renderSlides(input, outDir, ctx, graphic) {
             page: slides.length,
           });
         }
+        if (bottom - top < h + 0.2 && top > safe?.top + 0.35) more();
+        h =
+          layout === "visual"
+            ? bottom - top - 0.2
+            : Math.min(h, bottom - top - 0.2);
         room(h + 0.2);
         const imageMeta = await sharp(data).metadata(),
           regionW = sideLayout ? bodyW * 0.66 : bodyW,
@@ -1084,88 +1575,216 @@ async function renderSlides(input, outDir, ctx, graphic) {
           w: imageW,
           h: imageH,
         };
-        addSlidePicture(slide, imageBox, data, tokens ? backing : null, b.alt, animation);
-        if (animation) motion.push({...animation,page:slides.length,x:(M+(regionW-imageW)/2)*72,y:(y+(h-imageH)/2)*72,width:imageW*72,height:imageH*72,pageWidth:W*72,pageHeight:H*72});
+        addSlidePicture(
+          slide,
+          imageBox,
+          data,
+          tokens ? backing : null,
+          b.alt,
+          animation,
+        );
+        if (animation)
+          motion.push({
+            ...animation,
+            page: slides.length,
+            x: (M + (regionW - imageW) / 2) * 72,
+            y: (y + (h - imageH) / 2) * 72,
+            width: imageW * 72,
+            height: imageH * 72,
+            pageWidth: W * 72,
+            pageHeight: H * 72,
+          });
         objects.push({
           page: slides.length,
           ...imageBox,
           kind: b.type,
+          ...origin(),
         });
-        y += h + 0.25;
+        y += h + (v["space.figure.block"] ?? 0.25);
         if (sideLayout) {
           sideStarted = true;
           y = top + 0.15;
         }
       } else if (b.type === "text" || b.type === "code") {
-        const size =
-          b.type === "code"
-            ? 15
-            : b.heading
-              ? 24
-              : b.quote
-                ? 18
-                : layout === "cover"
-                  ? 23
-                  : layout === "statement"
-                    ? 23
-                    : (tokens?.typography.slideBodyPt??19);
-        const width =
-            (sideStarted ? bodyW * 0.32 : bodyW) - (b.listDepth ? 0.2 : 0),
-          raw = b.type === "code" ? b.text : plain(b.runs);
-        const maxLines = Math.floor(((bottom - top) * 72) / (size * 1.45));
-        let segments = [];
-        let segment = "";
-        for (const ch of raw) {
-          if (lines(segment + ch, width, size) > maxLines) {
-            segments.push(segment);
-            segment = ch;
-          } else segment += ch;
+        if (afterSpanningBlock) {
+          columnTop = y;
+          columnItems = 0;
+          afterSpanningBlock = false;
         }
-        if (segment) segments.push(segment);
-        for (let segIndex = 0; segIndex < segments.length; segIndex++) {
-          const seg = segments[segIndex],
-            h = ((lines(seg, width, size) * size) / 72) * 1.45 + 0.12;
-          room(h);
-          if (b.quote || b.type === "code") {
+        const code = b.type === "code",
+          indent = Math.min(3, b.listDepth ?? 0) * (v["list.indent"] ?? 0.23);
+        const size = code
+          ? (v["code.size"] ?? 15)
+          : b.subtitle
+            ? (v["type.size.subtitle"] ?? 24)
+            : b.caption
+              ? (v["type.size.caption"] ?? 13)
+              : b.heading
+                ? (v["type.size.subtitle"] ?? 24)
+                : !adaptive && ["cover", "statement"].includes(layout)
+                  ? 23
+                  : (v["type.size.body"] ?? 19);
+        const lineHeight = (v["type.lineHeight.body"] ?? 1.25) * 1.18;
+        const margin = v["slide.text.margin"] ?? 0;
+        const before = (v["space.paragraph.before"] ?? 0) / 72;
+        const after =
+          (b.listDepth
+            ? (v["list.gap"] ?? 5)
+            : (v["space.paragraph.after"] ?? 9)) / 72;
+        if (
+          columnCount > 1 &&
+          column < columnCount - 1 &&
+          columnItems >= columnBudget
+        ) {
+          more(true);
+          columnItems = 0;
+        }
+        columnItems++;
+        const numbered =
+          activeNode?.layout?.lineNumbers ?? v["code.lineNumbers"];
+        const raw = code
+          ? numbered
+            ? b.text
+                .trimEnd()
+                .split("\n")
+                .map((line, i) => String(i + 1).padStart(2) + "  " + line)
+                .join("\n")
+            : b.text
+          : plain(b.runs);
+        let offset = 0;
+        while (offset < raw.length) {
+          const inset =
+            b.quote || code ? (v["space.component.inner"] ?? 0.12) : 0;
+          const x =
+            (sideStarted
+              ? M + bodyW * 0.68
+              : M + column * (columnWidth + gap)) +
+            indent +
+            inset;
+          const width =
+            (sideStarted ? bodyW * 0.32 : columnWidth) - indent - inset * 2;
+          const usable = width - 2 * margin - (b.listDepth ? 0.12 : 0);
+          const leading = (size * lineHeight) / 72;
+          const extra = 2 * margin + 0.06;
+          const available = bottom - y - before - extra - 2 * inset;
+          const capacity = Math.floor(available / leading);
+          if (
+            (usable < 0.8 && !sideStarted) ||
+            (capacity < 1 && y === top && slideMeta.get(slide)?.continued)
+          ) {
+            fail(
+              "PPTX_LAYOUT_OVERFLOW",
+              "当前栏宽或字号无法容纳一行文字",
+              422,
+              {
+                ...origin(),
+                page: slides.length,
+                actual: { width, capacity, size },
+                suggestion: "减少分栏或增大画布",
+              },
+            );
+          }
+          if (capacity < 1 || usable < 0.8) {
+            more(true);
+            columnItems = 0;
+            continue;
+          }
+          let low = offset,
+            high = Math.min(
+              raw.length,
+              offset + Math.ceil((capacity * usable * 144) / size) + 2,
+            );
+          while (low < high) {
+            const mid = Math.ceil((low + high) / 2);
+            if (lines(raw.slice(offset, mid), usable, size) <= capacity)
+              low = mid;
+            else high = mid - 1;
+          }
+          if (low < raw.length) {
+            if (/[\uD800-\uDBFF]/.test(raw[low - 1])) low--;
+            for (let k = low; k > Math.max(offset + 2, low - 18); k--)
+              if (/[\s，。；、,.]/.test(raw[k - 1])) {
+                low = k;
+                break;
+              }
+          }
+          if (low <= offset) {
+            if (y === top && slideMeta.get(slide)?.continued)
+              fail("PPTX_LAYOUT_OVERFLOW", "无法容纳文本片段", 422, {
+                page: slides.length,
+                ...origin(),
+              });
+            more(true);
+            continue;
+          }
+          const segment = raw.slice(offset, low),
+            height = lines(segment, usable, size) * leading + extra;
+          y += before + inset;
+          // Keep every formatting and hyperlink run on automatic continuation slides.
+          let start = 0;
+          const runs = b.runs
+            ? b.runs.flatMap((r) => {
+                const end = start + r.text.length,
+                  from = Math.max(0, offset - start),
+                  to = Math.min(low - start, r.text.length);
+                start = end;
+                return to > from
+                  ? [{ ...r, text: r.text.slice(from, to) }]
+                  : [];
+              })
+            : segment;
+          if (inset) {
             shape(
               slide,
-              (sideStarted ? M + bodyW * 0.68 : M) - 0.1,
-              y - 0.05,
-              width + 0.1,
-              h + 0.06,
+              x - inset,
+              y - inset,
+              width + inset * 2,
+              height + inset * 2,
               soft,
             );
             if (b.quote)
               shape(
                 slide,
-                (sideStarted ? M + bodyW * 0.68 : M) - 0.1,
-                y - 0.05,
-                0.045,
-                h + 0.06,
+                x - inset,
+                y - inset,
+                (v["graphic.stroke.normal"] ?? 1) / 36,
+                height + inset * 2,
                 accent,
               );
           }
-          const runs = segments.length === 1 && b.runs ? b.runs : seg;
-          text(
-            slide,
-            runs,
-            (sideStarted ? M + bodyW * 0.68 : M) + (b.listDepth ? 0.25 : 0),
-            y,
-            width,
-            h,
-            sideStarted ? Math.min(size, 18) : size,
-            {
-              bold: !!b.heading,
-              color: b.heading ? accent : ink,
-              ...(b.listDepth ? { bullet: { indent: 16 }, hanging: 4 } : {}),
-              ...(b.type === "code" ? { fontFace: "Liberation Mono" } : {}),
-            },
-          );
-          y += h + 0.13;
+          text(slide, runs, x, y, width, height, size, {
+            bold: !!b.heading,
+            color: b.heading ? accent : b.caption ? muted : ink,
+            align: activeNode?.layout?.align ?? v["type.align.body"] ?? "left",
+            margin: margin * 72,
+            lineSpacingMultiple: v["type.lineHeight.body"] ?? 1,
+            ...(b.listDepth && offset === 0
+              ? {
+                  bullet: {
+                    indent: Math.round((v["list.indent"] ?? 0.23) * 72),
+                  },
+                  hanging: 4,
+                }
+              : {}),
+            ...(code
+              ? { fontFace: v["type.family.mono"] ?? "Liberation Mono" }
+              : {}),
+          });
+          y += height + inset + after;
+          offset = low;
+          if (offset < raw.length) {
+            more(true);
+            columnItems = 0;
+          }
         }
       }
     }
   }
+  for (const slide of slides)
+    for (const rel of slide._rels || []) {
+      if (rel.data === "slide" && logicalPages.has(+rel.Target))
+        rel.Target = String(logicalPages.get(+rel.Target));
+    }
   const total = slides.length;
   for (let i = 0; i < total; i++) {
     const ch = cfg.chrome,
@@ -1181,7 +1800,14 @@ async function renderSlides(input, outDir, ctx, graphic) {
               pages: total,
             })[k],
         );
-    if (!ch) {
+    const research = briefingSlides.get(slides[i]);
+    if(research?.studio) continue;
+    if (research && typeof research === "object") {
+      const foreground = research.inverse ? bg : ink;
+      const secondary = mix("#"+foreground, "#"+(research.inverse?ink:bg), .77).slice(1);
+      text(slides[i],research.citation,.49,7.035,10.85,.22,10.3,{color:secondary});
+      text(slides[i],String(i+1).padStart(2,"0")+"    /    "+String(total).padStart(2,"0"),11.55,7.005,1.29,.25,12,{color:foreground,bold:true,align:"right"});
+    } else if (!ch) {
       if (!briefingSlides.has(slides[i]))
         shape(
           slides[i],
@@ -1208,6 +1834,62 @@ async function renderSlides(input, outDir, ctx, graphic) {
         color: muted,
         align: "right",
       });
+    } else if (show && tokens) {
+      const info = slideMeta.get(slides[i]);
+      activeNode = null;
+      for (const part of ["header", "footer"]) {
+        const edge = ch[part],
+          isTop = part === "header";
+        const fields = edgeText(
+          input,
+          part,
+          i + 1,
+          total,
+          info?.section || "",
+          i + 1,
+        );
+        const y = isTop ? edge.offset : H - edge.offset - edge.height;
+        if (edge.enabled && edge.rule > 0)
+          shape(
+            slides[i],
+            M,
+            isTop ? y + edge.height + 0.025 : y - 0.04,
+            bodyW,
+            edge.rule / 72,
+            color(tokens.color.rule),
+          );
+        const slots = fields[1] ? 3 : fields[0] && fields[2] ? 2 : 1;
+        const width = bodyW / slots;
+        for (const [k, value] of fields.entries()) {
+          if (!value) continue;
+          const lineSize = Math.min(12, Math.max(10, v["type.size.note"]));
+          if (lines(value, width - 0.03, lineSize) > 1) {
+            ctx.diagnostics.push({
+              code: "SLIDE_CHROME_LONG",
+              rule: "S04-R01",
+              page: i + 1,
+              severity: "warning",
+              message: "演示页眉或页脚过长，请提供短标题",
+              actual: value,
+              suggestion: "通过 shortTitle 或页装饰缩短重复标签",
+            });
+          }
+          text(
+            slides[i],
+            value,
+            [M, M + (bodyW - width) / 2, M + bodyW - width][k],
+            y,
+            width,
+            edge.height,
+            lineSize,
+            {
+              align: ["left", "center", "right"][k],
+              valign: "middle",
+              color: muted,
+            },
+          );
+        }
+      }
     } else if (show) {
       if (ch.header?.enabled) {
         text(slides[i], fill(ch.header.left), M, 0.14, 6, 0.2, 10, {
@@ -1236,9 +1918,22 @@ async function renderSlides(input, outDir, ctx, graphic) {
   }
   const file = path.join(outDir, "document.pptx");
   await ppt.writeFile({ fileName: file, compression: true });
+  const effects = await applySlideMotion(file, transitions, ctx.diagnostics, {frames,lettering});
   await fs.writeFile(
     path.join(outDir, "layout.json"),
-    JSON.stringify({ width: W, height: H, slides: total, objects }, null, 2),
+    JSON.stringify(
+      {
+        width: W,
+        height: H,
+        slides: total,
+        effects,
+        safeIn: safe,
+        roles: slides.map((s) => slideMeta.get(s)),
+        objects,
+      },
+      null,
+      2,
+    ),
   );
   let previewStatus = "unavailable",
     previewPath,
@@ -1257,14 +1952,18 @@ async function renderSlides(input, outDir, ctx, graphic) {
         path.resolve(outDir, "preview"),
         path.resolve(file),
       ],
-      { timeout: 60000, maxBuffer: 1024 * 1024, signal: ctx.signal },
+      { timeout: 60000, maxBuffer: 1024 * 1024, signal: ctx.signal, env: await letteringEnvironment(profile,lettering) },
     );
     previewPath = path.join(outDir, "preview", "document.pdf");
     const pdf = await PDFDocument.load(await fs.readFile(previewPath));
     if (pdf.getPageCount() !== total)
       fail("PPTX_PREVIEW_MISMATCH", "实际转换页数与 PPTX 不一致", 422);
     if (motion.length) {
-      await pdf.attach(Buffer.from(JSON.stringify({schema:1,motion})), "vibenotes-motion.json", {mimeType:"application/json"});
+      await pdf.attach(
+        Buffer.from(JSON.stringify({ schema: 1, motion })),
+        "vibenotes-motion.json",
+        { mimeType: "application/json" },
+      );
       await fs.writeFile(previewPath, await pdf.save());
     }
     previewStatus = "ready";
@@ -1286,7 +1985,13 @@ async function renderSlides(input, outDir, ctx, graphic) {
     await fs.rm(profile, { recursive: true, force: true });
   }
   ctx.diagnostics.push(...diagnostics);
-  if (motion.length) ctx.diagnostics.push({code:"PPTX_MOTION_VIEWER",severity:"info",message:"动画作为循环 GIF 嵌入 PPTX；PowerPoint 放映时播放，编辑视图及部分 Office 阅读器显示首帧。"});
+  if (motion.length)
+    ctx.diagnostics.push({
+      code: "PPTX_MOTION_VIEWER",
+      severity: "info",
+      message:
+        "动画作为循环 GIF 嵌入 PPTX；PowerPoint 放映时播放，编辑视图及部分 Office 阅读器显示首帧。",
+    });
   return {
     filePath: file,
     mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",

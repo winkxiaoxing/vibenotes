@@ -1,0 +1,26 @@
+{
+  "id": "deck-hush",
+  "name": "暮色来信 · 留白影集",
+  "english": "A FILM IN FOUR STILLS",
+  "type": "pptx",
+  "description": "浅灰纸面、纵排宋体和酒红手写题签。用小幅照片、空白页、四段时间线、影调曲线与冲印表编排一封影像来信。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "竖题",
+    "摄影集",
+    "时间轴",
+    "影调曲线"
+  ],
+  "order": 425,
+  "audience": "电影摄影、人物影集和纪念册",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "暮色来信 · 留白影集"
+}

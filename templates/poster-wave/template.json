@@ -1,0 +1,23 @@
+{
+  "id": "poster-wave",
+  "name": "版画 · 神奈川冲浪里",
+  "english": "The Great Wave",
+  "type": "pdf",
+  "description": "靛蓝与暖纸色衬托版画。保留整幅图像，在上下留白中写明年代和馆藏编号。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "整幅展签",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 46,
+  "audience": "博物馆与版画出版",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "神奈川冲浪里"
+}

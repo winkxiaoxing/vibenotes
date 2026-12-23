@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { fail, hash, name, textField, whitelist } from "./utils.js";
-import { resolveDesign, themes } from "../render/design.js";
+import { inspectAsset } from "./asset-types.js";
+import { resolveDesign, themes, properties } from "../render/design.js";
 import {
   componentManifests,
   resolveExpression,
@@ -9,22 +10,36 @@ import {
 
 // Never interpret a project asset as a Node module. SVG templates are text with
 // bounded substitutions; geometry stays in the author's editable vector code.
-export async function imageInfo(bytes) {
+const pixelLimit = 40_000_000,
+  jpegSourceLimit = 60_000_000;
+// A large JPEG is an archived source, never the image decoded by the layout engine.
+// JPEG shrink-on-load is bounded separately from the ordinary image budget.
+export async function imageInfo(bytes, mime) {
   try {
-    const { width, height } = await sharp(bytes, {
-      limitInputPixels: 40_000_000,
+    const { width, height, format } = await sharp(bytes, {
+      limitInputPixels: mime === "image/jpeg" ? jpegSourceLimit : pixelLimit,
     }).metadata();
+    if (
+      format === "jpeg" &&
+      mime === "image/jpeg" &&
+      width * height > pixelLimit &&
+      width * height <= jpegSourceLimit &&
+      Math.max(width, height) <= 20000
+    ) {
+      await jpegDerivative(bytes);
+      return { width, height, renderDerivative: "jpeg-4096/1" };
+    }
     if (
       width &&
       height &&
-      width * height <= 40_000_000 &&
+      width * height <= pixelLimit &&
       Math.max(width, height) <= 20000
     )
       return { width, height };
   } catch {}
   fail(
     "ASSET_DIMENSIONS",
-    "图片无法解码或尺寸超过 4000 万像素，请检查 SVG 的 viewBox。",
+    "图片无法解码或尺寸超限。普通图片上限 4000 万像素，JPEG 归档源上限 6000 万像素，单边不超过 20000。",
     415,
   );
 }
@@ -95,15 +110,118 @@ async function compileData(store, pid, code, design) {
   };
 }
 
-async function compileVector(store, file, code, colors) {
+function jpegDerivative(bytes) {
+  return sharp(bytes, {
+    limitInputPixels: jpegSourceLimit,
+    failOn: "warning",
+    sequentialRead: true,
+  })
+    .rotate()
+    .resize({
+      width: 4096,
+      height: 4096,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .jpeg({ quality: 93, chromaSubsampling: "4:4:4" })
+    .toBuffer();
+}
+function vectorBytes(code, design) {
+  const { color: colors, semantic: v } = design.tokens;
+  const value = (key) => v[key] ?? properties[key].defaults.vnote;
+  const dictionary = {
+    ...colors,
+    stroke: value("graphic.stroke.normal"),
+    strokeThin: value("graphic.stroke.thin"),
+    strokeStrong: value("graphic.stroke.strong"),
+    radius: value("graphic.radius"),
+    labelSize: value("type.size.caption"),
+    dash: value("graphic.dash")
+      ?.map((n) => n * value("graphic.stroke.normal"))
+      .join(" "),
+    arrow: value("graphic.arrow") === "open" ? "none" : colors.accent,
+    success: value("color.success"),
+    warning: value("color.warning"),
+    error: value("color.error"),
+    info: value("color.info"),
+  };
   const svg = code.replace(/\{\{([^{}]*)\}\}/g, (_, key) => {
     if (
-      !["accent", "background", "text", "rule", "wash", "muted"].includes(key)
+      !Object.hasOwn(dictionary, key) ||
+      !["string", "number"].includes(typeof dictionary[key])
     )
       fail("ASSET_TOKEN", "未知主题变量 " + key, 422);
-    return colors[key];
+    return dictionary[key];
   });
-  const bytes = Buffer.from(svg);
+  return Buffer.from(svg);
+}
+export async function adaptAssets(assets, design, diagnostics) {
+  const result = [];
+  for (const asset of assets) {
+    let data, reason;
+    if (
+      asset.mime === "image/jpeg" &&
+      (asset.renderDerivative ||
+        asset.width * asset.height > pixelLimit ||
+        (!asset.width &&
+          (await imageInfo(asset.data, asset.mime)).renderDerivative))
+    ) {
+      data = await jpegDerivative(asset.data);
+      reason = "JPEG_DERIVATIVE";
+    } else if (
+      asset.build?.renderer === "svg-template/1" &&
+      asset.mime === "image/svg+xml" &&
+      design.tokens
+    ) {
+      const source = assets.find(
+        (a) =>
+          asset.source &&
+          a.reference === asset.source.reference &&
+          a.sha256 === asset.source.sha256,
+      );
+      if (
+        source &&
+        source.mime === "text/plain" &&
+        asset.sha256 === asset.build.sha256
+      ) {
+        data = vectorBytes(source.data.toString("utf8"), design);
+        if (hash(data) !== asset.sha256) {
+          await inspectAsset(asset.name, data);
+          reason = "SVG_THEME_APPLIED";
+        }
+      }
+    }
+    if (!reason) {
+      result.push(asset);
+      continue;
+    }
+    const info = await imageInfo(data);
+    const derivative = {
+      ...asset,
+      ...info,
+      data,
+      sha256: hash(data),
+      size: data.length,
+      originalHash: asset.sha256,
+    };
+    diagnostics.push({
+      code: reason,
+      rule: "S03-R05",
+      severity: "info",
+      asset: asset.reference,
+      message:
+        reason === "SVG_THEME_APPLIED"
+          ? "已按当前主题重新解析 SVG 显式变量"
+          : "大图使用受限出版副本，原始 JPEG 和引用未改动",
+      actual: { ...info, original: asset.sha256, rendered: derivative.sha256 },
+    });
+    result.push(derivative);
+  }
+  return result;
+}
+async function compileVector(store, file, code, design) {
+  const bytes = vectorBytes(code, design),
+    svg = bytes.toString("utf8");
   await store.checkAsset(file, bytes);
   const info = await imageInfo(bytes);
   if (Math.min(info.width, info.height) < 16)
@@ -169,7 +287,7 @@ export async function buildVisual(store, pid, args) {
       const code = (await store.assetBytes(pid, source.id)).toString("utf8");
       const { bytes, info, diagnostics, builder } = dynamic
         ? await compileData(store, pid, code, design)
-        : await compileVector(store, file, code, colors);
+        : await compileVector(store, file, code, design);
       if (previous && previous.build?.component !== builder.component)
         fail("ASSET_PREVIOUS", "前一版必须使用相同组件", 422);
       const asset = await store.uploadAssetLocked(pid, file, bytes, {
@@ -231,7 +349,12 @@ export async function previewAsset(store, pid, aid) {
     }));
   } else if (!a.mime.startsWith("image/"))
     fail("ASSET_PREVIEW", "此类资产请在引用它的场景或组件中预览", 422);
-  return sharp(bytes, { limitInputPixels: 40_000_000 })
+  if (
+    a.mime === "image/jpeg" &&
+    (a.renderDerivative || a.width * a.height > pixelLimit)
+  )
+    bytes = await jpegDerivative(bytes);
+  return sharp(bytes, { limitInputPixels: pixelLimit })
     .resize({
       width: 1280,
       height: 960,

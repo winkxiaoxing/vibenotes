@@ -4,5 +4,11 @@
   "designVersion": "2.0.0",
   "themeId": "style-meridian",
   "layoutId": "presentation",
-  "mode": "standard"
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "VOICE",
+    "color.paper": "#061c34",
+    "color.text": "#eef8ff",
+    "color.accent": "#91f4f9"
+  }
 }

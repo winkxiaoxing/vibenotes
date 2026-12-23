@@ -1,0 +1,24 @@
+{
+  "id": "edition-fieldwork",
+  "english": "Fieldwork",
+  "type": "pdf",
+  "description": "用 VibeNotes 字标分解图层、控制变量，比较两个真实定格。",
+  "version": "2.4.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 4,
+  "capabilities": [
+    "技术图解",
+    "动态图版定格",
+    "图层分解",
+    "参数对照"
+  ],
+  "order": 34,
+  "audience": "科学编辑、技术讲师和开展交互实验的学生",
+  "targets": [
+    "pdf"
+  ],
+  "name": "动态图版图解",
+  "editionTitle": "字母的轨迹"
+}

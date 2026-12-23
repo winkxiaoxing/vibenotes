@@ -1,0 +1,23 @@
+{
+  "id": "poster-dance",
+  "name": "舞台 · 国际舞蹈日",
+  "english": "Dance Day",
+  "type": "pdf",
+  "description": "顺着长绸的运动方向错开两行标题，把纪念日和寄语入口放在两角。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "斜向留白",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 55,
+  "audience": "舞团与剧院宣传",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "国际舞蹈日"
+}

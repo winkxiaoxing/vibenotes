@@ -1,0 +1,26 @@
+{
+  "id": "deck-revival",
+  "name": "重印 · 粗粝拼贴",
+  "english": "INK    /    FIBRE    /    OVERPRINT",
+  "type": "pptx",
+  "description": "墨迹、撕纸与大字铺满画幅。图版旁放试印步骤和纸张清单，面积图、圆环与排期表记录从样张到装订的过程。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "实验印刷",
+    "拼贴",
+    "面积图",
+    "工序表"
+  ],
+  "order": 423,
+  "audience": "独立杂志、版画课程和材料设计",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "重印 · 粗粝拼贴"
+}

@@ -1,0 +1,35 @@
+{
+  "style": "monograph",
+  "revision": 3,
+  "designVersion": "2.0.0",
+  "themeId": "style-monograph",
+  "layoutId": "book",
+  "mode": "flexible",
+  "numbering": {
+    "tables": true,
+    "figures": true
+  },
+  "overrides": {
+    "chrome.header.left": "原理图鉴",
+    "chrome.header.right": "{chapter}",
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{title}",
+    "chrome.footer.right": "",
+    "chrome.footer.rule": 0,
+    "chrome.showOnFirstPage": false,
+    "space.figure.block": 11,
+    "space.paragraph.after": 5.5,
+    "space.heading.before": 14,
+    "space.heading.after": 6,
+    "type.size.caption": 9.4,
+    "type.size.note": 9.2,
+    "type.size.title": 32,
+    "type.size.h1": 22,
+    "type.size.h2": 14,
+    "type.size.body": 11.3,
+    "type.lineHeight.body": 1.72,
+    "paper.margin.left": 24,
+    "paper.margin.right": 22
+  },
+  "paperFlow": "balanced"
+}

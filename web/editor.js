@@ -1,3 +1,5 @@
+import "./study-tuner.js";
+import * as logDates from "./log-dates.js";
 import { EditorState, Compartment } from "@codemirror/state";
 import {
   EditorView,
@@ -80,6 +82,7 @@ const highlight = HighlightStyle.define([
   { tag: tags.number, color: "#ba7647" },
   { tag: tags.tagName, color: "#3d6f9e" },
 ]);
+window.VNLogDates = logDates;
 window.VNEditor = {
   create(parent, source, language, onChange, saved, onSelection) {
     const state =

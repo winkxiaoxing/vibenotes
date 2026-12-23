@@ -1,6 +1,8 @@
 {
+  "style": "kinetic",
+  "revision": 5,
   "designVersion": "2.0.0",
-  "themeId": "technical",
+  "themeId": "style-kinetic",
   "layoutId": "interactive",
   "mode": "creative"
 }

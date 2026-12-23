@@ -1,0 +1,23 @@
+{
+  "id": "poster-court",
+  "name": "建筑 · 萨伏伊别墅",
+  "english": "Villa Savoye",
+  "type": "pdf",
+  "description": "以坡道暗示行走路线。把建筑年代、阅读入口与主题摄影意象分开。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "阶梯裁切",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 54,
+  "audience": "建筑策展与空间教育",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "沿坡道而上"
+}

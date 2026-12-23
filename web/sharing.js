@@ -260,8 +260,8 @@
     const editableMode = n.type !== "html" || isVNote(n);
     const modes = {
       standard: "标准（跟随主题）",
-      flexible: "灵活（强调色）",
-      creative: "创意（配色与字体）",
+      flexible: "灵活（排版、布局与强调色）",
+      creative: "创意（含配色与字体）",
     };
     const modeField = editableMode
       ? `<label>设计模式<select id="vnMode">${Object.entries(modes)
@@ -279,7 +279,7 @@
     const picker = `<details class="vn-decor-help" ${changed ? "open" : ""}><summary>${changed ? "模板已更新，可查看差异" : "切换模板或升级版式"}</summary><div class="vn-decor-columns"><select aria-label="目标模板" id="vnUpgradeTemplate">${choices.map((t) => `<option value="${esc(t.id)}" ${current === t ? "selected" : ""}>${esc(t.name)} · ${esc(t.version)}</option>`).join("")}</select><button type="button" class="btn" id="vnTemplatePlan">查看变更</button></div></details>`;
     return (
       (c.designVersion
-        ? `<div class="vn-decor-columns"><label>主题<select id="vnTheme">${opts(vn.registry.themes, c.themeId)}</select></label><label>布局<select id="vnLayout">${opts(vn.registry.layouts, c.layoutId)}</select></label>${modeField}</div>`
+        ? `<div class="vn-decor-columns"><label>主题<select id="vnTheme">${opts(vn.registry.themes, c.overrides?.["theme.id"]??c.templateOverrides?.["theme.id"]??c.themeId)}</select></label><label>布局<select id="vnLayout">${opts(vn.registry.layouts, c.overrides?.["layout.id"]??c.templateOverrides?.["layout.id"]??c.layoutId)}</select></label>${modeField}</div>`
         : "") + picker
     );
   }
@@ -395,6 +395,8 @@
       `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="guard(()=>p1SaveDecor(${i}))">应用</button>`,
       true,
     );
+    for (const el of document.querySelectorAll("#modalroot input, #modalroot select"))
+      el.dataset.initial = el.type === "checkbox" ? el.checked : el.value;
     $("#vnTemplatePlan").onclick = () => guard(() => plan(n));
     const mode = $("#vnMode");
     if (mode) {

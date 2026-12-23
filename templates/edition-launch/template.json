@@ -1,0 +1,23 @@
+{
+  "id": "edition-launch",
+  "name": "让想法起飞 · 创意提案",
+  "english": "The first line",
+  "type": "pptx",
+  "description": "一张纸的三幕广告。把核心创意拆成镜头、动作文案和可执行的媒介版本。",
+  "version": "4.0.0",
+  "category": "ppt",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 6,
+  "capabilities": [
+    "创意概念",
+    "三幕分镜",
+    "媒介交付"
+  ],
+  "order": 42,
+  "audience": "广告文案、创意总监与内容营销团队",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "让想法，起飞。"
+}

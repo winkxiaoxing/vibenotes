@@ -1,0 +1,20 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "REASONING",
+    "color.accent": "#244B89",
+    "color.text": "#0B1835",
+    "color.paper": "#FFFFFF",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#244B89",
+      "#784497"
+    ]
+  }
+}

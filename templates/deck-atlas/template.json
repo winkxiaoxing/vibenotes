@@ -1,0 +1,26 @@
+{
+  "id": "deck-atlas",
+  "name": "绛月图谱 · 红黑版画",
+  "english": "A NOCTURNAL FLORILEGIUM",
+  "type": "pptx",
+  "description": "红黑版画穿过高低错落的拱窗。以菌褶、鹤羽、花蕊和弯舟为索引，结合环图、图鉴表与多轴比较阅读画面。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "拱窗裁剪",
+    "自然图鉴",
+    "图文索引",
+    "雷达图"
+  ],
+  "order": 421,
+  "audience": "插画师、平面设计师和策展人",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "绛月图谱 · 红黑版画"
+}

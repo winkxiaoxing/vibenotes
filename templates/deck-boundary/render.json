@@ -1,0 +1,22 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "BEAM",
+    "color.accent": "#213ACB",
+    "color.text": "#111215",
+    "color.paper": "#FFFFFF",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": false,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false,
+    "data.palette.categorical": [
+      "#213ACB",
+      "#111215",
+      "#847260",
+      "#E2E6F9"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "deck-stage",
+  "name": "腾跃 · 舞台作品集",
+  "english": "MOVEMENT IN FOUR PHRASES",
+  "type": "pptx",
+  "description": "剪影、纸张撕边与窄黑大字贯穿四个舞段。三联动作档案、拍数堆积图、灯光提示表和排练甘特图相互对应。",
+  "version": "1.0.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 10,
+  "capabilities": [
+    "原生动效",
+    "可编辑图表",
+    "动作分解",
+    "横向堆积图",
+    "灯光曲线",
+    "排练甘特图"
+  ],
+  "order": 427,
+  "audience": "舞蹈编导、演出制作和个人作品集",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "腾跃 · 舞台作品集"
+}

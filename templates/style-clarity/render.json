@@ -4,5 +4,32 @@
   "designVersion": "2.0.0",
   "themeId": "style-clarity",
   "layoutId": "presentation",
-  "mode": "standard"
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "VibeNotes",
+    "slide.margin.left": 0.7,
+    "slide.margin.right": 0.7,
+    "slide.content.top": 1.8,
+    "slide.content.bottom": 0.78,
+    "type.size.h1": 31,
+    "type.size.title": 44,
+    "type.size.body": 20,
+    "chart.label.size": 14,
+    "data.palette.categorical": [
+      "#c74d31",
+      "#174943",
+      "#54667a"
+    ],
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "产品导览   /   {title}",
+    "chrome.footer.right": "",
+    "chrome.showOnFirstPage": false,
+    "type.size.subtitle": 24,
+    "color.accent": "#123FCC",
+    "color.text": "#102655",
+    "color.text.muted": "#334877",
+    "color.line": "#acbddb",
+    "color.paper": "#f4f7ff"
+  }
 }

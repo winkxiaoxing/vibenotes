@@ -1,0 +1,23 @@
+{
+  "id": "poster-alice",
+  "name": "阅读 · 爱丽丝漫游奇境",
+  "english": "Alice",
+  "type": "pdf",
+  "description": "让斜体大字悬在插画上沿。底部用窄线区分书名、作者和公开阅读入口。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "铜版扉页",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 50,
+  "audience": "文学出版与数字图书馆",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "爱丽丝漫游奇境"
+}

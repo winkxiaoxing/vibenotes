@@ -6,7 +6,7 @@ const originals = new Map();
 const fontWorkers = new Map();
 let nextRequest = 0;
 
-function subset(file, characters, weight) {
+function subset(file, characters, weight, targetFormat) {
   let slot = fontWorkers.get(weight);
   if (!slot) {
     const worker = new Worker(new URL("./font-worker.js", import.meta.url), {
@@ -39,7 +39,7 @@ function subset(file, characters, weight) {
   return new Promise((resolve, reject) => {
     const id = ++nextRequest;
     pending.set(id, { resolve, reject });
-    worker.postMessage({ id, file, characters });
+    worker.postMessage({ id, file, characters, targetFormat });
   });
 }
 
@@ -54,7 +54,7 @@ export async function fontManifest() {
     })),
   );
 }
-export async function documentFonts({ serif = false, sans = true, text } = {}) {
+export async function documentFonts({ serif = false, sans = true, text, forLayout = false } = {}) {
   const decoded = String(text ?? "")
       .replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (_, value) => {
         const point =
@@ -73,17 +73,16 @@ export async function documentFonts({ serif = false, sans = true, text } = {}) {
     ascii = Array.from({ length: 224 }, (_, index) =>
       String.fromCodePoint(32 + index),
     ).join(""),
-    characters = [
-      ...new Set([
-        ...decoded,
-        ...ascii,
-        ..."中英阅读进度上一页下全量逐实际文件0123456789←→·—ζωₙ%℃°²³",
-      ]),
-    ]
+    characters = [...new Set(decoded + ascii + "中英阅读进度上一页下全量逐实际文件0123456789←→·—ζωₙ%℃°²³")]
       .sort()
       .join(""),
     full = text === undefined || characters.length > 20000,
-    key = [sans, serif, full ? "full" : hash(characters)].join(":");
+    // Chromium consumes these bytes locally and produces its own embedded
+    // glyphs. Recompressing subsets for the duration of print layout wastes
+    // CPU. Keep large sets and every portable HTML document in WOFF2.
+    raw = forLayout && !full && characters.length <= 4096,
+    encoding = raw ? "sfnt" : "woff2",
+    key = [sans, serif, encoding, full ? "full" : hash(characters)].join(":");
   if (!cache.has(key)) {
     const rules = [sans && "Sans", serif && "Serif"]
       .filter(Boolean)
@@ -94,8 +93,9 @@ export async function documentFonts({ serif = false, sans = true, text } = {}) {
             originals.set(file, fs.readFile(file));
           const bytes = await (full
             ? originals.get(file)
-            : subset(file, characters, weight));
-          return `@font-face{font-family:'Noto ${family} CJK SC';font-style:normal;font-weight:${weight === "Bold" ? 700 : 400};font-display:block;src:${full ? `local('Noto${family}CJKsc-${weight}'),` : ""}url(data:font/woff2;base64,${bytes.toString("base64")}) format('woff2')}`;
+            : subset(file, characters, weight, encoding));
+          const mime = raw ? "otf" : "woff2", format = raw ? "opentype" : "woff2";
+          return `@font-face{font-family:'Noto ${family} CJK SC';font-style:normal;font-weight:${weight === "Bold" ? 700 : 400};font-display:block;src:${full ? `local('Noto${family}CJKsc-${weight}'),` : ""}url(data:font/${mime};base64,${bytes.toString("base64")}) format('${format}')}`;
         }),
       );
     const entry = Promise.all(rules).then((parts) => parts.join("\n"));
@@ -112,7 +112,7 @@ export async function loadDocumentFonts(page, options) {
     options?.text ??
     (await page.evaluate(() => document.body?.textContent || ""));
   await page.addStyleTag({
-    content: await documentFonts({ ...options, text }),
+    content: await documentFonts({ ...options, text, forLayout: true }),
   });
   await page.evaluate(async ({ serif = false, sans = true }) => {
     await Promise.all(

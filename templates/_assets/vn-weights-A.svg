@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" font-family="Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr16333e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#16333e"/></marker><marker id="arr00766d" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#00766d"/></marker><marker id="arrb54b2c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b54b2c"/></marker><marker id="arr235581" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#235581"/></marker><marker id="arr4d6570" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#4d6570"/></marker><marker id="arrb8c8c9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b8c8c9"/></marker><marker id="arrffffff" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#ffffff"/></marker></defs>
+<text x="4" y="35" fill="#16333e" text-anchor="start" font-size="26" font-weight="700">Q</text>
+<text x="53" y="35" fill="#4d6570" text-anchor="start" font-size="22" font-weight="400">查询</text>
+<text x="1050" y="35" fill="#4d6570" text-anchor="end" font-size="22" font-weight="400">K   /   键</text>
+<text x="1195" y="35" fill="#4d6570" text-anchor="end" font-size="22" font-weight="400">α   /   权重</text>
+<path d="M150 90V720 M100 398H830" stroke="#b8c8c9" stroke-width="1" fill="none" />
+<text x="1000" y="131" fill="#16333e" text-anchor="start" font-size="26" font-weight="600">K1</text>
+<text x="1192" y="132" fill="#16333e" text-anchor="end" font-size="31" font-weight="600">1 / 8</text>
+<path d="M128 364.5C456 364.5 478 122 948 122" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M948 107v30" stroke="#16333e" stroke-width="5" fill="none" />
+<circle cx="967" cy="122" r="5" fill="#16333e" stroke="none" stroke-width="2"/>
+<text x="1000" y="273" fill="#16333e" text-anchor="start" font-size="26" font-weight="600">K2</text>
+<text x="1192" y="274" fill="#16333e" text-anchor="end" font-size="31" font-weight="600">2 / 8</text>
+<path d="M128 375.5C504 375.5 494 249 948 249" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M128 386.5C504 386.5 462 279 948 279" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M948 234v60" stroke="#16333e" stroke-width="5" fill="none" />
+<circle cx="967" cy="264" r="5" fill="#16333e" stroke="none" stroke-width="2"/>
+<text x="1000" y="419" fill="#16333e" text-anchor="start" font-size="26" font-weight="600">K3</text>
+<text x="1192" y="420" fill="#16333e" text-anchor="end" font-size="31" font-weight="600">1 / 8</text>
+<path d="M128 397.5C552 397.5 478 410 948 410" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M948 395v30" stroke="#16333e" stroke-width="5" fill="none" />
+<circle cx="967" cy="410" r="5" fill="#16333e" stroke="none" stroke-width="2"/>
+<text x="1000" y="625" fill="#16333e" text-anchor="start" font-size="26" font-weight="600">K4</text>
+<text x="1192" y="626" fill="#16333e" text-anchor="end" font-size="31" font-weight="600">4 / 8</text>
+<path d="M128 408.5C600 408.5 502 571 948 571" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M128 419.5C600 419.5 486 601 948 601" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M128 430.5C600 430.5 470 631 948 631" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M128 441.5C600 441.5 454 661 948 661" stroke="#16333e" stroke-width="3" fill="none" />
+<path d="M948 556v120" stroke="#16333e" stroke-width="5" fill="none" />
+<circle cx="967" cy="616" r="5" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="76" cy="403" r="42" fill="none" stroke="#16333e" stroke-width="2.5"/>
+<text x="76" y="413" fill="#16333e" text-anchor="middle" font-size="35" font-weight="600">q</text>
+<path d="M0 782H1195" stroke="#b8c8c9" stroke-width="1.4" fill="none" />
+<text x="3" y="824" fill="#16333e" text-anchor="start" font-size="25" font-weight="500">dₖ = 4</text>
+<text x="1195" y="824" fill="#16333e" text-anchor="end" font-size="25" font-weight="500">softmax ( qKᵀ / 2 )</text>
+</svg>

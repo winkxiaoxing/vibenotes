@@ -1,45 +1,24 @@
 {
   "id": "style-kinetic",
-  "name": "知行",
-  "english": "Kinetic",
+  "name": "让想法起飞 · 互动广告",
+  "english": "First line",
   "type": "html",
-  "description": "清爽实验 · 交互原理与参数探索",
-  "version": "2.0.0",
+  "description": "纸飞机、笔尖与书页船组成十二秒的三幕广告。选择镜头、改写文案并在画面上回看。",
+  "version": "4.0.0",
   "category": "html",
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 5,
+  "exampleIsSynthetic": false,
+  "examplePages": 2,
+  "exampleSections": 2,
   "capabilities": [
-    "复杂公式",
-    "参数仿真",
-    "实时曲线",
-    "三维旋转",
-    "状态动画",
-    "交互控件"
+    "动态字排",
+    "分镜跳转",
+    "现场改稿"
   ],
-  "order": 18,
-  "motionExamples": [
-    {
-      "componentId": "motion-spring",
-      "title": "阻尼、位移与机械能"
-    },
-    {
-      "componentId": "motion-crank",
-      "title": "从旋转到往复"
-    },
-    {
-      "componentId": "motion-phase",
-      "title": "在屏幕上核对条纹间距"
-    }
-  ],
-  "studyExamples": [
-    {
-      "componentId": "lab-normalization",
-      "title": "归一化分组解剖"
-    }
-  ],
-  "audience": "需要自行核对数据和模型的读者",
+  "order": 52,
+  "audience": "广告创意、品牌策划与动态图形设计师",
   "targets": [
     "html"
-  ]
+  ],
+  "editionTitle": "让想法，起飞。"
 }

@@ -114,7 +114,10 @@ export function config(c = {}) {
     "appearance",
     "originalAppearance",
     "publicationStyle",
+    "paperFlow",
     "designVersion",
+    "overrides",
+    "templateOverrides",
     "themeId",
     "layoutId",
     "mode",
@@ -123,9 +126,14 @@ export function config(c = {}) {
   if (c.designVersion !== undefined && c.designVersion !== "2.0.0")
     fail("DESIGN_VERSION", "不受支持的设计版本", 422);
   if (
-    ["themeId", "layoutId", "syntax", "mode"].some(
-      (k) => c[k] !== undefined && !c.designVersion,
-    )
+    [
+      "themeId",
+      "layoutId",
+      "syntax",
+      "mode",
+      "overrides",
+      "templateOverrides",
+    ].some((k) => c[k] !== undefined && !c.designVersion)
   )
     fail("DESIGN_VERSION", "请指定 designVersion 2.0.0", 422);
   for (const k of ["themeId", "layoutId"])
@@ -134,6 +142,9 @@ export function config(c = {}) {
       (typeof c[k] !== "string" || !/^[a-z][a-z-]{0,40}$/.test(c[k]))
     )
       fail("DESIGN_ID", "主题或布局标识无效", 422);
+  if (c.paperFlow !== undefined && !(c.paperFlow === "balanced" && c.designVersion==="2.0.0")
+    && !(c.paperFlow === "journal" && ["iclr","robotics"].includes(c.publicationStyle)))
+    fail("CONFIG_INVALID", "期刊流排需要 iclr 或 robotics。均衡排版需要版本化设计。");
   if (c.syntax !== undefined && c.syntax !== "markdown")
     fail("DESIGN_SYNTAX", "仅支持 markdown 语义模式", 422);
   if (
@@ -168,7 +179,7 @@ export function config(c = {}) {
   if (c.columns !== undefined && ![1, 2].includes(c.columns))
     fail("CONFIG_INVALID", "列数仅支持 1/2");
   if (c.numbering !== undefined) {
-    whitelist(c.numbering, ["headings", "figures", "tables"]);
+    whitelist(c.numbering, ["headings", "figures", "tables", "equations"]);
     for (const value of Object.values(c.numbering))
       if (typeof value !== "boolean")
         fail("CONFIG_INVALID", "自动编号开关须为布尔值");
@@ -218,20 +229,36 @@ export function config(c = {}) {
     )
       fail("CONFIG_INVALID", "HTML 字体打包仅支持 subset/full");
   }
-  if (c.chrome) {
+  if (c.chrome !== undefined) {
     whitelist(c.chrome, ["header", "footer", "pageNumbers", "showOnFirstPage"]);
     for (const k of ["header", "footer"])
-      if (c.chrome[k]) {
-        whitelist(c.chrome[k], ["enabled", "left", "right"]);
-        if (typeof c.chrome[k].enabled !== "boolean")
+      if (c.chrome[k] !== undefined) {
+        whitelist(
+          c.chrome[k],
+          c.designVersion
+            ? ["enabled", "left", "center", "right", "height", "offset", "rule"]
+            : ["enabled", "left", "right"],
+        );
+        if (
+          (!c.designVersion || c.chrome[k].enabled !== undefined) &&
+          typeof c.chrome[k].enabled !== "boolean"
+        )
           fail("CONFIG_INVALID", "开关须为布尔值");
-        for (const side of ["left", "right"])
+        for (const side of ["left", "center", "right"])
           if (c.chrome[k][side] !== undefined)
             textField(c.chrome[k][side], 500);
       }
-    if (c.chrome.pageNumbers) {
-      whitelist(c.chrome.pageNumbers, ["enabled"]);
-      if (typeof c.chrome.pageNumbers.enabled !== "boolean")
+    if (c.chrome.pageNumbers !== undefined) {
+      whitelist(
+        c.chrome.pageNumbers,
+        c.designVersion
+          ? ["enabled", "start", "format", "position"]
+          : ["enabled"],
+      );
+      if (
+        (!c.designVersion || c.chrome.pageNumbers.enabled !== undefined) &&
+        typeof c.chrome.pageNumbers.enabled !== "boolean"
+      )
         fail("CONFIG_INVALID", "页码开关无效");
     }
     if (

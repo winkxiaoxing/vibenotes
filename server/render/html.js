@@ -1,6 +1,9 @@
+import { embedCompositions } from "./html-compositions.js";
+import { embedComponents } from "./html-components.js";
 import { createHash } from "node:crypto";
-import { vnoteCSP } from "./vnote.js";
+import { readerPolicy } from "./vnote.js";
 import { isArticle } from "../core/contracts.js";
+import { readingControlsCSS } from "./design.js";
 import { articleHTML } from "./article.js";
 import fs from "node:fs/promises";
 import { parseHTML } from "linkedom";
@@ -26,7 +29,8 @@ export const workspacePreviewVersion = hash(
 export function withWorkspacePreview(html) {
   // A workspace-only selection bridge has a distinct hash. Portable files
   // must retain the original sealed CSP and contain no workspace listeners.
-  if (html.includes(vnoteCSP)) {
+  const vnoteCSP=readerPolicy(html);
+  if (vnoteCSP) {
     const bridge = previewWheelScript + previewSelectionScript;
     const digest = createHash("sha256").update(bridge).digest("base64");
     html = html.replace(
@@ -43,6 +47,57 @@ export function withWorkspacePreview(html) {
     : html.slice(0, end) + `<script>${runtime}</script>` + html.slice(end);
 }
 const fontCSS = await katexCSS();
+// Authored HTML can have its own canvas. Scope flow rules to an ordinary
+// reading main, or to the canvas explicitly configured by the author.
+function flowStyles(document, design) {
+  if (design?.target !== "html") return "";
+  const {
+    tokens: { semantic: v },
+    sources,
+    config,
+  } = design;
+  const customized = Object.keys(sources).some(
+    (k) =>
+      /^(flow|interaction|type|code|graphic|color\.(selected|disabled))\b/.test(
+        k,
+      ) && ["template", "document"].includes(sources[k]),
+  );
+  if (config.style && config.style !== "default" && !customized) return "";
+  if (!document.querySelector('meta[name="viewport"]')) {
+    const viewport = document.createElement("meta");
+    viewport.name = "viewport";
+    viewport.content = "width=device-width,initial-scale=1";
+    document.head.append(viewport);
+  }
+  const main = document.querySelector("main") || document.body;
+  main.classList.add("vn-raw-flow");
+  if (v["flow.footer"]) {
+    const footer = document.createElement("footer");
+    footer.textContent = v["flow.footer"];
+    main.append(footer);
+  }
+  const desktop = v["flow.breakpoint.desktop"],
+    tablet = v["flow.breakpoint.tablet"];
+  return `
+  .vn-raw-flow{box-sizing:content-box;--vn-gutter:${v["flow.padding.desktop"]}px;
+    margin-inline:auto;max-width:${v["flow.readingWidth"]}px;padding-inline:var(--vn-gutter);
+    font-size:${v["type.size.body"]}px;line-height:${v["type.lineHeight.body"]};overflow-wrap:anywhere}
+  .vn-raw-flow :is(p,blockquote,ul,ol){max-width:${v["type.measure"]}ch}
+  .vn-raw-flow :is(img,svg,video,canvas){max-width:100%;object-fit:contain}
+  .vn-raw-flow pre{white-space:${v["code.wrap"] ? "pre-wrap" : "pre"};overflow:auto}
+  .vn-raw-flow :is(header,footer,[data-vn-width="full"]){column-span:all}
+  ${readingControlsCSS(".vn-raw-flow", v)}
+  .vn-raw-flow :is(label,[role=group],div:has(>button)){gap:${v["interaction.controls.gap"]}px}
+  @media screen and (min-width:${desktop}px){
+    .vn-raw-flow{column-count:${v["flow.columns"]};column-gap:var(--vn-gutter)}
+    .vn-raw-flow>[data-vn-width="full"]{width:min(${v["flow.visualWidth"]}px,100vw - 2 * var(--vn-gutter));
+      margin-inline:calc((100% - min(${v["flow.visualWidth"]}px,100vw - 2 * var(--vn-gutter))) / 2)}}
+  @media(max-width:${desktop - 1}px){.vn-raw-flow{--vn-gutter:${v["flow.padding.tablet"]}px}}
+  @media(max-width:${tablet - 1}px){.vn-raw-flow{--vn-gutter:${v["flow.padding.mobile"]}px}.vn-raw-flow table{display:block;overflow:auto}}
+  @media print{.vn-raw-flow{max-width:none;padding:0}.vn-raw-flow pre{white-space:pre-wrap}.vn-raw-flow table{display:table}.vn-raw-flow tr{break-inside:avoid}}
+  `;
+}
+
 export async function packageHTML(input, ctx) {
   if (isArticle(input.note)) return articleHTML(input, ctx);
   let motionScript = "";
@@ -90,7 +145,7 @@ export async function packageHTML(input, ctx) {
     section.setAttribute("data-vn-page", key);
     if (!section.id) section.id = key;
   }
-  for (const s of [...document.querySelectorAll("meta[http-equiv]")])
+  for (const s of [...document.querySelectorAll("meta[http-equiv],meta[charset]")])
     s.remove();
   for (const el of [...document.querySelectorAll("[src],[href]")]) {
     const attr = el.hasAttribute("src") ? "src" : "href",
@@ -141,8 +196,11 @@ export async function packageHTML(input, ctx) {
   ])
     if (config[key])
       declarations.push(`--${variable}:${config[key]}!important`);
+  const graphics = embedCompositions(document,config) +
+    await embedComponents(document, input, ctx);
   const configuredCSS =
-    appearanceCSS(config) +
+    flowStyles(document, input.design) +
+    appearanceCSS(config, input.design?.tokens?.color) +
     (declarations.length || config.font
       ? `:root{${declarations.join(";")}}body{${config.background ? "background:" + config.background + "!important;" : ""}${config.text ? "color:" + config.text + "!important;" : ""}${config.font ? `font-family:'Noto ${config.font === "serif" ? "Serif" : "Sans"} CJK SC',${config.font === "serif" ? "serif" : "sans-serif"}!important;` : ""}}`
       : "");
@@ -241,6 +299,7 @@ export async function packageHTML(input, ctx) {
         : [
             ...fontSources,
             motionScript,
+            graphics,
             input.project.name,
             input.note.title,
             JSON.stringify(ch),
@@ -255,9 +314,11 @@ export async function packageHTML(input, ctx) {
     bytes: Buffer.byteLength(bundledFontRules),
   });
   const csp = `<meta http-equiv="Content-Security-Policy" content="${escape(artifactCSP)}">`;
+  // A downloaded file has no HTTP charset. Keep the UTF-8 declaration
+  // ahead of the CSP and embedded fonts, within the first 1024 bytes.
   html = html.replace(
-    /<head[^>]*>/i,
-    (m) => m + csp + "<style>" + bundledFontRules + "</style>",
+    /<head\b[^>]*>/i,
+    (m) => m + '<meta charset="utf-8">' + csp + "<style>" + bundledFontRules + "</style>",
   );
   const options = {
     mode,
@@ -271,9 +332,11 @@ export async function packageHTML(input, ctx) {
     text: config.text || "#24354a",
     font: config.font === "serif" ? "Noto Serif CJK SC" : "Noto Sans CJK SC",
   };
-  theme.muted = mix(theme.text, theme.background, 0.7);
-  theme.rule = mix(theme.text, theme.background, 0.18);
-  const runtime =
+  theme.muted =
+    input.design?.tokens?.color.muted ?? mix(theme.text, theme.background, 0.7);
+  theme.rule =
+    input.design?.tokens?.color.rule ?? mix(theme.text, theme.background, 0.18);
+  const runtime = graphics +
     (config.appearance === "custom"
       ? `(${appearanceRuntime.toString()})(${JSON.stringify(theme)});`
       : "") +
@@ -295,6 +358,7 @@ export async function renderHTML(input, outDir, ctx) {
     errors = [];
   try {
     const page = await c.newPage();
+    if (html.includes("data-vn-program=")) await page.emulateMedia({ reducedMotion:"reduce" });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setContent(html, { waitUntil: "load" });
     try {
@@ -357,6 +421,17 @@ export async function renderHTML(input, outDir, ctx) {
     }
     const file = outDir + "/document.html";
     await fs.writeFile(file, html);
+    let thumbnailFrame;
+    if(isArticle(input.note)&&html.includes("data-vn-program=")){
+      thumbnailFrame=await page.evaluate(async()=>{
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const frames=document.querySelectorAll("[data-vn-program] [data-frame]");
+        if(frames.length!==1)return;
+        const {left,top,right,bottom}=frames[0].getBoundingClientRect();
+        if(left>=0&&top>=0&&right<=innerWidth&&bottom<=innerHeight)
+          return {left:Math.ceil(left),top:Math.ceil(top),width:Math.floor(right)-Math.ceil(left),height:Math.floor(bottom)-Math.ceil(top)};
+      });
+    }
     await page.screenshot({ path: outDir + "/thumbnail.png" });
     return {
       filePath: file,
@@ -366,6 +441,7 @@ export async function renderHTML(input, outDir, ctx) {
       previewStatus: "ready",
       extension: "html",
       pages: result.pages || 1,
+      thumbnailFrame,
     };
   } finally {
     await c.close();

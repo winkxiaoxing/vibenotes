@@ -2,21 +2,29 @@
   {
     "file": "NotoSansCJKSC-Bold.woff2",
     "bytes": 12138452,
-    "sha256": "815e7dcae595b265227fb9412154ca840c74a303bc33bbfc0fa19aff91fc1131"
+    "sha256": "815e7dcae595b265227fb9412154ca840c74a303bc33bbfc0fa19aff91fc1131",
+    "sfntSha256": "8f0088f26bc3592513cf6b074dc1ab8b2756618b96b9edde74be884f0e56b9fa",
+    "sfntBytes": 17002224
   },
   {
     "file": "NotoSansCJKSC-Regular.woff2",
     "bytes": 11417640,
-    "sha256": "6b6ad7f86845b0574c790b6d8f412eef357e5d500f88e724169006d89fcf9202"
+    "sha256": "6b6ad7f86845b0574c790b6d8f412eef357e5d500f88e724169006d89fcf9202",
+    "sfntSha256": "8911d54863540c628562921ad7af193277df2d4b01f0bb56c96d341bddc84894",
+    "sfntBytes": 16437340
   },
   {
     "file": "NotoSerifCJKSC-Bold.woff2",
     "bytes": 17751064,
-    "sha256": "3f016cecd6c2668733090894583a68ee673cd0b7ede37f574df86251181c9735"
+    "sha256": "3f016cecd6c2668733090894583a68ee673cd0b7ede37f574df86251181c9735",
+    "sfntSha256": "8acc9257bbf8a9ab2620ec26ace531d7d48888da775965eaaee1c3325e9c4bbf",
+    "sfntBytes": 25416208
   },
   {
     "file": "NotoSerifCJKSC-Regular.woff2",
     "bytes": 16635860,
-    "sha256": "5c01d660e0b75e3b95c202e749409a85cf144d88cd5129bcdee264a8a5a7bc23"
+    "sha256": "5c01d660e0b75e3b95c202e749409a85cf144d88cd5129bcdee264a8a5a7bc23",
+    "sfntSha256": "b0f246aff5e31cfae9f6e9ee299096bf8f9da458ded0098ead143637a1b1ddd5",
+    "sfntBytes": 24429960
   }
 ]

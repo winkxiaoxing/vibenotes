@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readerPolicy } from "./render/vnote.js";
 import { escape } from "./core/utils.js";
 
 const demos = {
@@ -46,7 +48,27 @@ function playCard(demo) {
   });
 }
 
+function playProgram(){
+  const host=document.querySelector("[data-vn-program]");
+  if(!host||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  requestAnimationFrame(()=>{
+    if(!host.sceneController)return;
+    host.sceneController.play();
+    parent.postMessage({type:"vibenotes:component-cover-ready"},"*");
+  });
+}
+
+// Only the sandboxed gallery gains this bridge. Keep the exported document
+// immutable. The page keeps its actual artboard, canvas and signed reader.
 export function componentCardHTML(component, source) {
+  if(component.collection&&source.includes("data-vn-program=")){
+    const policy=readerPolicy(source);
+    if(!policy)return null;
+    const code="("+playProgram.toString()+")();";
+    const digest=createHash("sha256").update(code).digest("base64");
+    const style="<style>html,body{overflow:hidden!important;margin:0!important}body *{visibility:hidden}body [data-vn-program] [data-frame]{position:fixed!important;left:0;top:0;width:100vw!important;height:auto!important;z-index:10;visibility:visible}body [data-vn-program] [data-frame] *{visibility:visible}</style>";
+    return source.replace(policy,policy.replace("script-src ","script-src 'sha256-"+digest+"' ")).replace(/<\/body>/i,()=>style+"<script>"+code+"</script></body>");
+  }
   const demo = component.coverDemo || demos[component.id];
   if (!demo) return null;
   const code = `(${playCard.toString()})(${JSON.stringify(demo)});`;

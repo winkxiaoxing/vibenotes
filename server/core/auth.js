@@ -3,7 +3,7 @@ import { hash, fail } from "./utils.js";
 const equal = (a, b) =>
   typeof a === "string" &&
   typeof b === "string" &&
-  a.length === b.length &&
+  Buffer.byteLength(a) === Buffer.byteLength(b) &&
   crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 export function localGuard(req, res, next) {
   const host = req.headers.host || "",
@@ -58,25 +58,46 @@ export function localGuard(req, res, next) {
 export function authMiddleware(store, sessions) {
   return (req, res, next) => {
     try {
-      const bearer = req.headers.authorization?.replace(/^Bearer /, ""),
+      const authorization = req.headers.authorization,
+        bearer = authorization?.match(/^Bearer (\S+)$/i)?.[1],
         cookie = req.headers.cookie?.match(
           /(?:^|;\s*)vn_session=([a-f0-9]+)/,
         )?.[1];
       if (
         (bearer && equal(bearer, store.adminToken)) ||
-        (cookie && sessions.has(cookie))
+        (authorization === undefined && cookie && sessions.has(cookie))
       ) {
         req.auth = { admin: true };
         return next();
       }
+      // An explicit credential never inherits the open workbench's cookie.
+      const tokenHash = bearer && hash(bearer);
       const b =
-        bearer &&
+        tokenHash &&
         [...store.bindings.values()].find(
-          (b) => b.status !== "revoked" && equal(b.tokenHash, hash(bearer)),
+          (b) => b.status !== "revoked" && equal(b.tokenHash, tokenHash),
         );
       if (!b) fail("UNAUTHORIZED", "需要本地授权", 401);
-      if (store.publicBinding(b).status === "unavailable")
+      const status = store.publicBinding(b).status;
+      if (status === "expired")
+        fail("LINK_EXPIRED", "Agent 链接已过期，请在工作台重新复制", 401);
+      if (status === "unavailable")
         fail("UNAUTHORIZED", "授权目标已归档或移动，请在工作台重新授权", 401);
+      if (b.channel === "link") {
+        res.set("Cache-Control", "private, no-store");
+        if (!["GET", "HEAD"].includes(req.method)) {
+          // Writing links never grant upload, design, administration or review rights.
+          const root = "/projects/" + b.projectId + "/notes";
+          const path = req.path;
+          const allowed = req.method === "PATCH" && /^\/projects\/p_[a-f0-9]{24}\/notes\/n_[a-f0-9]{24}$/.test(path)
+            || req.method === "POST" && (
+              (!b.noteId && path === root) ||
+              /^\/projects\/p_[a-f0-9]{24}\/notes\/n_[a-f0-9]{24}\/(?:render|validate|render\/j_[a-f0-9]{24}\/cancel)$/.test(path)
+            );
+          if (b.scope !== "write" || !allowed)
+            fail("SCOPE_DENIED", "此操作不在 Agent 链接的权限内", 403);
+        }
+      }
       req.auth = { admin: false, binding: b };
       next();
     } catch (e) {

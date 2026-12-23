@@ -516,7 +516,7 @@ await fs.writeFile(
 
 本地完整套件${localPassed ? " 8 组通过" : "尚未全部通过，见原始汇总"}。${selfStatus}
 
-表达组件馆有 ${families.length} 个入口，包含 ${advancedFamilies} 类高级动画与模型。${components.length} 个示例 ID 支持独立调用和预览。11 套专业模板共 73 个源设计页和章节。研究项目已安装 ${showcase.notes.length} 份示例。
+工程根目录为包含 package.json 的 VibeNotes 目录。表达组件馆有 ${families.length} 个入口，包含 ${advancedFamilies} 类高级动画与模型。${components.length} 个示例 ID 支持独立调用和预览。11 套专业模板共 73 个源设计页和章节。研究项目已安装 ${showcase.notes.length} 份示例。
 
 ${table(
   ["模块", "实际能力", "验证"],

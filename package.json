@@ -25,6 +25,8 @@
     "test:install": "node scripts/test-install.js",
     "test:performance": "node scripts/benchmark.js && node scripts/benchmark-fonts.js && node scripts/benchmark-motion.js",
     "test:gallery-performance": "node scripts/benchmark-gallery.js",
+    "test:workflow": "node scripts/verify-workflow.js",
+    "test:workflow-performance": "node scripts/benchmark-workflow.js",
     "test:project": "node scripts/verify-real-project.js",
     "test:showcase": "node scripts/showcase.js",
     "install:showcase": "node scripts/showcase.js --install",
@@ -37,7 +39,16 @@
     "test:v2-ui": "node scripts/verify-v2-ui.js",
     "test:all": "node --test --test-concurrency=1 tests/*.test.js",
     "test:v2-browsers": "node scripts/verify-v2-browsers.js",
-    "acceptance:v2": "node scripts/acceptance-v2.js"
+    "acceptance:v2": "node scripts/acceptance-v2.js",
+    "test:agent-links": "node scripts/verify-agent-links.js",
+    "check:diversity": "node scripts/foundation/academic/check-diversity.js",
+    "build:selection": "node scripts/foundation/selection.js",
+    "check:selection": "node scripts/foundation/check-selection.js",
+    "test:editions": "node --test --test-concurrency=1 tests/preview-version.test.js tests/academic-editions.test.js tests/template-sources.test.js tests/print-fonts.test.js",
+    "audit:release": "node scripts/audit-release.js",
+    "audit:public": "node scripts/audit-release.js --strict",
+    "publish:local": "node scripts/foundation/publish-catalog.js",
+    "build:gallery": "node scripts/build-preview-pack.js --collection --reuse && node scripts/build-preview-pack.js --catalog --reuse"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
@@ -69,12 +80,18 @@
     "playwright": "1.66.0",
     "pngjs": "7.0.0",
     "pptxgenjs": "4.0.1",
+    "qrcode-generator": "2.0.4",
     "sharp": "0.35.6",
     "subset-font": "2.10.0",
-    "yaml": "2.8.2",
+    "yaml": "2.8.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "prettier": "3.10.2"
+  },
+  "overrides": {
+    "pptxgenjs@4.0.1": {
+      "image-size": "2.0.3"
+    }
   }
 }

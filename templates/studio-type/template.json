@@ -1,0 +1,24 @@
+{
+  "id": "studio-type",
+  "name": "字间 · 动态字样",
+  "english": "Type specimen",
+  "type": "html",
+  "description": "键入一段短标题，调节字距与叠印层数。看同一组字在大号字样、目录卡和小尺寸视图上的变化。",
+  "version": "4.0.0",
+  "category": "html",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 2,
+  "exampleSections": 2,
+  "capabilities": [
+    "字距排印",
+    "轮廓叠印",
+    "版面试样"
+  ],
+  "order": 53,
+  "audience": "平面设计师、视觉设计专业学生和独立出版人",
+  "targets": [
+    "html"
+  ],
+  "editionTitle": "字间实验室"
+}

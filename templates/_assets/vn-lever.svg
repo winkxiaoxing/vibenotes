@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="517" viewBox="0 0 1450 517" font-family="Noto Sans CJK SC, sans-serif">
+<defs><marker id="arr16333e" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#16333e"/></marker><marker id="arr00766d" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#00766d"/></marker><marker id="arrb54b2c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b54b2c"/></marker><marker id="arr235581" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#235581"/></marker><marker id="arr4d6570" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#4d6570"/></marker><marker id="arrb8c8c9" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#b8c8c9"/></marker><marker id="arrffffff" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#ffffff"/></marker></defs>
+<path d="M67 365L705.75 365" stroke="#4d6570" stroke-width="1.7" fill="none" stroke-dasharray="10 7"/>
+<path d="M370.109 190L521.663 102.5" stroke="#4d6570" stroke-width="1.6" fill="none" stroke-dasharray="8 5"/>
+<path d="M464.506 244.5L466.139 241.567L467.682 238.585L469.132 235.558L470.488 232.487L471.748 229.375L472.913 226.227L473.98 223.044L474.948 219.829L475.817 216.587L476.585 213.319L477.253 210.029L477.819 206.72L478.283 203.395L478.644 200.057L478.902 196.71L479.057 193.357L479.109 190L479.057 186.643L478.902 183.29L478.644 179.943L478.283 176.605L477.819 173.28L477.253 169.971L476.585 166.681L475.817 163.413L474.948 160.171L473.98 156.956L472.913 153.773L471.748 150.625L470.488 147.513L469.132 144.442L467.682 141.415L466.139 138.433L464.506 135.5" stroke="#b54b2c" stroke-width="3.6" fill="none" />
+<path d="M67 365L370.109 190" stroke="#16333e" stroke-width="18" fill="none" />
+<path d="M370.109 190L635.329 343.125" stroke="#00766d" stroke-width="18" fill="none" />
+<circle cx="67" cy="365" r="15.299999999999999" fill="#f7fbfa" stroke="#16333e" stroke-width="3.06"/>
+<circle cx="67" cy="365" r="5.040000000000001" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="370.109" cy="190" r="15.299999999999999" fill="#f7fbfa" stroke="#16333e" stroke-width="3.06"/>
+<circle cx="370.109" cy="190" r="5.040000000000001" fill="#16333e" stroke="none" stroke-width="2"/>
+<circle cx="635.329" cy="343.125" r="15.299999999999999" fill="#f7fbfa" stroke="#00766d" stroke-width="3.06"/>
+<circle cx="635.329" cy="343.125" r="5.040000000000001" fill="#00766d" stroke="none" stroke-width="2"/>
+<path d="M67 365L635.329 343.125" stroke="#b54b2c" stroke-width="3" fill="none" stroke-dasharray="9 7"/>
+<text x="171" y="225" fill="#16333e" text-anchor="start" font-size="31" font-weight="400">0.40 m</text>
+<text x="420" y="325" fill="#00766d" text-anchor="start" font-size="30" font-weight="400">0.35 m</text>
+<text x="493" y="202" fill="#b54b2c" text-anchor="start" font-size="27" font-weight="400">−60°</text>
+<text x="338" y="404" fill="#b54b2c" text-anchor="middle" font-size="33" font-weight="600">r = 0.65 m</text>
+<text x="35" y="411" fill="#16333e" text-anchor="start" font-size="26" font-weight="400">O</text>
+<text x="660" y="350" fill="#00766d" text-anchor="start" font-size="28" font-weight="400">P</text>
+<path d="M765 85 V442" stroke="#b9d4ce" stroke-width="2" fill="none" />
+<text x="856" y="101" fill="#16333e" text-anchor="start" font-size="34" font-weight="600">第一关节转过角差 δ</text>
+<text x="856" y="181" fill="#4d6570" text-anchor="start" font-size="31" font-weight="400">末端沿半径 r 的圆弧移动。</text>
+<text x="856" y="288" fill="#00766d" text-anchor="start" font-size="56" font-weight="600">e = 2 r sin(|δ| / 2)</text>
+<text x="856" y="378" fill="#16333e" text-anchor="start" font-size="31" font-weight="400">步距为 0.25° 时，|δ| ≤ 0.125°。</text>
+<text x="856" y="433" fill="#16333e" text-anchor="start" font-size="31" font-weight="400">代入弦长公式，e ≤ 1.4181 mm。</text>
+</svg>

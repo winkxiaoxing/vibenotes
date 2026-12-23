@@ -29,28 +29,99 @@ function pdfFragment(header, viewport) {
   return { x, y, width: Math.min(width, viewport.width - x), height: Math.min(height, viewport.height - y) };
 }
 
+// Reuse only fully loaded, immutable documents on short back/forward trips.
+// A mounted pane always owns its own task, observers, text and canvas layers.
+const idlePDFs = new Map();
+// One reusable parser per workspace. PDF.js isolates each loading task by
+// document ID. Extra editor panes may still parse large documents in parallel.
+let previewWorker;
+const closingPDFs = new Set();
+function sharedPDFWorker(pdfjs) {
+  if (!previewWorker || previewWorker.destroyed) {
+    const worker = previewWorker = new pdfjs.PDFWorker();
+    worker.promise.catch(() => {
+      if (previewWorker === worker) previewWorker = null;
+    });
+  }
+  return previewWorker;
+}
+function destroyPDFTask(task) {
+  const closing = task.destroy().catch(() => {});
+  closingPDFs.add(closing);
+  closing.then(() => closingPDFs.delete(closing));
+}
+function discardPDFWorkspace() {
+  for (const url of idlePDFs.keys()) dropIdlePDF(url);
+  const worker = previewWorker;
+  previewWorker = null;
+  // Let PDF.js terminate the task channels before releasing their shared port.
+  if (worker) Promise.allSettled([...closingPDFs, worker.promise]).then(() => worker.destroy());
+}
+function dropIdlePDF(url) {
+  const entry = idlePDFs.get(url);
+  if (!entry) return;
+  idlePDFs.delete(url);
+  clearTimeout(entry.timer);
+  destroyPDFTask(entry.task);
+}
+function releasePDF(host, task) {
+  task.vnCleanup?.();
+  delete task.vnCleanup;
+  const url = host.dataset.url;
+  const bytes = Number(host.dataset.size);
+  const immutable = host.dataset.eid || /[?&]v=[a-f0-9]{64}(&|$)/.test(url);
+  if (!immutable || !task.vnPainted || !bytes || bytes > 32 * 1024 * 1024) {
+    destroyPDFTask(task);
+    return;
+  }
+  dropIdlePDF(url);
+  const timer = setTimeout(() => dropIdlePDF(url), 20000);
+  idlePDFs.set(url, { task, timer, bytes });
+  let total = [...idlePDFs.values()].reduce((sum, entry) => sum + entry.bytes, 0);
+  while (idlePDFs.size > 4 || total > 32 * 1024 * 1024) {
+    const [key, entry] = idlePDFs.entries().next().value;
+    total -= entry.bytes;
+    dropIdlePDF(key);
+  }
+}
+
 async function drawPDF(host, url, { mode = "all", page = 0, signal } = {}) {
   if (!url) {
     host.innerHTML = '<p class="vn-render-empty">缺少 LibreOffice 转换预览，可下载原生 PPTX。请检查设置中的依赖状态。</p>';
     return;
   }
   host.innerHTML = '<span class="hint">读取实际 PDF…</span>';
-  const large = Number(host.dataset.size) >= 2 * 1024 * 1024;
-  const [pdfjs, data] = await Promise.all([pdfJS(), large ? null : vnReadPDF(url, signal)]);
-  if (signal?.aborted || !host.isConnected) return;
-  const task = pdfjs.getDocument({
-    ...(data ? { data: data.bytes } : { url, disableStream: true, disableAutoFetch: true }),
-    cMapUrl: "/vendor/cmaps/",
-    cMapPacked: true,
-    standardFontDataUrl: "/vendor/standard_fonts/",
-  });
+  const inline = Boolean(host.dataset.sample);
+  // Single-page snippets also need the server's X-VibeNotes-Crop header.
+  const large = !inline && Number(host.dataset.size) >= 2 * 1024 * 1024;
+  const idle = idlePDFs.get(url);
+  let task, pdfjs;
+  if (idle) {
+    idlePDFs.delete(url);
+    clearTimeout(idle.timer);
+    task = idle.task;
+    pdfjs = pdfModule;
+  } else {
+    const [module, data] = await Promise.all([pdfJS(), large ? null : vnReadPDF(url, signal)]);
+    if (signal?.aborted || !host.isConnected) return;
+    pdfjs = module;
+    task = pdfjs.getDocument({
+      ...(data ? { data: data.bytes } : {
+        url, rangeChunkSize: 256 * 1024, disableStream: true, disableAutoFetch: true,
+      }),
+      worker: inline || !vn.pdfTasks?.size ? sharedPDFWorker(pdfjs) : undefined,
+      cMapUrl: "/vendor/cmaps/",
+      cMapPacked: true,
+      standardFontDataUrl: "/vendor/standard_fonts/",
+    });
+    task.vnCrop = data?.crop;
+  }
   (vn.pdfTasks ??= new Map()).set(host, task);
   const doc = await task.promise;
   if (!host.isConnected || signal?.aborted) return;
   const first = (await doc.getPage(1)).getViewport({ scale: 1 });
   if (!host.isConnected || signal?.aborted) return;
-  const inline = Boolean(host.dataset.sample);
-  const fragment = inline && doc.numPages === 1 ? pdfFragment(data?.crop, first) : null;
+  const fragment = inline && doc.numPages === 1 ? pdfFragment(task.vnCrop, first) : null;
 
   const controller = new AbortController(), lifecycle = controller.signal;
   const controls = document.createElement("div"), pages = document.createElement("div");
@@ -313,7 +384,6 @@ async function drawPDF(host, url, { mode = "all", page = 0, signal } = {}) {
     const [width, height, ratio] = dimensions(row);
     const pixels = width + ":" + height;
     row.touched = performance.now();
-    void textLayer(row);
     if (row.pixels === pixels) return;
     const canvas = document.createElement("canvas");
     canvas.className = "vn-pdf-page";
@@ -329,6 +399,9 @@ async function drawPDF(host, url, { mode = "all", page = 0, signal } = {}) {
       await row.render.promise;
       if (gone() || !row.sheet.isConnected) return;
       canvas.dataset.ready = "true";
+      task.vnPainted = true;
+      row.cover?.remove();
+      row.cover = null;
       if (row.canvas) {
         row.canvas.replaceWith(canvas);
         row.canvas.width = row.canvas.height = 0;
@@ -336,6 +409,7 @@ async function drawPDF(host, url, { mode = "all", page = 0, signal } = {}) {
       row.canvas = canvas;
       row.pixels = pixels;
       mountMotion(row);
+      void textLayer(row);
     } finally { row.render = null; }
   }
   function pump() {
@@ -472,6 +546,14 @@ async function drawPDF(host, url, { mode = "all", page = 0, signal } = {}) {
 
   fit(true);
   populate(single ? current : null);
+  const lead = rows.get(1);
+  if (lead && host.dataset.coverUrl) {
+    const cover = lead.cover = document.createElement("img");
+    cover.className = "vn-loading-cover";
+    cover.alt = "";
+    cover.src = host.dataset.coverUrl;
+    lead.sheet.append(cover);
+  }
   if (!single) scrollport.scrollTop = Number(host.dataset.scroll) || 0;
   remember();
   host.dataset.layoutReady = "true";

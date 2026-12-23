@@ -1,0 +1,46 @@
+{
+  "id": "style-monograph",
+  "english": "Illustrated Handbook",
+  "type": "pdf",
+  "description": "沿用经纬的书籍框架，从图中定义符号，借助例题和变式完成迁移。",
+  "version": "2.2.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 6,
+  "capabilities": [
+    "图文专著",
+    "分图与放大",
+    "公式",
+    "步骤",
+    "自测"
+  ],
+  "order": 10,
+  "audience": "工科学生、教师、技术写作者",
+  "targets": [
+    "pdf"
+  ],
+  "name": "知识文档",
+  "foundation": {
+    "code": "T07",
+    "section": "learning",
+    "title": "机械传动原理与结构解析",
+    "summary": "从两轮啮合点的速度出发，推到复合传动的速比、转向和误差。",
+    "scenarios": [
+      "科学图鉴",
+      "技术教程",
+      "知识整理"
+    ],
+    "boundary": "原理图服务于理解，不能直接作为制造或装配图纸。",
+    "recommendedFormat": "pdf",
+    "components": [
+      "C10",
+      "C01",
+      "C07",
+      "C06",
+      "C03"
+    ],
+    "previousName": "经纬",
+    "previousVersion": "2.0.0"
+  }
+}

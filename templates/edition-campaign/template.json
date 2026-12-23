@@ -1,0 +1,23 @@
+{
+  "id": "edition-campaign",
+  "name": "让想法起飞",
+  "english": "Take Flight",
+  "type": "pdf",
+  "description": "三幅连续广告，以纸飞机、钢笔和纸船串联写作、校对与交付。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "系列海报",
+    "动作文案",
+    "品牌落款"
+  ],
+  "order": 32,
+  "audience": "创意总监、文案与品牌传播团队",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "让想法，起飞。"
+}

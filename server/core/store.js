@@ -3,6 +3,8 @@ import {
   portableProvenance,
   transferAssets,
 } from "./asset-graph.js";
+import {withLayoutGuide} from "./layout-guide.js";
+import { researchSamples, sampleArt } from "./research-samples.js";
 import { imageInfo } from "./visual-assets.js";
 import {
   inheritConfig,
@@ -10,6 +12,7 @@ import {
   effectiveFormat,
   isArticle,
   templateContract,
+  templateMetadata,
   templateDelta,
 } from "./contracts.js";
 import fs from "node:fs/promises";
@@ -52,6 +55,7 @@ export class Store {
     this.bindings = new Map();
     this.exports = new Map();
     this.templates = new Map();
+    this.archivedTemplates = new Map();
     this.recoveryDiagnostics = [];
     this.templateRecoveryRequired = new Set();
   }
@@ -98,26 +102,38 @@ export class Store {
           .catch(() => crypto.randomBytes(32).toString("hex")));
       await atomic(path.join(this.dir, "auth-token"), this.adminToken);
       await fs.chmod(path.join(this.dir, "auth-token"), 0o600);
-      for (const entry of await fs.readdir(this.templatesDir, {
-        withFileTypes: true,
-      }))
-        if (entry.isDirectory() && !entry.name.startsWith("_")) {
-          const d = path.join(this.templatesDir, entry.name),
-            t = await readJSON(path.join(d, "template.json")),
-            ext = t.type === "html" && t.category !== "vnote" ? "html" : "md";
-          this.templates.set(t.id, {
-            ...t,
-            ...templateFacets(t),
-            starter: await fs.readFile(path.join(d, "starter." + ext), "utf8"),
-            example: await fs.readFile(path.join(d, "example." + ext), "utf8"),
-            instructions: await fs.readFile(
-              path.join(d, "INSTRUCTIONS.md"),
-              "utf8",
-            ),
-            format: await fs.readFile(path.join(d, "FORMAT.md"), "utf8"),
-            renderConfig: config(await readJSON(path.join(d, "render.json"))),
-          });
+      const readBuiltins = async (root, target) => {
+        const entries = await fs.readdir(root, { withFileTypes: true }).catch((err) => {
+          if (target === this.archivedTemplates && err.code === "ENOENT") return [];
+          throw err;
+        });
+        const folders = entries.filter(entry => entry.isDirectory() && !entry.name.startsWith("_"));
+        const read = async entry => {
+          const d = path.join(root, entry.name);
+          const t = await readJSON(path.join(d, "template.json"));
+          if (t.category === "vnote") return;
+          const ext = t.type === "html" ? "html" : "md";
+          const [starter, example, instructions, format, renderConfig] = await Promise.all([
+            fs.readFile(path.join(d, "starter." + ext), "utf8"),
+            fs.readFile(path.join(d, "example." + ext), "utf8"),
+            fs.readFile(path.join(d, "INSTRUCTIONS.md"), "utf8"),
+            fs.readFile(path.join(d, "FORMAT.md"), "utf8"),
+            readJSON(path.join(d, "render.json")),
+          ]);
+          return { ...t, ...templateFacets(t), starter, example, instructions, format,
+            renderConfig: config(renderConfig) };
+        };
+        // Bound file descriptors and preserve directory order for equal ranks.
+        for (let i = 0; i < folders.length; i += 6) {
+          const batch = await Promise.all(folders.slice(i, i + 6).map(read));
+          for (const item of batch) if (item) target.set(item.id, item);
         }
+      };
+      await readBuiltins(this.templatesDir, this.templates);
+      for (const t of this.templates.values()) t.format = withLayoutGuide(t);
+      await readBuiltins(path.join(this.templatesDir, "_archive"), this.archivedTemplates);
+      for (const [id, t] of this.archivedTemplates)
+        this.archivedTemplates.set(id, templateContract(t));
       await this.loadFolder(
         "custom-templates",
         this.templates,
@@ -131,6 +147,7 @@ export class Store {
             templateContract({ ...t, ...templateFacets(t) }),
           ]),
       );
+      this.samples = await researchSamples(new Map([...this.archivedTemplates, ...this.templates]));
       await this.recoverMoves();
       await this.recoverAssets();
       await this.recoverTemplateChanges();
@@ -396,7 +413,7 @@ export class Store {
       )
       .map(clone);
   }
-  listNotes(pid, deleted = false) {
+  listNotes(pid, deleted = false, projectNote = clone) {
     this.project(pid, deleted);
     return [...this.notes.values()]
       .filter((n) => n.projectId === pid && (deleted || !n.deletedAt))
@@ -405,7 +422,24 @@ export class Store {
           String(a.createdAt || "").localeCompare(String(b.createdAt || "")) ||
           a.id.localeCompare(b.id),
       )
-      .map(clone);
+      .map(projectNote);
+  }
+  uniqueNote(pid, title, except) {
+    // A title check must not clone or sort the project's entire manuscripts.
+    this.project(pid);
+    const key = title.toLocaleLowerCase();
+    for (const n of this.notes.values())
+      if (n.projectId === pid && !n.deletedAt && n.id !== except &&
+          n.title.toLocaleLowerCase() === key)
+        fail("NAME_CONFLICT", "同名项目或文档已存在", 409);
+  }
+  workspaceNotes(projects) {
+    const grouped = new Map(projects.map(p => [p.id, []]));
+    for (const n of this.notes.values())
+      if (!n.deletedAt) grouped.get(n.projectId)?.push(n);
+    return [...grouped.values()].flatMap(group => group.sort((a, b) =>
+      String(a.createdAt || "").localeCompare(String(b.createdAt || "")) ||
+        a.id.localeCompare(b.id)).map(clone));
   }
   changes() {
     const projects = [...this.projects.values()].map(
@@ -460,8 +494,9 @@ export class Store {
       exports: [...latest.values()],
       templateToken,
       projectToken: hash(JSON.stringify(projects)),
-      assetToken: hash(JSON.stringify(assets)),
+      assetTokens: Object.fromEntries(assets.map(([pid, items]) => [pid, hash(JSON.stringify(items))])),
     };
+    state.assetToken = hash(JSON.stringify(state.assetTokens));
     return { ...state, token: hash(JSON.stringify(state)) };
   }
   unique(items, value, except) {
@@ -550,7 +585,7 @@ export class Store {
       !/^(?:[a-z][a-z0-9-]{0,80}|t_[a-f0-9]{24})$/.test(tid)
     )
       fail("INVALID_ID", "模板标识无效");
-    const t = this.templates.get(tid);
+    const t = this.templates.get(tid) ?? this.samples.get(tid) ?? this.archivedTemplates.get(tid);
     if (!t) fail("TEMPLATE_NOT_FOUND", "模板不存在", 404);
     return clone(t);
   }
@@ -578,11 +613,14 @@ export class Store {
         !old && input.sourceTemplateId
           ? this.template(input.sourceTemplateId)
           : null;
-      const { purpose, visualStyle } = templateFacets(old || origin || {});
+      const { purpose, visualStyle } = templateFacets(old || origin || input);
       const t = {
         ...old,
-        purpose: input.purpose ?? purpose,
-        visualStyle: input.visualStyle ?? visualStyle,
+        ...templateFacets({
+          type: input.type || old?.type || origin?.type || "pdf",
+          purpose: input.purpose ?? purpose,
+          visualStyle: input.visualStyle ?? visualStyle,
+        }),
         id: old?.id || id("t"),
         name: name(input.name || old?.name),
         english: textField(input.english ?? old?.english ?? "", 500),
@@ -598,12 +636,17 @@ export class Store {
         exampleIsSynthetic: true,
       };
       if (
+        typeof t.purpose !== "string" || typeof t.visualStyle !== "string" ||
         !Object.hasOwn(templatePurposes, t.purpose) ||
         !Object.hasOwn(templateStyles, t.visualStyle)
       )
         fail("INVALID_TEMPLATE_FACET", "模板用途或视觉风格无效");
       if (!["pdf", "pptx", "html"].includes(t.type))
         fail("INVALID_TYPE", "仅支持 PDF/PPTX/HTML");
+      if (t.visualStyle === "posters" && t.type !== "pdf")
+        fail("INVALID_TYPE", "海报分组仅支持 PDF 模板。", 422);
+      if (t.visualStyle === "pptx" && t.type !== "pptx")
+        fail("INVALID_TYPE", "PPTX 分组仅支持演示文稿模板。", 422);
       for (const k of ["starter", "example", "instructions", "format"])
         t[k] = textField(input[k] ?? old?.[k] ?? origin?.[k] ?? "");
       const baseConfig =
@@ -611,6 +654,8 @@ export class Store {
         origin?.renderConfig ??
         designDefaults(input.renderConfig ?? {}, t.type);
       t.renderConfig = inheritConfig(baseConfig, input.renderConfig);
+      if (!old && isArticle(t))
+        fail("TEMPLATE_INCOMPATIBLE", "当前仅提供 PDF、PPTX 和原生 HTML 模板。", 422);
       if ((old || origin) && isArticle(old || origin) !== isArticle(t))
         fail("SYNTAX_CHANGE", "切换正文语言请另建模板", 422);
       if (!t.starter.trim())
@@ -619,6 +664,7 @@ export class Store {
             ? "<main><h1>标题</h1></main>"
             : "# 标题\n\n";
       if (!t.example.trim()) t.example = t.starter;
+      if (origin && origin.type === t.type) Object.assign(t, templateMetadata(origin));
       Object.assign(t, templateContract(t));
       if (!old && input.sourceTemplateId) {
         const assets = await this.templateAssetFiles(input.sourceTemplateId);
@@ -643,19 +689,21 @@ export class Store {
   }
   async templateAssetFiles(tid, source) {
     const t = tid ? this.template(tid) : null,
-      root = t?.assets
-        ? path.join(this.dir, "custom-templates", t.id, "assets")
-        : path.join(this.templatesDir, "_assets"),
-      files = t?.assets
-        ? t.assets.map((a) => a.name)
-        : await fs.readdir(root).catch(() => []),
-      records = new Map(t?.assets?.map((a) => [a.name, a]) || []),
-      result = new Map();
+      sample = this.samples.get(tid);
     let text =
       source ??
       (t && !t.assets
         ? [t.starter, t.example, t.instructions, t.format].join("\n")
         : undefined);
+    if (text !== undefined && !text.includes("assets/")) return [];
+    const root = sample ? sampleArt : t?.assets
+        ? path.join(this.dir, "custom-templates", t.id, "assets")
+        : path.join(this.templatesDir, "_assets"),
+      files = sample ? sample.sampleAssets.map(a => a.name) : t?.assets
+        ? t.assets.map((a) => a.name)
+        : await fs.readdir(root).catch(() => []),
+      records = new Map((sample?.sampleAssets || t?.assets || []).map(a => [a.name, a])),
+      result = new Map();
     let added = true;
     while (added) {
       added = false;
@@ -708,19 +756,21 @@ export class Store {
     ]);
     this.project(pid);
     const requested = input.type === "vnote";
-    const t = input.templateId
-        ? this.template(input.templateId)
-        : requested
-          ? this.template("lab")
-          : null,
+    const t = input.templateId ? this.template(input.templateId) : null,
       type = requested ? "html" : input.type || t?.type || "pdf";
-    if (requested && !isArticle(t))
+    if (requested && t && !isArticle(t))
       fail("TEMPLATE_INCOMPATIBLE", "VNOTE 需 Markdown 交互模板", 422);
     if (!["pdf", "pptx", "html"].includes(type) || (t && t.type !== type))
       fail("INVALID_TYPE", "仅支持固定的 PDF/PPTX/HTML 类型，模板类型必须匹配");
+    // Existing Markdown authoring clients no longer depend on a sample template.
+    if (requested && !t) {
+      if (input.useExample)
+        fail("TEMPLATE_INCOMPATIBLE", "当前仅提供 PDF、PPTX 和 HTML 示例。", 422);
+      input = { ...input, renderConfig: { syntax: "markdown", ...input.renderConfig } };
+    }
     return this.serial.run(pid, async () => {
       const title = name(input.title);
-      this.unique(this.listNotes(pid), title);
+      this.uniqueNote(pid, title);
       const n = {
         id: id("n"),
         projectId: pid,
@@ -731,7 +781,7 @@ export class Store {
         content: textField(
           input.content ??
             (input.useExample ? t?.example : t?.starter) ??
-            (type === "html"
+            (type === "html" && !requested
               ? '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>' +
                 title +
                 "</title><body><main><h1>" +
@@ -751,10 +801,20 @@ export class Store {
           ? inheritConfig(t.renderConfig, input.renderConfig)
           : config(
               templateOrigin ||
-                Object.keys(input.renderConfig ?? {}).length ||
-                type === "html"
+                (!input.renderConfig?.overrides &&
+                  !input.renderConfig?.syntax &&
+                  (Object.keys(input.renderConfig ?? {}).length ||
+                    type === "html"))
                 ? (input.renderConfig ?? {})
-                : designDefaults({}, type),
+                : inheritConfig(
+                    designDefaults(
+                      input.renderConfig?.syntax
+                        ? { syntax: input.renderConfig.syntax }
+                        : {},
+                      type,
+                    ),
+                    input.renderConfig,
+                  ),
             ),
         isExample: isExample ?? input.useExample === true,
         revision: 1,
@@ -1002,7 +1062,8 @@ export class Store {
         }
         if (op === "delete") n.deletedAt = now();
         if (op === "restore") delete n.deletedAt;
-        if (!n.deletedAt) this.unique(this.listNotes(pid), n.title, n.id);
+        if (!n.deletedAt && (patch.title !== undefined || op === "restore"))
+          this.uniqueNote(pid, n.title, n.id);
         n.revision++;
         n.updatedAt = now();
         await this.commit(n);
@@ -1159,7 +1220,7 @@ export class Store {
       );
     return this.serial.run("move", async () => {
       const target = this.project(input.projectId);
-      this.unique(this.listNotes(target.id), source.title);
+      this.uniqueNote(target.id, source.title);
       return this.serial.run(pid, () =>
         this.serial.run(target.id, async () => {
           const current = this.note(pid, nid);
@@ -1170,7 +1231,7 @@ export class Store {
               "移动前检测到新的资产引用，请先处理资产归属",
               409,
             );
-          this.unique(this.listNotes(target.id), current.title);
+          this.uniqueNote(target.id, current.title);
           const newDir = this.ndir(target.id, nid);
           await fs.mkdir(path.dirname(newDir), { recursive: true });
           const journal = path.join(
@@ -1304,7 +1365,7 @@ export class Store {
         revision: 1,
         origin: "upload",
         ...metadata,
-        ...(mime.startsWith("image/") ? await imageInfo(bytes) : {}),
+        ...(mime.startsWith("image/") ? await imageInfo(bytes, mime) : {}),
         createdAt: now(),
         updatedAt: now(),
       };
@@ -1514,18 +1575,24 @@ export class Store {
       };
     });
   }
-  listExports(pid, nid) {
+  listExports(pid, nid, projectExport = clone) {
     this.note(pid, nid, true);
     return [...this.exports.values()]
       .filter((e) => e.noteId === nid)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map(clone);
+      .map(projectExport);
   }
   export(eid) {
     safeId(eid, "e");
     const e = this.exports.get(eid);
     if (!e) fail("NOT_FOUND", "成品不存在", 404);
     return clone(e);
+  }
+  exportTitle(receipt) {
+    // A move preserves the note ID and the frozen receipt's original project.
+    const note = this.notes.get(receipt.noteId);
+    if (!note) fail("NOT_FOUND", "文档不存在", 404);
+    return note.title;
   }
   async recordExport(receipt) {
     await atomic(
@@ -1559,6 +1626,11 @@ export class Store {
   }
   publicBinding(b) {
     const { tokenHash, ...safe } = b;
+    if (b.channel === "link" && b.status !== "revoked" && !(Date.parse(b.expiresAt) > Date.now())) {
+      safe.status = "expired";
+      safe.reason = "Agent 链接已过期，请重新复制";
+      return clone(safe);
+    }
     const project = this.projects.get(b.projectId),
       note = b.noteId && this.notes.get(b.noteId);
     if (
@@ -1573,21 +1645,41 @@ export class Store {
     }
     return clone(safe);
   }
-  async createBinding(input) {
-    whitelist(input, ["projectId", "noteId", "scope", "agent", "trigger"]);
+  async createBinding(input, { linkHours } = {}) {
+    whitelist(input, [
+      "projectId",
+      "noteId",
+      "scope",
+      "agent",
+      "trigger",
+      "allowDesign",
+    ]);
+    if (
+      input.allowDesign !== undefined &&
+      (typeof input.allowDesign !== "boolean" ||
+        (input.allowDesign && input.scope !== "write"))
+    )
+      fail("SCOPE_INVALID", "只有写入授权可以开启文档级设计调整", 422);
     this.project(input.projectId);
     if (input.noteId) this.note(input.projectId, input.noteId);
     if (!["read", "write"].includes(input.scope))
       fail("SCOPE_INVALID", "权限范围无效");
-    const token = crypto.randomBytes(32).toString("hex"),
+    if (linkHours !== undefined && ![1, 24, 168].includes(linkHours))
+      fail("SCOPE_INVALID", "链接有效期必须为 1 小时、24 小时或 7 天", 422);
+    const token = (linkHours ? "vn1_" : "") + crypto.randomBytes(32).toString("hex"),
       b = {
         id: id("b"),
         projectId: input.projectId,
         noteId: input.noteId || null,
         scope: input.scope,
+        allowDesign: input.allowDesign === true,
         agent: input.agent || "External Agent",
         trigger: input.trigger || "按需维护",
         createdAt: now(),
+        ...(linkHours ? {
+          channel: "link",
+          expiresAt: new Date(Date.now() + linkHours * 3600000).toISOString(),
+        } : {}),
         tokenHash: hash(token),
         status: "pending",
       };

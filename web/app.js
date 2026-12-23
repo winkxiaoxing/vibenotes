@@ -4,8 +4,8 @@ const vn = {
   latest: new Map(),
   exports: {},
   selected: {},
-  rendering: new Set(),
-  renderJobs: new Map(),
+  rendering: new Map(),
+  saving: new Map(),
   bases: new Map(),
   editors: new Map(),
   editorStates: new Map(),
@@ -16,6 +16,7 @@ const vn = {
   polling: false,
   library: new Map(),
   componentFamilies: [],
+  foundation: [],
   componentById: new Map(),
   familyByComponent: new Map(),
   changes: null,
@@ -61,11 +62,11 @@ function guard(fn) {
 function reportError(e) {
   console.error(e);
   toast(e.message || String(e));
-  if (e.code === "REVISION_CONFLICT")
+  if (e.code === "REVISION_CONFLICT" && e.noteId && isNoteDirty(e.noteId))
     modal(
       "版本冲突",
       `<p>外部修改已产生 r${e.details?.currentRevision}。你的草稿已保留。</p><p class="hint">请查看最新版本和草稿差异，合并后重新保存。</p>`,
-      `<button class="btn" onclick="closeModal()">保留草稿</button><button class="btn primary" onclick="vnResolveConflict()">查看并合并</button>`,
+      `<button class="btn" onclick="closeModal()">保留草稿</button><button class="btn primary" onclick="guard(()=>vnResolveConflict('${e.noteId}'))">查看并合并</button>`,
     );
   else if (
     e.details &&
@@ -84,6 +85,42 @@ function splitFormat(value) {
   const section = /^<!-- vn:effective -->\n([\s\S]*?)\n<!-- \/vn:effective -->\n{0,2}/.exec(value);
   return section ? {design:section[1],guidance:value.slice(section[0].length)} : {design:"",guidance:value};
 }
+// Keep the portable record intact in the editor, but show a readable page
+// index in previews. A damaged or unknown version stays visible as text.
+function formatGuidanceMarkup(value) {
+  const record = /<!-- vn:layout-guide -->([\s\S]*?)<!-- \/vn:layout-guide -->/.exec(value);
+  if (!record || record[1].length > 65536) return markdown(value);
+  let map;
+  try { map = JSON.parse(record[1]); } catch { return markdown(value); }
+  if (map?.schema !== "vibenotes.layout/1" || !Array.isArray(map.pages) ||
+      !map.pages.length || map.pages.length > 128 ||
+      !map.pages.every(p => typeof p?.layout === "string" && typeof p.role === "string"))
+    return markdown(value);
+  const rows = map.pages.map((p, i) => {
+    const info = [p.layout];
+    if (p.images > 0 && Number.isInteger(p.images)) info.push(`${p.images} 张图`);
+    if (p.evidence === "chart") info.push("可编辑图表");
+    if (p.evidence === "table") info.push("原生表格");
+    if (Array.isArray(p.points) && p.points.length === 2 && p.points[1] > 0 && p.points.every(Number.isInteger))
+      info.push(`${[...new Set(p.points)].join("–")} 组说明`);
+    if (typeof p.motion === "string" && p.motion !== "none") {
+      const [turn, build] = p.motion.split("+");
+      const transitions = { fade: "淡化", push: "推进", wipe: "擦除", none: "无切换" };
+      if (Object.hasOwn(transitions, turn))
+        info.push(transitions[turn] + (build === "objects" ? "＋对象动画" : build === "build" ? "＋分组淡入" : ""));
+    }
+    if (Array.isArray(p.controls) && p.controls.length) info.push(`${p.controls.length} 个控件`);
+    const chapter = map.target === "pptx" && typeof p.pin === "string" ? p.pin + " · " : "";
+    const fields = /^(review|folio)-/.test(p.layout) && Array.isArray(p.slots)
+      ? p.slots.filter(s => typeof s === "string" && s !== p.role).join("　")
+      : "";
+    return `<li><span>${String(i + 1).padStart(2, "0")}</span><div>${esc(chapter+p.role)}<small>${esc(info.join(" · "))}</small>${fields ? "<small>"+esc(fields)+"</small>" : ""}</div></li>`;
+  }).join("");
+  const title = map.target === "html" ? "章节与交互" : map.target === "pptx" ? "逐页版式与动效" : "版式与字段";
+  return markdown(value.slice(0,record.index)) +
+    `<details class="vn-layout-map"><summary>${title} · ${map.pages.length} 项</summary><ol>${rows}</ol></details>` +
+    markdown(value.slice(record.index + record[0].length));
+}
 function adaptNote(n) {
   const format = splitFormat(n.format);
   return {
@@ -93,7 +130,7 @@ function adaptNote(n) {
     rules: n.instructions,
     formatRules: format.guidance,
     effectiveDesign: format.design,
-    renderColumns: vn.registry?.layouts[n.renderConfig?.layoutId]?.columns || n.renderConfig?.columns || 1,
+    renderColumns: n.renderConfig?.overrides?.["paper.columns.count"] || n.renderConfig?.templateOverrides?.["paper.columns.count"] || vn.registry?.layouts[n.renderConfig?.overrides?.["layout.id"]||n.renderConfig?.templateOverrides?.["layout.id"]||n.renderConfig?.layoutId]?.columns || n.renderConfig?.columns || 1,
     template: n.templateId || "blank",
     tplVersion: n.templateVersion,
     rev: n.revision,
@@ -117,6 +154,7 @@ function adaptTemplate(t) {
   const format = splitFormat(t.format);
   return {
     ...t,
+    foundation: t.foundation || t.showcase,
     body: t.example,
     starterBody: t.starter,
     rules: t.instructions,
@@ -161,24 +199,10 @@ function acceptNote(raw) {
   else notes[i] = item;
   return item;
 }
-async function refreshData({ paint = true } = {}) {
-  const s = await api("/api/snapshot");
-  vn.workspace = s.workspace;
-  state.workspace = s.workspace.name;
-  vn.caps = s.capabilities;
+function installCatalog(s) {
+  vn.builtinTemplates = s.templates.filter(t => !t.sample && !isVNote(t)).map(adaptTemplate);
+  vn.previews = s.previews;
   vn.registry = s.designRegistry;
-  projects = s.projects.map((p) => ({
-    ...p,
-    desc: p.description,
-    rules: p.instructions,
-  }));
-  for (const n of s.notes) {
-    vn.latest.set(n.id, n);
-    if (!isNoteDirty(n.id)) acceptNote(n);
-  }
-  const ids = new Set(s.notes.map((n) => n.id));
-  notes = notes.filter((n) => ids.has(n.id) || isNoteDirty(n.id));
-  templates = s.templates.map(adaptTemplate);
   p1Components.splice(0, p1Components.length, ...s.components);
   vn.componentFamilies = s.componentFamilies;
   vn.libraryTaxonomy = s.libraryTaxonomy;
@@ -193,31 +217,84 @@ async function refreshData({ paint = true } = {}) {
       ]),
     ),
   );
-  p1Assets = Object.fromEntries(
-    Object.entries(s.assets).map(([p, a]) => [
-      p,
-      a.map((x) => ({
-        ...x,
-        date: x.updatedAt.slice(0, 10),
-        data: `/api/projects/${p}/assets/${x.id}/content`,
-      })),
-    ]),
-  );
-  connections = s.bindings.map((b) => ({
+  vn.foundation = (s.foundation || []).map(({id:expressionId, group, cases, ...entry}) => {
+    const [first,...variants]=cases;
+    const family={...entry, id:first.id,expressionId,expressionType:group,foundation:true,formats:first.formats,variants,cases};
+    for(const member of cases){
+      const {snippet,slideSnippet,...info}=member;
+      vn.componentById.set(member.id,{...info,notes:entry.boundary,snippets:{pdf:snippet,pptx:slideSnippet||snippet,html:snippet}});
+      vn.familyByComponent.set(member.id,family);
+    }
+    return family;
+  });
+}
+function setTemplates(custom) {
+  templates = vn.builtinTemplates.concat(custom.filter(t => !t.sample && !isVNote(t)).map(adaptTemplate));
+}
+function libraryPreview(kind, id, format) {
+  return vn.previews?.[[kind, id, format].join("/")];
+}
+function libraryCover(kind, id, format, inside = false) {
+  const entry = libraryPreview(kind, id, format);
+  const version = (inside && entry?.inside) || entry?.cover;
+  return `/api/${kind}/${encodeURIComponent(id)}/thumbnail?format=${format}&size=card` +
+    (inside ? "&side=inside" : "") + (version ? "&v=" + version : "");
+}
+function setBindings(bindings) {
+  connections = bindings.map((b) => ({
     ...b,
     target: b.noteId || b.projectId,
     kind: b.noteId ? "note" : "project",
-    scope: b.scope === "write" ? "读写" : "只读",
+    scope: b.scope === "write" ? (b.allowDesign ? "读写 · 含设计" : "读写") : "只读",
     status:
       b.status === "revoked"
         ? "已撤销"
+        : b.status === "expired"
+          ? "已过期"
         : b.status === "unavailable"
           ? "目标不可用"
           : b.status === "verified"
             ? "已验证"
             : "待接入",
   }));
+}
+function projectView(p) {
+  return { ...p, desc: p.description, rules: p.instructions };
+}
+function acceptProject(p) {
+  const i = projects.findIndex(item => item.id === p.id);
+  if (i < 0) projects.push(projectView(p));
+  else projects[i] = projectView(p);
+  p1Assets[p.id] ??= [];
+}
+function assetViews(pid, assets) {
+  return assets.map(x => ({ ...x, date: x.updatedAt.slice(0, 10),
+    data: `/api/projects/${pid}/assets/${x.id}/content` }));
+}
+async function refreshData({ paint = true } = {}) {
+  const [s, catalog] = await Promise.all([
+    api("/api/snapshot?view=workbench"),
+    vn.builtinTemplates ? null : api("/api/workbench/catalog"),
+  ]);
+  if (catalog) installCatalog(catalog);
+  vn.workspace = s.workspace;
+  state.workspace = s.workspace.name;
+  vn.caps = s.capabilities;
+  projects = s.projects.map(projectView);
+  for (const n of s.notes) {
+    vn.latest.set(n.id, n);
+    if (!isNoteDirty(n.id)) acceptNote(n);
+  }
+  const ids = new Set(s.notes.map(n => n.id));
+  notes = notes.filter(n => ids.has(n.id) || isNoteDirty(n.id));
+  setTemplates(s.templates);
+  p1Assets = Object.fromEntries(Object.entries(s.assets).map(([pid, items]) => [pid, assetViews(pid, items)]));
+  setBindings(s.bindings);
   recentIds = s.workspace.recent || [];
+  // Same server snapshot as the notes, including the latest real receipt
+  // for restored panes. The first idle poll can now return 304.
+  vn.changes = s.changes;
+  for (const receipt of s.latestExports) rememberExport(receipt);
   if (!projects.some((p) => p.id === state.project))
     state.project = projects[0]?.id || null;
   if (paint) render();
@@ -232,6 +309,7 @@ p1SaveAssets = function () {
 const originalHeader = header;
 header = function () {
   originalHeader();
+  handbook.headerState();
   $("#statusbar").innerHTML =
     `<span><span class="dot"></span>本地工作空间</span><span id="saveStatus">${ic("check")} ${state.dirty ? "有未保存修改" : "已保存"}</span><span class="grow"></span><span class="optional">${ic("bot")} ${connections.filter((c) => c.status === "已验证").length} 个已验证连接</span><span class="badge">VibeNotes · 2.0</span>`;
   $(".profile")?.setAttribute("title", "本地用户");
@@ -240,21 +318,82 @@ header = function () {
   $(".profile .avatar").textContent = "本";
 };
 copyLink = function (kind, id) {
-  const n = notes.find((n) => n.id === id);
-  copyText(
-    location.origin +
-      "/?project=" +
-      (kind === "note" ? n.project : id) +
-      (kind === "note" ? "&note=" + id : ""),
-  );
+  const doc = kind === "note" ? notes.find(n => n.id === id) : null;
+  const projectId = doc?.project || id;
+  const project = projects.find(p => p.id === projectId);
+  if (!project || (kind === "note" && !doc)) return toast("目标已变动，请刷新后重试");
+  const ordinary = location.origin + "/?project=" + projectId + (doc ? "&note=" + doc.id : "");
+  const caption = doc ? "文档" : "项目";
+  modal("复制" + caption + "链接",
+    `<div class="vn-link-target">${ic(doc ? "file" : "folder")}<strong>${esc(doc?.title || project.name)}</strong></div>
+    <p class="hint">将完整链接和写作要求一起发给可访问本机服务的 Agent。保持 VibeNotes 运行，无需另配 MCP。</p>
+    <div class="vn-create-fields">
+      <div class="field"><label for="vnLinkScope">Agent 权限</label><select id="vnLinkScope">
+        <option value="write">${doc ? "仅维护这篇正文" : "新建和维护项目文档"}</option>
+        <option value="read">只读</option></select></div>
+      <div class="field"><label for="vnLinkHours">有效期</label><select id="vnLinkHours">
+        <option value="1">1 小时</option><option value="24" selected>24 小时</option><option value="168">7 天</option></select></div>
+    </div>
+    <p class="vn-link-hint" id="vnLinkHint"></p>
+    ${(doc ? isNoteDirty(id) : notes.some(n => n.project === projectId && isNoteDirty(n.id))) ? '<p class="hint">当前有未保存的草稿。Agent 读取的是上次保存的版本。</p>' : ""}
+    <p class="hint">完整链接含临时凭据，只发给可信的本机 Agent。可在「Agent 连接」撤销。普通链接仅用于定位。</p>`,
+    '<button class="btn" id="vnCopyOrdinary">复制普通链接</button><button class="btn primary" id="vnCopyAgentLink">复制 Agent 编写链接</button>');
+  const button = $("#vnCopyAgentLink"), scope = $("#vnLinkScope"), hours = $("#vnLinkHours");
+  const describe = () => {
+    const writable = scope.value === "write";
+    button.textContent = writable ? "复制 Agent 编写链接" : "复制 Agent 只读链接";
+    $("#vnLinkHint").textContent = (doc ? "仅限本篇文档" : "涵盖项目内全部文档") +
+      "，含项目共享资产和读写说明。" + (writable ? "可保存正文、校验和生成成品，不能删除或改动规范。" : "只能读取，不能修改或生成。");
+  };
+  describe();
+  scope.onchange = describe;
+  $("#vnCopyOrdinary").onclick = () => { closeModal(); copyText(ordinary); };
+  button.onclick = () => guard(async () => {
+    if (button.disabled) return;
+    const workspace = vn.workspace.id;
+    button.disabled = scope.disabled = hours.disabled = $("#vnCopyOrdinary").disabled = true;
+    try {
+      const { binding, href } = await api("/api/agent-links", {
+        method: "POST",
+        body: { projectId, noteId: doc?.id || null, scope: scope.value, hours: Number(hours.value) },
+      });
+      if (workspace !== vn.workspace.id) return;
+      if (!button.isConnected) {
+        await api("/api/bindings/" + binding.id + "/revoke", { method: "POST" });
+        return;
+      }
+      const address = location.origin + href;
+      try {
+        await navigator.clipboard.writeText(address);
+        if (button.isConnected) closeModal();
+        toast("已复制 Agent " + (binding.scope === "write" ? "编写" : "只读") + "链接，有效期 " + hours.selectedOptions[0].textContent);
+      } catch {
+        if (button.isConnected) {
+          modal("手动复制 Agent 链接",
+            '<p class="hint">剪贴板不可用，请复制完整链接。仅在此处显示一次。</p><div class="field"><textarea id="vnLinkFallback" rows="4" readonly></textarea></div>',
+            '<button class="btn primary" onclick="closeModal()">完成</button>');
+          const field = $("#vnLinkFallback");
+          field.value = address;
+          field.select();
+        }
+      }
+      setBindings(await api("/api/bindings"));
+      header();
+      if (["agents", "project"].includes(state.view)) render();
+    } finally {
+      if (button.isConnected) button.disabled = scope.disabled = hours.disabled = $("#vnCopyOrdinary").disabled = false;
+    }
+  });
 };
 const shellSidebar = renderSidebar;
 renderSidebar = function () {
   shellSidebar();
+  const templatesEntry = document.querySelector(`#sidebar button[onclick="go('templates')"]`);
+  templatesEntry?.insertAdjacentHTML("beforebegin",row("book","文档规范库","go('standards')",state.view === "standards"));
   const aboutButton = $('#sidebar button[onclick="about()"] .label');
   if (aboutButton) aboutButton.textContent = "关于";
   const actions = {
-    mine: "blue", recent: "violet", templates: "violet", components: "teal",
+    mine: "blue", recent: "violet", standards: "blue", templates: "violet", components: "teal",
     agents: "blue", rules: "teal", openSearch: "blue", openProject: "blue",
     openProjectSync: "teal", p1OpenAssets: "teal", openFiles: "gold", toggleProject: "gold",
   };
@@ -424,21 +563,26 @@ function draftChanged(n, t, value, el) {
   if (!vn.bases.has(n.id))
     vn.bases.set(n.id, vn.raw.get(n.id)?.revision || n.rev);
   const key = draftKey(n.id, t);
-  if (value === noteText(current, t)) drafts.delete(key);
+  if (value === noteText(current, t) && !vn.saving.has(n.id)) drafts.delete(key);
   else drafts.set(key, value);
-  if (!isNoteDirty(n.id)) vn.bases.delete(n.id);
+  if (!isNoteDirty(n.id)) {
+    vn.bases.delete(n.id);
+    retryExternalChange(n.id);
+  }
   state.dirty = drafts.size > 0;
   el.querySelector(".chars").textContent = value.length + " 字符";
   document
     .querySelectorAll(`[data-file-dirty="${n.id}"]`)
     .forEach((d) => (d.innerHTML = isNoteDirty(n.id) ? "●" : "×"));
   $("#saveStatus").textContent = state.dirty ? "● 有未保存修改" : "✓ 已保存";
-  saveDraftCache();
+  // Keep the live draft synchronous. Batch only the recovery copy.
+  vn.draftTimer ??= setTimeout(saveDraftCache, 150);
 }
 function mountGroupEditor(el, group, n, tab) {
   const ta = el.querySelector(".codearea");
   if (!ta || !n || vn.editors.has(el)) return;
   const key = draftKey(n.id, tab),
+    previousState = vn.editorStates.get(key),
     preview = el.querySelector(".preview-content"),
     panes = el.querySelector(".panes"),
     host = document.createElement("div"),
@@ -455,10 +599,10 @@ function mountGroupEditor(el, group, n, tab) {
       if (entry.mirroring) return;
       draftChanged(n, tab, value, el);
       if (tab !== "content") preview.innerHTML = groupPreview(group, n, tab, value);
-    }, vn.editorStates.get(key), (selection) => {
+    }, previousState, (selection) => {
       if (tab === "content" && !entry.mirroring) queueSourceSelection(el, entry, selection);
     });
-  VNEditor.replace(entry.view, ta.value);
+  if (previousState) VNEditor.replace(entry.view, ta.value);
   entry.mirroring = false;
   vn.editors.set(el, entry);
   ta.addEventListener("input", () => VNEditor.replace(entry.view, ta.value));
@@ -471,6 +615,8 @@ function mountGroupEditor(el, group, n, tab) {
   });
 }
 function saveDraftCache() {
+  clearTimeout(vn.draftTimer);
+  vn.draftTimer = null;
   try {
     sessionStorage.setItem(
       "vn-drafts",
@@ -480,8 +626,16 @@ function saveDraftCache() {
         bases: [...vn.bases],
       }),
     );
-  } catch {}
+  } catch {
+    if (drafts.size && !vn.draftWarning) {
+      vn.draftWarning = true;
+      toast("会话缓存空间不足，草稿仍在编辑器中，请及时保存");
+    }
+  }
 }
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && vn.draftTimer) saveDraftCache();
+});
 function saveUISession() {
   if (!vn.booted) return;
   try {
@@ -497,10 +651,21 @@ function saveUISession() {
     );
   } catch {}
 }
+function rememberExport(receipt) {
+  const id = receipt.noteId;
+  const items = vn.exports[id] || [];
+  if (!items.some(item => item.id === receipt.id))
+    vn.exports[id] = [receipt, ...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
 async function loadExports(n) {
-  const data = await api(endpoint(n) + "/exports");
+  const workspace = vn.workspace.id;
+  const data = await api(endpoint(n) + "/exports?summary=1");
+  if (workspace !== vn.workspace?.id) return [];
+  // A render can finish while a previous list request is in flight.
+  const latest = vn.exports[n.id]?.[0];
   vn.exports[n.id] = data;
-  return data;
+  if (latest && (!data.length || latest.createdAt > data[0].createdAt)) rememberExport(latest);
+  return vn.exports[n.id];
 }
 const shellOpen = openNote;
 openNote = function (id, which) {
@@ -523,25 +688,34 @@ openNote = function (id, which) {
   shellOpen(id, which);
   const n = notes.find((n) => n.id === id);
   if (n) {
-    guard(async () => {
-      await loadExports(n);
-      refreshPreviews(id);
-    });
+    if (vn.changes?.exports.some(e => e.noteId === id && (!vn.exports[id]?.length || e.createdAt > vn.exports[id][0].createdAt)))
+      guard(async () => {
+        await loadExports(n);
+        refreshPreviews(id);
+      });
     guard(() => api(endpoint(n) + "/visit", { method: "POST", body: {} }));
   }
 };
 saveGroup = async function (i) {
-  const g = groups[i],
-    n = notes.find((n) => n.id === g?.active);
-  if (!n) return;
+  const id = groups[i]?.active;
+  if (!id) return false;
+  while (vn.saving.has(id)) {
+    if (!await vn.saving.get(id)) return false;
+    if (!isNoteDirty(id)) return true;
+  }
+  const n = notes.find(item => item.id === id);
+  if (!n) return false;
+  const pending = saveDrafts(n);
+  vn.saving.set(id, pending);
+  try { return await pending; }
+  finally { vn.saving.delete(id); }
+};
+const editableFields = [["content", "content"], ["instructions", "instructions"], ["formatRules", "format"]];
+async function saveDrafts(n) {
   const patch = {
     expectedRevision: vn.bases.get(n.id) || vn.raw.get(n.id).revision,
   };
-  for (const [tab, field] of [
-    ["content", "content"],
-    ["instructions", "instructions"],
-    ["formatRules", "format"],
-  ]) {
+  for (const [tab, field] of editableFields) {
     const value = drafts.get(draftKey(n.id, tab));
     if (value !== undefined) patch[field] = value;
   }
@@ -552,10 +726,10 @@ saveGroup = async function (i) {
   $("#saveStatus").textContent = "保存中…";
   try {
     const saved = await api(endpoint(n), { method: "PATCH", body: patch });
-    acceptNote(saved);
-    for (const [tab, field] of [["content", "content"], ["instructions", "instructions"], ["formatRules", "format"]]) {
+    const current = acceptNote(saved);
+    for (const [tab, field] of editableFields) {
       const key = draftKey(n.id, tab);
-      if (drafts.get(key) === patch[field]) drafts.delete(key);
+      if (drafts.get(key) === patch[field] || drafts.get(key) === noteText(current, tab)) drafts.delete(key);
     }
     if (isNoteDirty(n.id)) vn.bases.set(n.id, saved.revision);
     else vn.bases.delete(n.id);
@@ -563,6 +737,8 @@ saveGroup = async function (i) {
     saveDraftCache();
     header();
     renderSidebar();
+    for (const button of document.querySelectorAll(`[data-file-dirty="${n.id}"]`))
+      button.textContent = isNoteDirty(n.id) ? "●" : "×";
     refreshPreviews(n.id);
     toast("已保存 r" + saved.revision);
     if (tabsAutoRender() && !vn.switchAfterSave && !isNoteDirty(n.id))
@@ -573,36 +749,65 @@ saveGroup = async function (i) {
       e.code === "REVISION_CONFLICT"
         ? "版本冲突 · 草稿已保留"
         : "保存失败 · 草稿已保留";
+    saveDraftCache();
+    e.noteId = n.id;
     reportError(e);
     return false;
   }
-};
+}
 saveNote = function () {
   return saveGroup(activeGroup);
 };
+restoreRules = function () {
+  const n = note(), tab = getTab(groups[activeGroup]), entry = vn.editors.get(getGroupEl(activeGroup));
+  if (!entry || !["formatRules", "instructions"].includes(tab)) return;
+  const prompt = n.templateId ? "将当前说明替换为模板默认说明？保存后生效。" : "恢复文档创建时的说明？保存后生效。";
+  if (!confirm(prompt)) return;
+  guard(async () => {
+    // Archived templates are addressable but absent from the gallery. Never
+    // use the last visible template as a fallback for an unknown ID.
+    const source = n.templateId
+      ? await api("/api/templates/" + encodeURIComponent(n.templateId))
+      : await api(endpoint(n) + "/history/1");
+    if (vn.editors.get(getGroupEl(activeGroup)) !== entry) return;
+    const text = tab === "instructions" ? source.instructions : splitFormat(source.format).guidance;
+    VNEditor.replace(entry.view, text);
+  });
+};
 const tabsAutoRender = () => localStorage.getItem("vn-auto-render") !== "false";
-async function vnResolveConflict() {
-  const n = note(),
-    latest = await api(endpoint(n));
-  vn.latest.set(n.id, latest);
-  const draft = drafts.get(draftKey(n.id, "content")) ?? n.body;
-  modal(
-    "合并外部修改",
-    `<p class="hint">左侧为最新 r${latest.revision}，右侧为保留的草稿。编辑合并结果后，仍需 Ctrl+S 保存。</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>最新保存版本</label><textarea rows="16" readonly>${esc(latest.content)}</textarea></div><div class="field"><label>合并后的正文</label><textarea id="vnMerge" rows="16">${esc(draft)}</textarea></div></div>`,
-    `<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="vnAcceptMerge('${n.id}')">使用合并草稿</button>`,
-    true,
-  );
-}
-function vnAcceptMerge(id) {
-  const latest = vn.latest.get(id),
-    merged = $("#vnMerge").value;
-  acceptNote(latest);
-  vn.bases.set(id, latest.revision);
-  drafts.set(draftKey(id, "content"), merged);
-  state.dirty = true;
-  closeModal();
-  render();
-  saveDraftCache();
+async function vnResolveConflict(id = note().id) {
+  const n = notes.find(item => item.id === id);
+  if (!n) return;
+  const latest = await api(endpoint(n)), current = adaptNote(latest);
+  const fields = editableFields.filter(([tab]) => drafts.has(draftKey(id, tab)));
+  if (!fields.length) fields.push(["content"]);
+  const labels = { content: "正文", instructions: "读写说明", formatRules: "格式规范" };
+  const rows = fields.map(([tab]) => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="field"><label>最新${labels[tab]}</label><textarea rows="12" readonly>${esc(noteText(current, tab))}</textarea></div>
+    <div class="field"><label>合并后的${labels[tab]}</label><textarea id="vnMerge${tab === "content" ? "" : tab}" data-merge="${tab}" rows="12">${esc(drafts.get(draftKey(id, tab)) ?? noteText(n, tab))}</textarea></div></div>`).join("");
+  modal("合并外部修改",
+    `<p class="hint">${esc(n.title)} · 左侧为最新 r${latest.revision}，右侧为保留的草稿。合并后仍需 Ctrl+S 保存。</p>${rows}`,
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="vnAcceptMerge">使用合并草稿</button>', true);
+  // Bind approval to exactly the version displayed, even if a poll or
+  // refresh returns another remote update while the dialog is open.
+  $("#vnAcceptMerge").onclick = () => {
+    acceptNote(latest);
+    for (const input of document.querySelectorAll("#modalroot [data-merge]")) {
+      const key = draftKey(id, input.dataset.merge);
+      if (input.value === noteText(current, input.dataset.merge)) drafts.delete(key);
+      else drafts.set(key, input.value);
+    }
+    if (isNoteDirty(id)) vn.bases.set(id, latest.revision);
+    else vn.bases.delete(id);
+    // A recovered draft can already be displayed on the latest persisted
+    // revision. The merge must still replace the editor text in that case.
+    for (const [element, entry] of vn.editors)
+      if (entry.n.id === id) element.vnSignature = null;
+    state.dirty = drafts.size > 0;
+    closeModal();
+    render();
+    saveDraftCache();
+  };
 }
 closeFile = function (i, id) {
   const close = () => {
@@ -623,6 +828,15 @@ closeFile = function (i, id) {
     `<button class="btn" onclick="closeModal()">取消</button><button class="btn" onclick="vnDiscardClose(${i},'${id}')">放弃并关闭</button><button class="btn primary" onclick="vnSaveClose(${i},'${id}')">保存并关闭</button>`,
   );
 };
+function retryExternalChange(id) {
+  const remote = vn.changes?.notes.find(item => item.id === id);
+  if (remote && (remote.deletedAt || remote.revision !== vn.raw.get(id)?.revision ||
+      notes.find(item => item.id === id)?.externalArchived)) {
+    // The last feed entry was intentionally skipped to protect a draft.
+    vn.changes = null;
+    queueMicrotask(poll);
+  }
+}
 function vnDiscardClose(i, id) {
   for (const t of ["content", "instructions", "formatRules"])
     drafts.delete(draftKey(id, t));
@@ -630,6 +844,7 @@ function vnDiscardClose(i, id) {
   state.dirty = drafts.size > 0;
   closeModal();
   closeFile(i, id);
+  retryExternalChange(id);
   saveDraftCache();
 }
 async function vnSaveClose(i, id) {
@@ -665,11 +880,11 @@ function actualMarkup(n, g) {
 }
 const ruleGroupPreview = groupPreview;
 groupPreview = function (g, n, t, src) {
-  if (t === "formatRules" && n.effectiveDesign) {
+  if (t === "formatRules" && (n.effectiveDesign || src.includes("<!-- vn:layout-guide -->"))) {
     const editable=splitFormat(src).guidance;
     return '<div class="instr-panel"><h2>格式规范</h2><div class="rule-card">'+
-      markdown(n.effectiveDesign)+'</div><div class="rule-card"><h4>专业创作指导 · 可编辑</h4>'+
-      markdown(editable)+'</div></div>';
+      markdown(n.effectiveDesign || "")+'</div><div class="rule-card"><h4>专业创作指导 · 可编辑</h4>'+
+      formatGuidanceMarkup(editable)+'</div></div>';
   }
   if (t !== "content") return ruleGroupPreview(g, n, t, src);
   return actualMarkup(n, g);
@@ -749,46 +964,66 @@ function reconcilePreview(groupEl, n, group) {
   if (entry && fresh) queueSourceSelection(groupEl, entry, entry.view.state.selection.main);
 }
 async function renderDocument(id) {
-  const n = notes.find((n) => n.id === id);
-  if (!n || vn.rendering.has(id)) return;
+  const n = notes.find(item => item.id === id);
+  if (!n) return;
   if (isNoteDirty(id)) {
     toast("请先保存草稿再生成");
     return;
   }
-  vn.rendering.add(id);
-  const jobId =
-    "j_" +
-    [...crypto.getRandomValues(new Uint8Array(12))]
-      .map((byte) => byte.toString(16).padStart(2, "0"))
-      .join("");
-  vn.renderJobs.set(id, jobId);
-  refreshPreviews(id);
-  try {
-    const e = await api(endpoint(n) + "/render", {
-      method: "POST",
-      body: { expectedRevision: n.rev, format: n.type, jobId },
-    });
-    await loadExports(n);
-    toast(`已生成 ${isVNote(n)?"VNOTE / HTML":n.type.toUpperCase()} · r${e.revision} · ${e.pages} 页/节`);
-    return e;
-  } catch (e) {
-    if (e.code === "RENDER_CANCELLED") {
-      toast(e.message);
+  // Share one job for the same revision. If several saves arrive during a
+  // render only the newest clean revision will pass this check afterwards.
+  const active = vn.rendering.get(id);
+  if (active) {
+    if (active.revision === n.rev) return active.promise;
+    await active.promise.catch(() => {});
+    if (active.cancelled || isNoteDirty(id) || vn.raw.get(id)?.revision !== n.rev) return;
+    return renderDocument(id);
+  }
+  const job = {
+    revision: n.rev,
+    id: "j_" + [...crypto.getRandomValues(new Uint8Array(12))]
+      .map(byte => byte.toString(16).padStart(2, "0")).join(""),
+  };
+  vn.rendering.set(id, job);
+  // Load the reader in parallel with publication, without blocking a
+  // successful export if this particular browser cannot display a PDF.
+  if (n.type !== "html") {
+    const workspace = vn.workspace.id;
+    void pdfJS().then((module) => {
+      if (vn.booted && vn.workspace.id === workspace) sharedPDFWorker(module);
+    }).catch(() => {});
+  }
+  const selected = vn.selected[id];
+  job.promise = api(endpoint(n) + "/render", {
+    method: "POST",
+    body: { expectedRevision: n.rev, format: n.type, jobId: job.id },
+  }).then(receipt => {
+    rememberExport(receipt);
+    if (vn.selected[id] === selected && vn.raw.get(id)?.revision === receipt.revision)
+      delete vn.selected[id];
+    toast(`已生成 ${isVNote(n) ? "VNOTE / HTML" : n.type.toUpperCase()} · r${receipt.revision} · ${receipt.pages} 页/节`);
+    return receipt;
+  }).catch(error => {
+    if (error.code === "RENDER_CANCELLED") {
+      toast(error.message);
       return;
     }
-    reportError(e);
-    throw e;
-  } finally {
+    // A queued job can become outdated before the server freezes its input.
+    if (error.code === "REVISION_CONFLICT" && vn.raw.get(id)?.revision > n.rev) return;
+    throw error;
+  }).finally(() => {
     vn.rendering.delete(id);
-    vn.renderJobs.delete(id);
     refreshPreviews(id);
-  }
+  });
+  refreshPreviews(id);
+  return job.promise;
 }
 async function vnCancelRender(id) {
-  const n = notes.find((n) => n.id === id),
-    jobId = vn.renderJobs.get(id);
-  if (n && jobId)
-    await api(endpoint(n) + "/render/" + jobId + "/cancel", { method: "POST" });
+  const n = notes.find(item => item.id === id), job = vn.rendering.get(id);
+  if (n && job) {
+    job.cancelled = true;
+    await api(endpoint(n) + "/render/" + job.id + "/cancel", { method: "POST" });
+  }
 }
 let pdfModule;
 const vnPDFBytes = new Map();
@@ -817,7 +1052,8 @@ async function vnReadPDF(url, signal) {
       }
     }
   }
-  return { ...result, bytes: result.bytes.slice() }; // PDF.js transfers the copy to its worker.
+  // PDF.js transfers the buffer. Copy only when retaining the original.
+  return vnPDFBytes.get(url) === result ? { ...result, bytes: result.bytes.slice() } : result;
 }
 async function pdfJS() {
   if (!pdfModule) {
@@ -1008,8 +1244,7 @@ function clearArtifactTasks(root) {
     }
   for (const [host, task] of vn.pdfTasks || []) {
     if (root === document || root.contains(host)) {
-      task.vnCleanup?.();
-      task.destroy().catch(() => {});
+      releasePDF(host, task);
       vn.pdfTasks.delete(host);
     }
   }
@@ -1030,7 +1265,8 @@ groupZoom = function (i, step) {
 };
 const previewWheelTime = new WeakMap();
 function changeLibraryPreviewZoom(host, step) {
-  const zoom = step === 0 ? 100 : Math.max(40, Math.min(160, (Number(host.dataset.zoom) || 100) + step));
+  const initial = Number(host.dataset.defaultZoom) || 100;
+  const zoom = step === 0 ? initial : Math.max(40, Math.min(160, (Number(host.dataset.zoom) || initial) + step));
   if (Number(host.dataset.zoom) !== zoom) {
     host.dataset.zoom = String(zoom);
     host.vnApplyZoom?.();
@@ -1123,8 +1359,9 @@ function vnExportPanel({ name, detail, choices, prepare }) {
     }
   });
 }
-function vnExportDocument(n, selected) {
-  const receipt = activeReceipt(n);
+function vnExportDocument(n, selected, pinned) {
+  const receipt = pinned || vn.exports[n.id]?.find(e => e.revision === n.rev);
+  const revision = n.rev;
   const kinds = [
     ...(isVNote(n)?[
       {id:"vnote",label:"VNOTE · 发布包",name:n.title+".vnote"},
@@ -1140,7 +1377,8 @@ function vnExportDocument(n, selected) {
   if (selected && !kinds.some(({ id }) => id === selected)) return toast("此文档类型不支持该导出");
   vnExportPanel({
     name: n.title,
-    detail: (receipt ? `成品 r${receipt.revision} · ` : "成品将按已保存正文生成 · ") + `正文 r${n.rev}`,
+    detail: (receipt ? `成品 r${receipt.revision} · ` : "成品将按已保存正文生成 · ") +
+      `正文 r${revision}` + (isNoteDirty(n.id) ? " · 成品不含未保存的草稿" : ""),
     choices: selected ? kinds.filter(({ id }) => id === selected) : kinds,
     async prepare(kind) {
       const blob = (content) => ({ blob: new Blob([content], { type: "text/plain;charset=utf-8" }) });
@@ -1155,8 +1393,13 @@ function vnExportDocument(n, selected) {
         case "zip":
           if (n.type !== "html") return { url: endpoint(n) + "/source-package" };
       }
+      if (!pinned && (vn.saving.has(n.id) || vn.raw.get(n.id)?.revision !== revision))
+        throw new Error("正文正在保存或版本已变化，请确认最新修订后重新导出");
+      if (!receipt && isNoteDirty(n.id)) throw new Error("请先保存草稿再生成成品");
       const e = receipt || await renderDocument(n.id);
-      if (!e) return null;
+      if (!e) throw new Error("未生成成品，导出已停止");
+      if (!pinned && (e.revision !== revision || vn.raw.get(n.id)?.revision !== revision))
+        throw new Error("生成期间正文已更新，请确认最新修订后重新导出");
       if(kind==="vnote"||kind==="authoring"){
         if(!e.vnote)throw new Error("请先生成增强文档成品");
         return {url:e.vnote.url+(kind==="authoring"?"?kind=authoring":"")};
@@ -1178,7 +1421,7 @@ exportAs = function (kind) {
 function vnExportReceipt(id) {
   const n = notes.find((note) => vn.exports[note.id]?.some((receipt) => receipt.id === id));
   const receipt = n && vn.exports[n.id].find((item) => item.id === id);
-  if (receipt?.vnote) return vnExportDocument(n);
+  if (receipt?.vnote) return vnExportDocument(n, undefined, receipt);
   if (receipt) vnDownload(receipt.url + "?download=1", n.title + "." + n.type, `成品 r${receipt.revision} · 正文 r${n.rev}`);
 }
 async function vnReview(eid) {
@@ -1204,24 +1447,39 @@ openNew = function (pid, preferredId = "daily") {
   newTarget = pid;
   modal("新建 Note",
     `<div class="vn-create-fields"><div class="field"><label for="newTitle">文档名称</label><input id="newTitle" placeholder="例如：系统架构说明"></div>
-    <div class="field"><label for="newFormat">文档格式</label><select id="newFormat" onchange="updateNewFormat()"><option value="pdf">PDF · 出版文档</option><option value="pptx">PPTX · 演示文稿</option><option value="html">HTML · 交互文档</option><option value="vnote">VNOTE · 交互出版</option></select></div></div>
+    <div class="field"><label for="newFormat">文档格式</label><select id="newFormat" onchange="updateNewFormat()"><option value="pdf">PDF · 出版文档</option><option value="pptx">PPTX · 演示文稿</option><option value="html">HTML · 交互文档</option></select></div></div>
     <fieldset class="vn-template-field"><legend>使用模板</legend><div id="newTemplate" class="vn-template-choices" onchange="vnUpdateStarter()"></div></fieldset>
-    <label class="vn-option"><input id="newUseExample" type="checkbox">从完整示例开始</label>`,
+    <div id="newLogOptions" hidden><div class="vn-create-fields">
+      <div class="field"><label for="newLogDate">起始日期</label><input id="newLogDate" type="date" required min="0001-01-01" max="9999-12-24" oninput="vnUpdateStarter()"></div>
+      <div class="field"><label for="newLogSpan">工作日志 · 一天一页</label><select id="newLogSpan" onchange="vnUpdateStarter()">
+        <option value="one">当天一页</option><option value="workweek">五天，跳过周末</option><option value="week">连续七天</option><option value="empty">单日空稿，日期留空</option>
+      </select></div>
+    </div></div>
+    <label class="vn-option"><input id="newUseExample" type="checkbox" onchange="vnUpdateStarter()">使用模板中的预览内容</label>`,
     '<button class="btn" onclick="closeModal()">取消</button><button id="vnCreateNote" class="btn primary" onclick="guard(createNote)">创建 Note</button>', true);
   const preferred=templates.find(t=>t.id===preferredId);
-  $("#newFormat").value = isVNote(preferred)?"vnote":preferred?.type || "pdf";
+  $("#newLogDate").value = VNLogDates.localDay();
+  $("#newFormat").value = preferred?.type || "pdf";
   updateNewFormat(preferredId);
+  // Keep the selected log in view while choosing its dates. Only scroll
+  // the list, so the modal header and the editor behind it stay in place.
+  if (!$("#newLogOptions").hidden) {
+    const list = $("#newTemplate");
+    const card = list.querySelector("input:checked").closest("label");
+    list.scrollTop = card.getBoundingClientRect().top - list.getBoundingClientRect().top
+      - (list.clientHeight - card.offsetHeight) / 2;
+  }
   $("#newTitle").focus();
 };
 updateNewFormat = function (preferredId) {
   const kind = $("#newFormat").value;
-  const candidates = templates.filter(t=>t.id!=="blank"&&(isVNote(t)?"vnote":t.type)===kind);
-  const selected = candidates.find(t=>t.id===preferredId)?.id || (kind==="vnote"?"lab":"blank");
-  const choices=kind==="vnote"?candidates:[{id:"blank",name:"空白文档",desc:"从空白正文开始，自行组织内容。"},...candidates];
+  const candidates = templates.filter(t=>t.id!=="blank" && t.type===kind);
+  const selected = candidates.find(t=>t.id===preferredId)?.id || "blank";
+  const choices=[{id:"blank",name:"空白文档",desc:"从空白正文开始，自行组织内容。"},...candidates];
   $("#newTemplate").innerHTML = choices.map(t=>
       `<label class="vn-template-choice"><input type="radio" name="vnNewTemplate" value="${esc(t.id)}" ${t.id === selected ? "checked" : ""}>
-      ${t.id === "blank" ? `<span class="vn-template-mini">${ic("file")}</span>` : `<img class="vn-template-mini" src="/api/templates/${encodeURIComponent(t.id)}/thumbnail?size=card" alt="" loading="lazy">`}
-      <span><strong>${esc(t.name)}</strong><small>${esc(t.desc || t.english || "含编写规则、版式与示例")}</small></span></label>`).join("");
+      ${t.id === "blank" ? `<span class="vn-template-mini">${ic("file")}</span>` : `<img class="vn-template-mini" src="${esc(libraryCover("templates", t.id, kind))}" alt="" loading="lazy">`}
+      <span><strong>${esc(t.name)}</strong><small>${esc(t.desc || t.english || "含编写规则、版式与起稿内容")}</small></span></label>`).join("");
   vnUpdateStarter();
 };
 function vnUpdateStarter() {
@@ -1230,6 +1488,16 @@ function vnUpdateStarter() {
   const example = $("#newUseExample");
   example.disabled = !choice || choice.value === "blank";
   if (example.disabled) example.checked = false;
+  const template = templates.find(t => t.id === choice?.value);
+  const journal = !example.checked && VNLogDates.isDailyLog(template);
+  $("#newLogOptions").hidden = !journal;
+  const date = $("#newLogDate"), span = $("#newLogSpan");
+  date.disabled = !journal || span.value === "empty";
+  span.disabled = !journal;
+  const title = $("#newTitle");
+  title.placeholder = !date.disabled && date.validity.valid
+    ? VNLogDates.logDraft(template, date.value, span.value).title
+    : "例如：系统架构说明";
 }
 createNote = async function () {
   const tid = $('input[name="vnNewTemplate"]:checked')?.value;
@@ -1240,6 +1508,14 @@ createNote = async function () {
     useExample: $("#newUseExample").checked,
   };
   if (tid !== "blank") body.templateId = tid;
+  const date = $("#newLogDate");
+  if (!date.disabled && !body.useExample) {
+    if (!date.reportValidity()) return;
+    const template = templates.find(t => t.id === tid);
+    const draft = VNLogDates.logDraft(template, date.value, $("#newLogSpan").value);
+    body.content = draft.content;
+    body.title ||= draft.title;
+  }
   const button = $("#vnCreateNote"), pid = newTarget;
   button.disabled = true;
   try {
@@ -1247,7 +1523,8 @@ createNote = async function () {
     acceptNote(n);
     const openCreated = button.isConnected;
     if (openCreated) closeModal();
-    await refreshData({ paint: false });
+    if (tid !== "blank")
+      p1Assets[pid] = assetViews(pid, await api(`/api/projects/${pid}/assets`));
     state.expanded.add(pid);
     if (openCreated && !$("#modalroot .modal")) {
       groups[0].layout = "both";
@@ -1267,7 +1544,7 @@ createProject = async function () {
     },
   });
   closeModal();
-  await refreshData({ paint: false });
+  acceptProject(p);
   openProject(p.id);
 };
 editProjectRules = function () {
@@ -1280,7 +1557,7 @@ editProjectRules = function () {
 };
 async function vnSaveProject() {
   const p = proj();
-  await api("/api/projects/" + p.id, {
+  const saved = await api("/api/projects/" + p.id, {
     method: "PATCH",
     body: {
       expectedRevision: p.revision,
@@ -1290,7 +1567,8 @@ async function vnSaveProject() {
     },
   });
   closeModal();
-  await refreshData();
+  acceptProject(saved);
+  render();
 }
 async function vnArchiveProject(pid) {
   const p = projects.find((p) => p.id === pid);
@@ -1522,25 +1800,40 @@ p1SaveDecor = async function (i) {
     toast("请先保存草稿，再保存渲染配置");
     return;
   }
-  const field = (k) => ({
-    enabled: $("#p1" + k + "On").checked,
-    left: $("#p1" + k + "Left").value,
-    right: $("#p1" + k + "Right").value,
-  });
-  const renderConfig = {
-    ...n.renderConfig,
-    chrome: {
-      header: field("header"),
-      footer: field("footer"),
-      pageNumbers: { enabled: $("#p1Numbers").checked },
-      showOnFirstPage: $("#p1First").checked,
-    },
-  };
-  if($("#vnTheme")){
-    renderConfig.themeId=$("#vnTheme").value;
-    renderConfig.layoutId=$("#vnLayout").value;
+  const renderConfig = structuredClone(n.renderConfig);
+  // The dialog edits a subset of the effective design. Preserve all untouched
+  // fields and leave absent values inherited when saving another preference.
+  const controls = [
+    ...["header", "footer"].flatMap(part => [
+      ["chrome."+part+".enabled", "#p1"+part+"On"],
+      ["chrome."+part+".left", "#p1"+part+"Left"],
+      ["chrome."+part+".right", "#p1"+part+"Right"],
+    ]),
+    ["chrome.pageNumbers.enabled", "#p1Numbers"],
+    ["chrome.showOnFirstPage", "#p1First"],
+  ];
+  const read = el => el.type === "checkbox" ? el.checked : el.value;
+  function assign(key,value) {
+    if (Object.hasOwn(renderConfig.overrides ?? {}, key) || Object.hasOwn(renderConfig.templateOverrides ?? {}, key)) {
+      (renderConfig.overrides ??= {})[key] = value;
+    } else if (key.endsWith(".id")) {
+      renderConfig[key.split(".")[0]+"Id"] = value;
+    } else {
+      const parts = key.split("."), last = parts.pop();
+      let current = renderConfig;
+      for (const k of parts) current = current[k] ??= {};
+      current[last] = value;
+    }
   }
-  if(isVNote(n))delete renderConfig.chrome;
+  if (!isVNote(n)) for (const [key,id] of controls) {
+    const el = $(id);
+    if (!renderConfig.designVersion || String(read(el)) !== el.dataset.initial)
+      assign(key, read(el));
+  }
+  for (const [key,id] of [["theme.id","#vnTheme"],["layout.id","#vnLayout"]]) {
+    const el = $(id);
+    if (el && el.value !== el.dataset.initial) assign(key, el.value);
+  }
   const publication = $("#vnPublicationStyle");
   if (publication) {
     if (publication.value) renderConfig.publicationStyle = publication.value;
@@ -1577,7 +1870,9 @@ updatePreference = function (id, key, value) {
           method: "PATCH",
           body: {
             expectedRevision: n.rev,
-            renderConfig: n.renderConfig.designVersion ? {...n.renderConfig, layoutId: Number(value)===2?"journal":"article"} : { ...n.renderConfig, columns: value },
+            renderConfig: n.renderConfig.designVersion
+              ? { ...n.renderConfig, overrides: { ...n.renderConfig.overrides, "paper.columns.count": Number(value) } }
+              : { ...n.renderConfig, columns: value },
           },
         }),
       );
@@ -1681,6 +1976,7 @@ function vnOpenExport(id, eid) {
   vn.selected[id] = eid;
   openNote(id);
   setGroupTab(activeGroup, "content");
+  refreshPreviews(id);
 }
 
 const shellTemplates = renderTemplateWorkspace;
@@ -1698,7 +1994,7 @@ renderTemplateWorkspace = function () {
   const t = tplEditing ? tplDraft : template(tplSelected),
     host = $("#tplInlinePreview");
   if (host && !tplEditing) {
-    host.innerHTML = `<div class="vn-artifact" data-url="/api/templates/${t.id}/preview" data-mime="${t.type === "html" ? "text/html" : "application/pdf"}" data-zoom="100"></div>`;
+    host.innerHTML = `<div class="vn-artifact" data-url="/api/templates/${t.id}/preview" data-mime="${t.type === "html" ? "text/html" : "application/pdf"}" data-zoom="50" data-default-zoom="50"></div>`;
     mountArtifacts(host);
     const label = $(".vn-detail-preview-head>span");
     if (label) label.textContent = "实际成品预览";
@@ -1751,7 +2047,7 @@ saveTemplate = async function () {
     method = url === "/api/templates" ? "POST" : "PATCH";
   if (method === "PATCH") body.expectedRevision = t.revision;
   const saved = await api(url, { method, body });
-  await refreshData({ paint: false });
+  setTemplates(await api("/api/templates?view=custom"));
   tplEditing = false;
   tplDraft = null;
   previewTemplate(saved.id);
@@ -1759,7 +2055,7 @@ saveTemplate = async function () {
 };
 templatePreviewBody = function (t) {
   if (tplEditing) return '<p class="hint">保存模板后查看正式引擎预览。</p>';
-  return `<div class="vn-artifact" data-url="/api/templates/${t.id}/preview" data-mime="${t.type === "html" ? "text/html" : "application/pdf"}" data-zoom="100"></div>`;
+  return `<div class="vn-artifact" data-url="/api/templates/${t.id}/preview" data-mime="${t.type === "html" ? "text/html" : "application/pdf"}" data-zoom="50" data-default-zoom="50"></div>`;
 };
 mTemplateSelectPage = function (value) {
   const host = $("#tplInlinePreview");
@@ -1809,10 +2105,14 @@ mCompPreview = function (c, k, small = false) {
     return `<img class="vn-library-thumb" src="/api/components/${c.id}/thumbnail?format=${k}" alt="${esc(c.name)} 实际预览" loading="lazy">`;
   return "";
 };
+p1CopyComponent = function () {
+  const entry=vn.componentById.get(p1Selected);
+  if(entry)copyText(window.VNStudy?.serialize(entry,p1Format)??entry.snippets[p1Format]);
+};
 p1InsertComp = function () {
-  const c = p1Components.find((x) => x.id === p1Selected);
+  const c = vn.componentById.get(p1Selected);
   if (p1Format === "html") {
-    const targets = notes.filter(n=>n.type==="html"&&(isVNote(n)?!!c.snippets.pdf:!!c.motion));
+    const targets = notes.filter(n=>n.type==="html"&&(isVNote(n)?!!c.snippets.pdf:!!c.motion||!!c.foundation));
     const selector = targets.length
       ? `<div class="field"><label for="p1Target">加入现有文档</label><select id="p1Target" data-component="${esc(c.id)}">${targets.map((n) => `<option value="${n.id}">${esc(projectOf(n).name)} / ${esc(fileName(n))}</option>`).join("")}</select></div>`
       : "";
@@ -1825,7 +2125,7 @@ p1InsertComp = function () {
     );
     return;
   }
-  const targets = notes.filter((n) => n.type === p1Format);
+  const targets = notes.filter((n) => n.type === p1Format && (!c.foundation || vn.raw.get(n.id)?.renderConfig?.designVersion));
   if (!targets.length) {
     toast("请先创建对应格式的 Note");
     return;
@@ -1842,13 +2142,15 @@ async function vnCreateHTMLComponent() {
     toast("请先创建项目");
     return;
   }
-  const c = p1Components.find((x) => x.id === p1Selected),
+  const c = vn.componentById.get(p1Selected),
     n = await api("/api/projects/" + pid + "/notes", {
       method: "POST",
       body: {
         title: c.name + " " + Date.now().toString().slice(-5),
         type: "html",
-        content: c.snippets.html,
+        content: c.foundation
+          ? `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.name)}</title></head><body><main><h1>${esc(c.name)}</h1>${VNStudy.serialize(c, "html")}</main></body></html>`
+          : c.snippets.html,
         useExample: true,
       },
     });
@@ -1928,7 +2230,8 @@ p1UploadAssets = async function (input, pid = state.project) {
       reportError(e);
     }
   }
-  await refreshData();
+  p1Assets[pid] = assetViews(pid, await api(`/api/projects/${pid}/assets`));
+  if (state.view === "assets") render();
   toast("资产列表已更新");
 };
 p1AssetDownload = function (aid) {
@@ -1995,12 +2298,14 @@ async function vnConfirmDeleteAsset(aid) {
     toast("当前未保存草稿仍引用此资产");
     return;
   }
-  await api(`/api/projects/${state.project}/assets/${aid}`, {
+  const pid = state.project;
+  await api(`/api/projects/${pid}/assets/${aid}`, {
     method: "DELETE",
     body: {},
   });
   closeModal();
-  await refreshData();
+  p1Assets[pid] = p1Assets[pid].filter(item => item.id !== aid);
+  if (state.view === "assets") render();
 }
 const assetPage = p1RenderAssets;
 p1RenderAssets = function () {
@@ -2012,6 +2317,7 @@ p1RenderAssets = function () {
 };
 
 renderPage = function () {
+  if (state.view === "standards") return handbook.show();
   if (state.view === "templates") return renderTemplateWorkspace();
   if (state.view === "components") return p1RenderComponents();
   if (state.view === "assets") return p1RenderAssets();
@@ -2019,7 +2325,7 @@ renderPage = function () {
   let h = "";
   if (state.view === "project" && p) {
     const ns = notes.filter((n) => n.project === p.id);
-    h = `<div class="page-head"><div><h1 class="page-title">${esc(p.name)}</h1><p class="page-sub" style="margin:0">${esc(p.desc)}</p></div><div class="project-link-actions"><button class="btn" onclick="copyLink('project','${p.id}')">${ic("link")}复制项目链接</button><button class="btn primary" onclick="openConnect('project','${p.id}')">${ic("bot")}连接 Agent</button></div></div><div class="cards"><div class="card"><div class="card-label">${ic("file")}项目文件</div><div class="big">${ns.length}</div></div><div class="card"><div class="card-label">${ic("folder")}共享资产</div><div class="big">${p1AssetList(p.id).length}</div></div><div class="card"><div class="card-label">${ic("bot")}有效连接</div><div class="big">${connections.filter((c) => c.projectId === p.id && c.status !== "已撤销").length}</div></div></div><div class="page-head"><h2>项目读写说明</h2><button class="btn" onclick="editProjectRules()">${ic("edit")}编辑</button></div><div class="rule-card">${markdown(p.rules)}</div><div class="page-head" style="margin-top:25px"><h2>项目文件</h2><div class="vn-project-actions"><button class="btn small" onclick="openNew('${p.id}')">新建 Note</button><button class="btn small" onclick="vnArchiveProject('${p.id}')">归档项目</button></div></div>${table(ns)}`;
+    h = `<div class="page-head"><div><h1 class="page-title">${esc(p.name)}</h1><p class="page-sub" style="margin:0">${esc(p.desc)}</p></div><div class="project-link-actions"><button class="btn" onclick="copyLink('project','${p.id}')">${ic("link")}复制项目链接</button><button class="btn primary" onclick="openConnect('project','${p.id}')">${ic("bot")}连接 Agent</button></div></div><div class="cards"><div class="card"><div class="card-label">${ic("file")}项目文件</div><div class="big">${ns.length}</div></div><div class="card"><div class="card-label">${ic("folder")}共享资产</div><div class="big">${p1AssetList(p.id).length}</div></div><div class="card"><div class="card-label">${ic("bot")}有效连接</div><div class="big">${connections.filter((c) => c.projectId === p.id && ["已验证","待接入"].includes(c.status)).length}</div></div></div><div class="page-head"><h2>项目读写说明</h2><button class="btn" onclick="editProjectRules()">${ic("edit")}编辑</button></div><div class="rule-card">${markdown(p.rules)}</div><div class="page-head" style="margin-top:25px"><h2>项目文件</h2><div class="vn-project-actions"><button class="btn small" onclick="openNew('${p.id}')">新建 Note</button><button class="btn small" onclick="vnArchiveProject('${p.id}')">归档项目</button></div></div>${table(ns)}`;
   } else if (state.view === "files" && p) {
     const ns = notes.filter((n) => n.project === p.id);
     h = `<div class="page-head"><div><h1 class="page-title">项目文件</h1><p class="page-sub">${esc(p.name)} · ${ns.length} 份文档</p></div><button class="btn primary" onclick="openNew('${p.id}')">${ic("plus")}新建 Note</button></div>${table(ns)}`;
@@ -2027,7 +2333,7 @@ renderPage = function () {
     h =
       '<h1 class="page-title">同步记录</h1><div class="p1-banner">远程 Git 和多人协作属于后续功能。</div>';
   } else if (state.view === "agents") {
-    h = `<div class="page-head"><div><h1 class="page-title">Agent 连接</h1><p class="page-sub">管理外部 Agent 的目标、范围与维护策略。</p></div><button class="btn primary" onclick="${p ? `openConnect('project','${p.id}')` : "newProject()"}">${ic("plus")}连接 Agent</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>目标</th><th>权限</th><th>维护策略</th><th>状态</th><th>操作</th></tr></thead><tbody>${connections.map((c) => `<tr><td>${esc(c.agent)}</td><td>${esc(c.kind === "note" ? notes.find((n) => n.id === c.target)?.title : projects.find((p) => p.id === c.target)?.name)}</td><td>${esc(c.scope)}</td><td>${esc(c.trigger)}</td><td><span class="badge">${esc(c.status)}</span></td><td><button class="btn small" onclick="guard(()=>vnTestBinding('${c.id}'))">测试</button><button class="btn small" ${c.status === "已撤销" ? "disabled" : ""} onclick="guard(()=>revoke('${c.id}'))">撤销</button></td></tr>`).join("")}</tbody></table></div><div class="info-banner" style="margin-top:18px">${ic("shield")}验证状态来自 MCP 客户端的实际工具调用；复制配置不会标记连接成功。</div>`;
+    h = `<div class="page-head"><div><h1 class="page-title">Agent 连接</h1><p class="page-sub">管理外部 Agent 的目标、范围与维护策略。</p></div><button class="btn primary" onclick="${p ? `openConnect('project','${p.id}')` : "newProject()"}">${ic("plus")}连接 Agent</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>目标</th><th>权限</th><th>维护策略</th><th>状态</th><th>操作</th></tr></thead><tbody>${connections.map((c) => `<tr><td>${esc(c.agent)}</td><td>${esc(c.kind === "note" ? notes.find((n) => n.id === c.target)?.title : projects.find((p) => p.id === c.target)?.name)}</td><td>${esc(c.scope)}</td><td>${c.expiresAt ? esc(new Date(c.expiresAt).toLocaleString("zh-CN")) + " 到期" : esc(c.trigger)}</td><td><span class="badge">${esc(c.status)}</span></td><td><button class="btn small" onclick="guard(()=>vnTestBinding('${c.id}'))">测试</button><button class="btn small" ${["已撤销","已过期"].includes(c.status) ? "disabled" : ""} onclick="guard(()=>revoke('${c.id}'))">撤销</button></td></tr>`).join("")}</tbody></table></div><div class="info-banner" style="margin-top:18px">${ic("shield")}Agent 链接首次读取目标，或 MCP 客户端调用 get_status 后，连接才会显示为已验证。</div>`;
   } else if (state.view === "rules") {
     h = `<div class="page-head"><h1 class="page-title">工作空间规范</h1><button class="btn" onclick="vnEditWorkspaceRules()">编辑</button></div><p class="page-sub">项目与 Note 的通用事实约束和安全要求。</p><div class="rule-card">${markdown(vn.workspace.rules)}</div>`;
   } else {
@@ -2069,11 +2375,22 @@ openConnect = function (kind, id) {
       "/?project=" +
       (target?.project || id) +
       (target ? "&note=" + target.id : "");
+  $("#modalroot .modal-body")?.insertAdjacentHTML("afterbegin",
+    `<div class="vn-connect-quick"><div><strong>链接接入</strong><p>同机 Agent 可直接读写，无需配置 MCP。</p></div><button class="btn" onclick="copyLink('${kind}','${id}')">${ic("link")}复制给 Agent</button></div>`);
   const banner = $("#modalroot .info-banner");
   if (banner)
     banner.innerHTML =
       ic("shield") +
       "授权绑定本地 MCP；默认仅允许读取上下文和维护正文。令牌只显示一次。";
+  const access = $('#modalroot input[name="access"][value="只读"]')?.closest(".radio-card");
+  access?.insertAdjacentHTML("afterend", '<label class="vn-option"><input type="checkbox" id="vnAllowDesign">允许调整授权文档的设计（受设计模式限制）</label>');
+  const permission = $("#vnAllowDesign");
+  for (const radio of document.querySelectorAll('#modalroot input[name="access"]'))
+    radio.addEventListener("change", () => {
+      if (!permission) return;
+      permission.disabled = radio.value === "只读";
+      if (permission.disabled) permission.checked = false;
+    });
   const label = $("#modalroot .modal-body .field:nth-last-child(2) label");
   if (label?.textContent.includes("示例")) label.textContent = "VibeNotes Link";
   const footer = $("#modalroot .modal-footer");
@@ -2082,14 +2399,22 @@ openConnect = function (kind, id) {
       '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="guard(vnAuthorizeAgent)">创建授权并获取配置</button>';
 };
 async function vnAuthorizeAgent() {
-  const c = connectionValues(),
-    target = c.kind === "note" ? notes.find((n) => n.id === c.id) : null;
+  const button = $("#modalroot .modal-footer .primary");
+  if (button?.disabled) return;
+  const c = connectionValues();
+  if (button) button.disabled = true;
+  try { await createAgentBinding(c); }
+  finally { if (button?.isConnected) button.disabled = false; }
+}
+async function createAgentBinding(c) {
+  const target = c.kind === "note" ? notes.find((n) => n.id === c.id) : null;
   const b = await api("/api/bindings", {
       method: "POST",
       body: {
         projectId: target?.project || c.id,
         noteId: target?.id || null,
         scope: c.scope === "只读" ? "read" : "write",
+        allowDesign:c.scope!=="只读" && !!$("#vnAllowDesign")?.checked,
         agent: c.agent,
         trigger: c.trigger,
       },
@@ -2103,19 +2428,27 @@ async function vnAuthorizeAgent() {
         },
       },
     },
-    instructions = `在有效研发任务完成后，按已授权目标检查文档是否需要维护。每次 get_note 读取最新工作空间规则、项目说明、INSTRUCTIONS.md、FORMAT.md、renderConfig、资产、正文、revision 和 context.hash。仅依据真实工作与证据修改正文；使用 expectedRevision 与 expectedContext=context.hash 保存；发生规则/版本冲突必须重读合并。用当前上下文校验，render_note(wait:false,jobId:j_加24位十六进制) 异步生成，get_render_job 轮询同一任务，超时先查任务避免重复生成。读取真实预览和诊断，修复后返回确切 reviewUrl。无变化不重复写入。目标 ${location.origin}/?project=${b.projectId}${b.noteId ? "&note=" + b.noteId : ""}。秘密只保存到客户端配置，不写入文档或工程指令。`;
-  window.vnLastConfig =
+    instructions = [
+      `先调用 get_status 确认连接、目标和权限。目标 ${location.origin}/?project=${b.projectId}${b.noteId ? "&note=" + b.noteId : ""}。`,
+      b.trigger === "按需维护" ? "仅在用户明确要求时检查此目标。" : "在有效研发任务完成后检查此目标。",
+      "可用 list_notes(summary:true)、list_templates(summary:true) 查找目标。每次用 get_note 读取最新工作空间规则、项目说明、双规范、renderConfig、资产、正文、revision 和 context.hash。",
+      b.scope === "read"
+        ? "本次仅授权读取。报告发现和修改建议，不能保存、上传或生成。"
+        : "仅依据真实工作与证据修改正文，无变化不重复写入。用 expectedRevision 和 expectedContext=context.hash 保存。发生规则或版本冲突时重读合并。用最新上下文校验，render_note(wait:false,jobId:j_加24位十六进制) 异步生成，get_render_job 轮询同一任务。超时先查任务。读取真实预览和诊断，修复后返回确切 reviewUrl。",
+      b.allowDesign ? "允许使用 design_properties 和 design_resolve 发现设计配置，按需以 design_patch 预检、保存或恢复当前 Note 的设计。禁止修改模板与设计模式。" : "",
+      "秘密只保存到客户端配置，不写入文档或工程指令。",
+    ].filter(Boolean).join("\n");
+  const connectionConfig =
     c.agent === "Codex"
       ? `[mcp_servers.vibenotes]\ncommand = ${JSON.stringify(vn.workspace.nodePath || "node")}\nargs = [${JSON.stringify(vn.workspace.mcpPath || "server/mcp.js")}]\n[mcp_servers.vibenotes.env]\nVIBENOTES_URL = ${JSON.stringify(location.origin)}\nVIBENOTES_TOKEN = ${JSON.stringify(b.token)}\n`
       : JSON.stringify(config, null, 2);
-  window.vnMaintenance = instructions;
   modal(
     "Agent 接入配置",
-    `<p class="hint">将配置添加到外部 Agent 客户端。令牌仅在创建授权时由服务返回，请保存到本机客户端配置；也可撤销后重新授权。</p><div class="field"><label>MCP 配置</label><textarea rows="12" readonly>${esc(vnLastConfig)}</textarea></div><div class="field"><label>跨会话维护指令</label><textarea rows="5" readonly>${esc(instructions)}</textarea></div><p class="hint">状态将在客户端实际调用 get_status 后更新。客户端关闭时不会自动调度任务。</p>`,
-    `<button class="btn" onclick="vnDownload('/api/agent-kit/download','VibeNotes-agent-kit.zip')">下载 Agent 技能包</button><button class="btn" onclick="copyText(vnLastConfig)">复制 MCP 配置</button><button class="btn" onclick="copyText(vnMaintenance)">复制维护指令</button><button class="btn primary" onclick="guard(()=>vnTestBinding('${b.id}'))">检查真实调用</button>`,
+    `<p class="hint">将配置添加到本机 Agent 客户端，让客户端调用 get_status，再点“检查真实调用”。令牌仅在创建授权时显示，请妥善保存。</p><div class="field"><label>MCP 配置</label><textarea id="vnAgentConfig" rows="12" readonly>${esc(connectionConfig)}</textarea></div><div class="field"><label>跨会话维护指令</label><textarea id="vnAgentInstructions" rows="5" readonly>${esc(instructions)}</textarea></div><p class="hint">状态将在客户端实际调用 get_status 后更新。客户端关闭时不会自动调度任务。</p>`,
+    `<button class="btn" onclick="vnDownload('/api/agent-kit/download','VibeNotes-agent-kit.zip')">下载 Agent 技能包</button><button class="btn" onclick="copyText($('#vnAgentConfig').value)">复制 MCP 配置</button><button class="btn" onclick="copyText($('#vnAgentInstructions').value)">复制维护指令</button><button class="btn primary" onclick="guard(()=>vnTestBinding('${b.id}'))">检查真实调用</button>`,
     true,
   );
-  await refreshData({ paint: false });
+  setBindings(await api("/api/bindings"));
   header();
   renderSidebar();
 }
@@ -2126,15 +2459,19 @@ async function vnTestBinding(id) {
   });
   toast(
     r.verified
-      ? "已验证实际 MCP 调用 · " + r.client
-      : "尚未收到外部 MCP 客户端调用",
+      ? "已验证访问 · " + r.client
+      : r.status === "unavailable" ? "目标已归档或移动，请检查授权范围"
+      : r.status === "revoked" ? "此授权已撤销"
+      : r.status === "expired" ? "链接已过期，请重新复制" : "请先让 Agent 使用链接或调用 get_status，再检查连接",
   );
-  await refreshData({ paint: false });
+  setBindings(await api("/api/bindings"));
   if (state.view === "agents") render();
+  else header();
 }
 revoke = async function (id) {
   await api("/api/bindings/" + id + "/revoke", { method: "POST", body: {} });
-  await refreshData();
+  setBindings(await api("/api/bindings"));
+  render();
   toast("授权已撤销");
 };
 saveDemoConnection = function () {
@@ -2196,7 +2533,7 @@ async function vnRestoreTrash(kind, id, pid, revision) {
 about = function () {
   modal(
     "关于 VibeNotes",
-    `<p><strong>Connect Once, Maintain Continuously.</strong></p><p>面向外部 Agent 的本地专业文档生产与审阅工作空间。</p><p>Markdown → PDF · Markdown Slides → PPTX · Markdown → VNOTE / 独立 HTML · 兼容原生 HTML</p><p class="hint">${vn.componentFamilies.length} 个表达组件入口 · ${templates.filter((t) => t.builtin && t.category !== "legacy").length} 套专业模板</p>`,
+    `<p><strong>Connect Once, Maintain Continuously.</strong></p><p>面向外部 Agent 的本地专业文档生产与审阅工作空间。</p><p>Markdown → PDF · Markdown Slides → PPTX · HTML 交互演示</p><p class="hint">${vn.componentFamilies.length} 个表达组件入口 · ${templates.filter((t) => t.builtin && t.category !== "legacy").length} 套专业模板</p>`,
     `<button class="btn primary" onclick="closeModal()">关闭</button>`,
   );
 };
@@ -2233,6 +2570,20 @@ function vnChooseWorkspace(id) {
     );
   } else guard(() => vnSwitchWorkspace(id, false));
 }
+function appendFoundation(source, component, snippet) {
+  const doc = new DOMParser().parseFromString(source, "text/html");
+  const program = component.declaration.data?.kind === "composition";
+  const selector = program ? "script[data-vn-composition]" : "script[data-vn-component]";
+  const limit = program ? 10 : 64;
+  if (doc.querySelectorAll(selector).length >= limit)
+    throw new Error("这份 HTML 已达到 " + limit + (program ? " 个交互画面" : " 个基础组件") + "的限制。");
+  const id="program-"+crypto.randomUUID(),label=esc(component.name);
+  const chapter=doc.querySelector("[data-vn-page],section[data-page]")?' data-vn-page="'+id+'" data-vn-title="'+label+'"':"";
+  const block='\n<section id="'+id+'"'+chapter+' style="max-width:840px;margin:2em auto;padding-inline:1em"><h2>'+label+'</h2><figure style="margin:1em 0">'+snippet+'<figcaption>'+esc(component.description)+'</figcaption></figure></section>\n';
+  const end=source.search(/<\/body>\s*(?:<\/html>\s*)?$/i);
+  const at=end<0?source.length:end;
+  return source.slice(0,at)+block+source.slice(at);
+}
 function appendMotionStudy(source, component) {
   const doc = new DOMParser().parseFromString(source, "text/html"),
     id = "motion-study-" + crypto.randomUUID();
@@ -2263,15 +2614,19 @@ p1ConfirmInsert = async function () {
   const n = notes.find(note => note.id === target?.value);
   const component = vn.componentById.get(target?.dataset.component);
   const html = n?.type === "html" && !isVNote(n);
-  if (!n || !component?.formats.includes(n.type) || (html && !component.motion))
+  if (!n || !component?.formats.includes(n.type) || (html && !component.motion && !component.foundation))
     throw new Error("目标文档或示例不适用，请重新选择。");
   let prepared;
-  if (!html) {
+  // Creative programs contain no external assets and travel with the draft.
+  if (window.VNStudy?.canTune(component)) {
+    prepared={snippet:VNStudy.serialize(component,isVNote(n)?"pdf":n.type)};
+  } else if (!html || component.foundation) {
     prepared = await api(endpoint(n) + "/component-assets", {
       method: "POST",
       body: { componentId: component.id },
     });
-    await refreshData({ paint: false });
+    if (prepared.assets.length)
+      p1Assets[n.project] = assetViews(n.project, await api(`/api/projects/${n.project}/assets`));
     if ($("#p1Target") !== target) return;
   }
   if (!isNoteDirty(n.id)) vn.bases.set(n.id, vn.raw.get(n.id).revision);
@@ -2280,7 +2635,7 @@ p1ConfirmInsert = async function () {
   drafts.set(
     draftKey(n.id, "content"),
     html
-      ? appendMotionStudy(source, component)
+      ? (component.foundation ? appendFoundation(source, component, prepared.snippet) : appendMotionStudy(source, component))
       : source.trimEnd() +
           "\n\n" +
           (n.type === "pptx" ? "---\n\n" : "") +
@@ -2330,8 +2685,14 @@ async function vnSwitchWorkspace(id, save) {
   vn.latest.clear();
   vn.exports = {};
   vn.selected = {};
+  discardPDFWorkspace();
+  vnPDFBytes.clear();
+  vnPDFByteSize = 0;
   vn.changes = null;
   vn.editorStates.clear();
+  vn.scrolls.clear();
+  clearTimeout(vn.draftTimer);
+  vn.draftTimer = null;
   state.dirty = false;
   vn.booted = false;
   groups = [{ ids: [], active: null, tabs: {}, layout: "both", zoom: 100 }];
@@ -2357,6 +2718,7 @@ window.addEventListener("beforeunload", (e) => {
 });
 async function poll() {
   if (vn.polling || !vn.booted || document.hidden) return;
+  const baseline = vn.changes;
   vn.polling = true;
   try {
     const response = await fetch("/api/changes", {
@@ -2367,6 +2729,7 @@ async function poll() {
     if (response.status === 304) return;
     if (!response.ok) throw new Error("无法读取工作空间变更");
     const s = await response.json();
+    if (vn.changes !== baseline || !vn.booted) return;
     if (s.workspace.id !== vn.workspace.id) {
       vn.booted = false;
       saveDraftCache();
@@ -2378,11 +2741,10 @@ async function poll() {
       return;
     }
     let changed = false;
+    const projectIndex = new Map(s.projects.map(p => [p.id, p]));
     for (const metadata of s.notes) {
       const current = vn.raw.get(metadata.id),
-        project = s.projects.find(
-          (project) => project.id === metadata.projectId,
-        );
+        project = projectIndex.get(metadata.projectId);
       if (metadata.deletedAt || project?.deletedAt) {
         if (isNoteDirty(metadata.id)) {
           const retained = notes.find((note) => note.id === metadata.id);
@@ -2414,61 +2776,53 @@ async function poll() {
           if (el) el.title = "外部有新版本，草稿已保留";
         } else {
           const raw = await api(
-            `/api/projects/${metadata.projectId}/notes/${metadata.id}`,
+            `/api/projects/${metadata.projectId}/notes/${metadata.id}?view=workbench`,
           );
-          acceptNote(raw);
-          changed = true;
+          if (vn.changes !== baseline) return;
+          if (!isNoteDirty(raw.id) && !(vn.raw.get(raw.id)?.revision > raw.revision)) {
+            acceptNote(raw);
+            changed = true;
+          }
         }
       }
     }
     if (vn.changes?.projectToken !== s.projectToken) {
       const data = await api("/api/projects");
-      projects = data.map((project) => ({
-        ...project,
-        desc: project.description,
-        rules: project.instructions,
-      }));
+      if (vn.changes !== baseline) return;
+      projects = data.map(projectView);
       if (!projects.some((project) => project.id === state.project))
         state.project = projects[0]?.id || null;
       changed = true;
     }
     if (vn.changes?.assetToken !== s.assetToken) {
-      const entries = await Promise.all(
-        projects.map(async (project) => [
-          project.id,
-          (await api(`/api/projects/${project.id}/assets`)).map((asset) => ({
-            ...asset,
-            date: asset.updatedAt.slice(0, 10),
-            data: `/api/projects/${project.id}/assets/${asset.id}/content`,
-          })),
-        ]),
-      );
+      const entries = await Promise.all(projects.map(async ({ id }) => {
+        if (s.assetTokens?.[id] && s.assetTokens[id] === baseline?.assetTokens?.[id] && p1Assets[id])
+          return [id, p1Assets[id]];
+        return [id, assetViews(id, await api(`/api/projects/${id}/assets`))];
+      }));
+      if (vn.changes !== baseline) return;
       p1Assets = Object.fromEntries(entries);
       if (state.view === "assets") changed = true;
     }
     if (vn.changes?.templateToken !== s.templateToken) {
-      templates = (await api("/api/templates")).map(adaptTemplate);
+      const custom = await api("/api/templates?view=custom");
+      if (vn.changes !== baseline) return;
+      setTemplates(custom);
       if (state.view === "templates") changed = true;
     }
     vn.workspace = { ...vn.workspace, ...s.workspace };
     state.workspace = s.workspace.name;
     recentIds = s.workspace.recent || [];
-    connections = s.bindings.map((b) => ({
-      ...b,
-      target: b.noteId || b.projectId,
-      kind: b.noteId ? "note" : "project",
-      scope: b.scope === "write" ? "读写" : "只读",
-      status:
-        b.status === "revoked"
-          ? "已撤销"
-          : b.status === "unavailable"
-            ? "目标不可用"
-            : b.status === "verified"
-              ? "已验证"
-              : "待接入",
-    }));
+    const bindingChanged = JSON.stringify(vn.changes?.bindings) !== JSON.stringify(s.bindings);
+    setBindings(s.bindings);
+    if (bindingChanged && state.view === "agents") changed = true;
     if (changed) {
-      render();
+      // Background edits must not replace an active library preview, lose
+      // tuned component parameters or discard unsaved template edits.
+      if (["components", "standards"].includes(state.view) ||
+          (state.view === "templates" && (tplEditing || vn.changes?.templateToken === s.templateToken)))
+        renderSidebar();
+      else render();
     }
     for (const nid of new Set(
       groups.map((group) => group.active).filter(Boolean),
@@ -2484,7 +2838,7 @@ async function poll() {
         refreshPreviews(nid);
       }
     }
-    vn.changes = s;
+    if (vn.changes === baseline) vn.changes = s;
     header();
   } catch (e) {
     if ([404, 409].includes(e.status)) return; // Metadata can change again while its dependent resources are read.
@@ -2550,6 +2904,7 @@ async function boot() {
     state.expanded.add(pid);
     state.view = "project";
   }
+  if (!nid && !pid && params.get("view") === "standards") state.view = "standards";
   initSidebarResize();
   vn.booted = true;
   if (nid && notes.some((n) => n.id === nid)) {
@@ -2557,10 +2912,12 @@ async function boot() {
       const e = await api("/api/exports/" + eid + "/meta");
       if (e.noteId !== nid) throw new Error("审阅链接成品与文档不匹配");
       vn.selected[nid] = eid;
-      vn.exports[nid] = [e];
+      rememberExport(e);
     }
     openNote(nid, 0);
-  } else render();
+  } else if (pid || nid || !window.VNLibrary?.restore(params.get("view"), params.get("collection"), params.get("item"))) {
+    render();
+  }
   document.documentElement.dataset.ready = "true";
   setInterval(poll, 4000);
   window.addEventListener("focus", poll);
@@ -2586,4 +2943,5 @@ window.addEventListener("unhandledrejection", (e) => {
     reportError(e.reason);
   }
 });
-guard(boot);
+// All adapters must be installed before restoring a library deep link.
+window.addEventListener("DOMContentLoaded", () => guard(boot), { once: true });

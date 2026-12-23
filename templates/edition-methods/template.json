@@ -1,0 +1,25 @@
+{
+  "id": "edition-methods",
+  "name": "算力分配 · 单栏研究",
+  "english": "Training compute and model size",
+  "type": "pdf",
+  "description": "从 Chinchilla 的九个规模估计追到两次真实训练。核算十倍算力下的参数和数据需求，用 57 个学科的成对结果检查总体均值。",
+  "version": "5.1.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 5,
+  "capabilities": [
+    "双对数图",
+    "分科散点图",
+    "弹性计算",
+    "估计与实测",
+    "后续复核"
+  ],
+  "order": 30,
+  "audience": "模型研究者、审稿人、算力规划团队",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "算力一定，模型该有多大？"
+}

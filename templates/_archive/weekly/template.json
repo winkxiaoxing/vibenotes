@@ -1,0 +1,18 @@
+{
+  "id": "weekly",
+  "name": "项目周报",
+  "english": "",
+  "type": "pdf",
+  "description": "汇总多个成员的研发成果与风险",
+  "version": "2.2.0",
+  "category": "legacy",
+  "builtin": true,
+  "exampleIsSynthetic": true,
+  "examplePages": 5,
+  "capabilities": [],
+  "order": 2,
+  "audience": "项目负责人和决策者",
+  "targets": [
+    "pdf"
+  ]
+}

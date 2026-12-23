@@ -1,0 +1,30 @@
+{
+  "id": "annual-city",
+  "name": "模型选型年终总结 · Llama 3",
+  "english": "The Llama 3 model family",
+  "type": "pptx",
+  "description": "2024 年模型选型工作盘点。对照四次发布、三档规格、54 天训练记录与九项年末评测，列明生产回放所需证据。",
+  "version": "5.1.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 13,
+  "capabilities": [
+    "原生动效",
+    "对象动画",
+    "可编辑图表",
+    "原生表格",
+    "分章导航",
+    "演讲者备注",
+    "数值热图",
+    "并列对照图",
+    "多基线比较",
+    "矢量图"
+  ],
+  "order": 6,
+  "audience": "技术委员会、推理平台与大模型研发团队",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "模型选型年终总结 · Llama 3 系列跟踪"
+}

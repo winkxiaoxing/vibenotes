@@ -1,0 +1,16 @@
+{
+  "designVersion": "2.0.0",
+  "themeId": "modern",
+  "layoutId": "presentation",
+  "mode": "flexible",
+  "overrides": {
+    "slide.master.label": "IDENTITY",
+    "color.accent": "#4D28AB",
+    "color.text": "#302050",
+    "color.paper": "#F6F0FF",
+    "chrome.header.enabled": false,
+    "chrome.footer.enabled": true,
+    "chrome.footer.left": "{title}",
+    "chrome.showOnFirstPage": false
+  }
+}

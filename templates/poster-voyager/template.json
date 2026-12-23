@@ -1,0 +1,23 @@
+{
+  "id": "poster-voyager",
+  "name": "科普 · 旅行者金唱片",
+  "english": "Voyager",
+  "type": "pdf",
+  "description": "切出一侧唱片轮廓，让巨大的金色圆弧与窄栏对读。引导读者进入真实声音档案。",
+  "version": "4.0.0",
+  "category": "pdf",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 1,
+  "capabilities": [
+    "金属刻纹",
+    "单页海报",
+    "可编辑文字"
+  ],
+  "order": 52,
+  "audience": "科学传播与音频档案",
+  "targets": [
+    "pdf"
+  ],
+  "editionTitle": "旅行者金唱片"
+}

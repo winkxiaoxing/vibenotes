@@ -1,18 +1,26 @@
 {
   "id": "test",
-  "name": "测试报告",
-  "english": "",
+  "name": "评测工作日志 · 靛蓝实验簿",
+  "english": "Evaluating generated code",
   "type": "pdf",
-  "description": "记录测试环境、数据、结果及结论",
-  "version": "2.0.0",
-  "category": "legacy",
+  "description": "还原八组 Codex 结果，按组合计数复算 pass@k，再追踪 EvalPlus 扩充测试后发生的名次反转。",
+  "version": "5.1.0",
+  "category": "pdf",
   "builtin": true,
-  "exampleIsSynthetic": true,
-  "examplePages": 1,
-  "capabilities": [],
-  "order": 4,
-  "audience": "项目负责人和决策者",
+  "exampleIsSynthetic": false,
+  "examplePages": 3,
+  "capabilities": [
+    "一天一页",
+    "工作日志",
+    "三系列折线",
+    "组合计数",
+    "逐题估计",
+    "测试集敏感性"
+  ],
+  "order": 6,
+  "audience": "模型评测人员、测试工程师和基准维护者",
   "targets": [
     "pdf"
-  ]
+  ],
+  "editionTitle": "代码评测工作日志 · HumanEval"
 }

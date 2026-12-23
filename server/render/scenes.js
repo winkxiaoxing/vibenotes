@@ -1,3 +1,4 @@
+import {compositionSchema, compositionState} from "./composition.js";
 import { escape, fail, whitelist } from "../core/utils.js";
 
 // A scene is data. Both renderers below use the same projection and equations.
@@ -152,6 +153,7 @@ export const sceneSchema = {
         model: { type: "string", pattern: "^assets/[^/]+\\.[oO][bB][jJ]$" },
       },
     },
+    compositionSchema,
   ],
 };
 
@@ -843,7 +845,8 @@ export function sceneMarkup(
             : "data.measure",
     });
   }
-  if (!interactive) return svg;
+  // Keep old sealed scene scripts byte-identical. Enlarge fine labels on paper only.
+  if (!interactive) return svg.replace(/font-size="1[45]"/g, 'font-size="16"');
   const vector = spec.kind === "vector";
   const hint = vector
     ? "拖动圆点，或聚焦后用方向键移动。长度 |v| = √(x² + y²)。"
@@ -887,6 +890,7 @@ export function sceneMarkup(
 }
 
 export function sceneValues(spec) {
+  if(spec.kind==="composition")return compositionState(spec);
   const k = sceneKernel();
   const data = { accent: "#123456", x: 3, y: 4, angle: 35, length: 2, ...spec };
   return k.values(k.initial(data), data);

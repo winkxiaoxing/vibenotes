@@ -1,0 +1,32 @@
+{
+  "id": "annual-network",
+  "name": "训练核算年终总结 · DeepSeek",
+  "english": "Training DeepSeek-V3",
+  "type": "pptx",
+  "description": "2024 年训练核算工作总结。按季度追踪 DeepSeek 从专家分工到 V3 的变化，列明核算成果、未计费用、方法限制和复核条件。",
+  "version": "5.1.0",
+  "category": "pptx",
+  "builtin": true,
+  "exampleIsSynthetic": false,
+  "examplePages": 14,
+  "capabilities": [
+    "原生动效",
+    "对象动画",
+    "可编辑图表",
+    "原生表格",
+    "分章导航",
+    "演讲者备注",
+    "数值热图",
+    "并列对照图",
+    "多基线比较",
+    "分项构成",
+    "差值图",
+    "矢量图"
+  ],
+  "order": 7,
+  "audience": "训练基础设施团队、模型负责人和工程评审委员",
+  "targets": [
+    "pptx"
+  ],
+  "editionTitle": "DeepSeek 系列 · 训练核算年终总结"
+}
